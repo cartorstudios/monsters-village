@@ -1,0 +1,11 @@
+{
+  "appId": "com.cartorstudios.monstersvillage",
+  "appName": "Monsters Village",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#0e2416"
+  }
+}
