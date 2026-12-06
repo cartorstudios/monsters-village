@@ -1,0 +1,66 @@
+name: Build Android (APK + AAB)
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Add / sync Android platform
+        run: |
+          npx cap add android || true
+          npx cap sync android
+
+      - name: Version string
+        id: ver
+        run: echo "v=1.0.${{ github.run_number }}" >> "$GITHUB_OUTPUT"
+
+      - name: Build APK + AAB (debug / prueba)
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug bundleDebug --no-daemon --stacktrace
+
+      - name: Collect outputs
+        run: |
+          V="${{ steps.ver.outputs.v }}"
+          mkdir -p dist
+          cp android/app/build/outputs/apk/debug/app-debug.apk "dist/monsters-village-v${V}.apk"
+          cp android/app/build/outputs/bundle/debug/app-debug.aab "dist/monsters-village-v${V}.aab"
+          cd dist
+          zip "monsters-village-v${V}.zip" "monsters-village-v${V}.apk" "monsters-village-v${V}.aab"
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: Monsters Village v1.0.${{ github.run_number }}
+          files: |
+            dist/*.zip
+            dist/*.apk
+            dist/*.aab
