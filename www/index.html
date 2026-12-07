@@ -183,7 +183,7 @@ h1,h2{font-family:var(--disp);margin:0;line-height:1.05}
       <div class="res-pills" id="resPills"></div>
       <div class="vlevel"><span class="lv" id="vlvlTag">Aldea Nv 1</span><span class="sh" id="shieldTag"></span></div>
     </div>
-    <div class="cam-hint" id="camHint">Arrastrá para mover · pellizcá para zoom</div>
+    <div class="cam-hint" id="camHint">Arrastrá para desplazarte · pellizcá para hacer zoom</div>
     <div class="raid-banner" id="raidBanner" hidden></div>
     <div class="zoombar"><button id="zMenu"><svg viewBox="0 0 24 24"><path d="M12 4 L20 11 H17 V19 H7 V11 H4 Z" fill="currentColor"/></svg></button><button id="zIn">＋</button><button id="zOut">－</button><button id="zCenter"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg></button><button id="zMute"><svg viewBox="0 0 24 24"><path d="M4 9H8L13 5V19L8 15H4Z" fill="currentColor"/><path class="son" d="M16 9a4 4 0 0 1 0 6" stroke="currentColor" stroke-width="2" fill="none"/><path class="soff" d="M16 9L20 15M20 9L16 15" stroke="currentColor" stroke-width="2" style="display:none"/></svg></button><button id="zRaid" title="Ataque de prueba"><svg viewBox="0 0 24 24"><path d="M14 3 L20 4 L20 10 L11 19 L5 13 Z" fill="none" stroke="#e8675f" stroke-width="2" stroke-linejoin="round"/><circle cx="17" cy="7" r="1.4" fill="#e8675f"/><path d="M5 13 L3 15 L4 19 L8 20 L10 18" fill="none" stroke="#e8675f" stroke-width="2" stroke-linejoin="round"/></svg></button></div>
     <div class="wallbar" id="wallbar" hidden><button id="wPut" class="on">➕ Poner</button><button id="wDel">🗑 Quitar</button><button id="wallDone">Listo</button></div>
@@ -194,10 +194,10 @@ h1,h2{font-family:var(--disp);margin:0;line-height:1.05}
       <button class="gbtn" id="btnBoard"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2.4" fill="#86c96b"/><rect x="13" y="3" width="8" height="8" rx="2.4" fill="#6aa6e6"/><rect x="3" y="13" width="8" height="8" rx="2.4" fill="#eca167"/><rect x="13" y="13" width="8" height="8" rx="2.4" fill="#d98ad0"/></svg></span>Tablero</button>
     </div>
     <div class="backdrop" id="backdrop"></div>
-    <div class="sheet" id="sheetBuild"><div class="grab"></div><h2>Construir</h2><div class="sub">Gastá los materiales que juntan tus seres. Cada obra ocupa un Constructor.</div><div class="shop" id="shop"></div></div>
-    <div class="sheet" id="sheetRoles"><div class="grab"></div><h2>Repartí tus seres</h2><div class="sub">Cada ser tiene UN rol. Desbloqueá más subiendo de criatura en el tablero. <span class="cap-tag" id="capTag"></span></div><div id="dist"></div></div>
+    <div class="sheet" id="sheetBuild"><div class="grab"></div><h2>Construir</h2><div class="sub">Invertí los materiales que recolectan tus monstruos. Cada obra ocupa un Constructor.</div><div class="shop" id="shop"></div></div>
+    <div class="sheet" id="sheetRoles"><div class="grab"></div><h2>Asigná tus monstruos</h2><div class="sub">Cada monstruo cumple un único rol. Desbloqueá más avanzando en el tablero. <span class="cap-tag" id="capTag"></span></div><div id="dist"></div></div>
     <div class="sheet" id="sheetBld"><div class="grab"></div><div id="bldPanel"></div></div>
-    <div class="sheet" id="sheetGov"><div class="grab"></div><h2>Consejo de la aldea</h2><div class="sub">Elegí un gobernador. Su bonus se aplica a toda la aldea. Desbloqueá más subiendo de criatura en el tablero.</div><div id="govList"></div></div>
+    <div class="sheet" id="sheetGov"><div class="grab"></div><h2>Consejo de la aldea</h2><div class="sub">Elegí un gobernador. Su bonificación se aplica a toda la aldea. Desbloqueá más avanzando en el tablero.</div><div id="govList"></div></div>
   </div>
 
   <!-- TABLERO -->
@@ -206,13 +206,13 @@ h1,h2{font-family:var(--disp);margin:0;line-height:1.05}
       <button class="backbtn" id="btnToVillage">← Aldea</button>
       <div class="gcoins"><span class="pill coin" id="gc1">0</span></div>
     </div>
-    <div class="vbar-wrap"><div class="vbar-head"><span>Criatura más alta · <b id="vbest">Brío</b></span><span id="vlvl">Nivel 1</span></div><div class="bar"><i id="vbar"></i></div></div>
+    <div class="vbar-wrap"><div class="vbar-head"><span>Criatura máxima · <b id="vbest">Brío</b></span><span id="vlvl">Nivel 1</span></div><div class="bar"><i id="vbar"></i></div></div>
     <div class="board-wrap"><div class="forest" id="forest"></div><div class="board" id="board"></div></div>
     <div class="controls">
-      <button class="btn" id="spawn"><span class="lbl">Traer ser</span></button>
+      <button class="btn" id="spawn"><span class="lbl">Invocar monstruo</span></button>
       <button class="btn gift" id="gift"><span class="lbl">Regalo</span></button>
     </div>
-    <div class="hint-txt" id="hint">Arrastrá un ser sobre otro IGUAL para fusionarlos</div>
+    <div class="hint-txt" id="hint">Arrastrá un monstruo sobre otro igual para fusionarlos</div>
   </div>
   <div class="toast" id="toast"></div>
 </div>
@@ -269,7 +269,7 @@ function treeMini(x,y,s){return `<svg style="left:${x};top:${y}" width="${s}" he
 function buildForest(){$('#forest').innerHTML=treeMini('-4px','-14px',44)+treeMini('84%','-18px',50)+treeMini('-10px','66%',44)+treeMini('86%','64%',48)}
 function vNeed(l){return 60+l*55}
 function addVxp(v){vxp+=v;let need=vNeed(vlvl);while(vxp>=need){vxp-=need;vlvl++;onVillageUp();need=vNeed(vlvl)}$('#vbar').style.width=Math.min(100,vxp/need*100)+'%';$('#vlvl').textContent='Nivel '+vlvl;$('#vlvlTag').textContent='Aldea Nv '+vlvl}
-function onVillageUp(){sLevel();buzz([12,40,12]);toast('¡Tu aldea creció!','Nivel '+vlvl+' del bosque')}
+function onVillageUp(){sLevel();buzz([12,40,12]);toast('¡Tu aldea creció!','Nivel '+vlvl+'')}
 let toTimer=null;
 function toast(msg,sub){const el=$('#toast');el.innerHTML=msg+(sub?`<small>${sub}</small>`:'');el.classList.add('show');clearTimeout(toTimer);toTimer=setTimeout(()=>el.classList.remove('show'),2800)}
 function burst(x,y,color){const r=board.getBoundingClientRect();const cx=x-r.left,cy=y-r.top;const ring=document.createElement('div');ring.className='ring';ring.style.cssText=`left:${cx-10}px;top:${cy-10}px;width:20px;height:20px;border-color:${color}`;board.appendChild(ring);requestAnimationFrame(()=>{ring.style.transform='scale(3.2)';ring.style.opacity='0'});setTimeout(()=>ring.remove(),520);for(let i=0;i<9;i++){const p=document.createElement('div');p.className='particle';p.style.cssText=`left:${cx-4}px;top:${cy-4}px;background:${i%3?color:'var(--gold)'}`;board.appendChild(p);const a=Math.random()*6.28,d=26+Math.random()*34;requestAnimationFrame(()=>{p.style.transform=`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px) scale(.3)`;p.style.opacity='0'});setTimeout(()=>p.remove(),640)}}
@@ -278,7 +278,7 @@ function boardFull(){$('#hint').textContent='¡Tablero lleno! Fusioná para hace
 function placeMonster(t){const e=[];for(let i=0;i<N;i++)if(!cells[i])e.push(i);if(!e.length)return -1;const idx=e[Math.floor(Math.random()*e.length)];cells[idx]={t};render();const cell=board.querySelector(`.cell[data-i="${idx}"]`);const m=cell&&cell.querySelector('.mon');if(m)m.classList.add('drop');return idx}
 function spawn(){ac();if(emptyCount()===0){boardFull();return}const t=Math.random()<0.16?1:0;placeMonster(t);sPlace();buzz(8);save()}
 let giftCd=false;
-function gift(){ac();if(giftCd)return;if(emptyCount()===0){boardFull();return}let hi=Math.max(1,Math.min(best-2,TIERS.length-1)),lo=Math.max(1,best-5);if(lo>hi)lo=hi;const t=lo+Math.floor(Math.random()*(hi-lo+1));placeMonster(t);sMerge(t);buzz([8,20,8]);toast('¡Regalo!',TIERS[Math.min(t,TIERS.length-1)].n+' · (en la app, un anuncio)');save();giftCd=true;const b=$('#gift'),lbl=b.querySelector('.lbl');b.disabled=true;let s=12;lbl.textContent=s+'s';const iv=setInterval(()=>{s--;if(s<=0){clearInterval(iv);giftCd=false;b.disabled=false;lbl.textContent='Regalo'}else lbl.textContent=s+'s'},1000)}
+function gift(){ac();if(giftCd)return;if(emptyCount()===0){boardFull();return}let hi=Math.max(1,Math.min(best-2,TIERS.length-1)),lo=Math.max(1,best-5);if(lo>hi)lo=hi;const t=lo+Math.floor(Math.random()*(hi-lo+1));placeMonster(t);sMerge(t);buzz([8,20,8]);toast('¡Regalo!',TIERS[Math.min(t,TIERS.length-1)].n+'');save();giftCd=true;const b=$('#gift'),lbl=b.querySelector('.lbl');b.disabled=true;let s=12;lbl.textContent=s+'s';const iv=setInterval(()=>{s--;if(s<=0){clearInterval(iv);giftCd=false;b.disabled=false;lbl.textContent='Regalo'}else lbl.textContent=s+'s'},1000)}
 function checkUnlocks(prevBest){DROLES.forEach(r=>{if(r.unlock>prevBest&&r.unlock<=best)toast('¡Nuevo rol desbloqueado!',r.n+' — ya podés asignarlo en la Aldea')})}
 function mergeAt(from,to){const t=cells[to].t;if(t>=TIERS.length-1){ascend(from,to);return}cells[to]={t:t+1};cells[from]=null;render();const cell=board.querySelector(`.cell[data-i="${to}"]`);const mon=cell&&cell.querySelector('.mon');if(mon)mon.classList.add('merge');const rb=cell.getBoundingClientRect();burst(rb.left+rb.width/2,rb.top+rb.height/2,TIERS[Math.min(t+1,TIERS.length-1)].b);sMerge(t+1);buzz([6,18,8]);setCoins(coins+(t+1)*(t+2));addVxp(t+2);if(t+1>best){const pb=best;best=t+1;$('#vbest').textContent=TIERS[best].n;toast('¡Nueva criatura!',TIERS[best].n);checkUnlocks(pb)}$('#hint').textContent='';save()}
 let drag=null;
@@ -290,14 +290,14 @@ board.addEventListener('pointercancel',()=>{if(drag){drag.ghost.remove();if(drag
 
 /* ===================== ALDEA ===================== */
 const DROLES=[
- {k:'farm',n:'Recolección',sub:'junta monedas',c:'#ffd772',res:'coin',e:'',node:'crop',unlock:0},
- {k:'water',n:'Aguador',sub:'junta agua (vital)',c:'#7fd0ff',res:'water',e:'',node:'water',unlock:2},
+ {k:'farm',n:'Recolección',sub:'recolecta monedas',c:'#ffd772',res:'coin',e:'',node:'crop',unlock:0},
+ {k:'water',n:'Aguador',sub:'recolecta agua (vital)',c:'#7fd0ff',res:'water',e:'',node:'water',unlock:2},
  {k:'food',n:'Pescador',sub:'pesca comida (vital)',c:'#ff9a5c',res:'food',e:'',node:'water',unlock:4},
  {k:'chop',n:'Leñador',sub:'tala madera',c:'#c48a52',res:'wood',e:'',node:'tree',unlock:6},
- {k:'mine',n:'Minero',sub:'pica piedra',c:'#b3b8be',res:'stone',e:'',node:'rock',unlock:8},
- {k:'sand',n:'Arenero',sub:'junta arena',c:'#e8d59a',res:'sand',e:'',node:'sand',unlock:8},
- {k:'guard',n:'Guerrero',sub:'defiende disparando',c:'#e8675f',res:null,node:null,unlock:8,e:'',house:'torre'},
- {k:'build',n:'Constructor',sub:'levanta y repara',c:'#b7a0ff',res:null,node:null,unlock:0,e:'',house:'c_build'}];
+ {k:'mine',n:'Minero',sub:'extrae piedra',c:'#b3b8be',res:'stone',e:'',node:'rock',unlock:8},
+ {k:'sand',n:'Arenero',sub:'recolecta arena',c:'#e8d59a',res:'sand',e:'',node:'sand',unlock:8},
+ {k:'guard',n:'Guerrero',sub:'defiende la aldea',c:'#e8675f',res:null,node:null,unlock:8,e:'',house:'torre'},
+ {k:'build',n:'Constructor',sub:'construye y repara',c:'#b7a0ff',res:null,node:null,unlock:0,e:'',house:'c_build'}];
 const ROLEHOUSE={farm:'casa',water:'c_water',food:'c_food',chop:'c_chop',mine:'c_mine',sand:'c_sand',build:'c_build',guard:'torre'};
 const ROLEOF={casa:'farm',c_water:'water',c_food:'food',c_chop:'chop',c_mine:'mine',c_sand:'sand',c_build:'build',torre:'guard'};
 function roleUnlocked(k){const r=DROLES.find(d=>d.k===k);return best>=r.unlock}
@@ -310,13 +310,13 @@ const BTYPES={
  c_sand:{n:'Casa de Arenero',base:{coin:40,wood:22},grow:1.3,desc:'+1 Arenero'},
  c_build:{n:'Casa de Constructor',base:{coin:55,wood:28},grow:1.3,desc:'+1 Constructor'},
  torre:{n:'Torre',base:{coin:45,stone:22},grow:1.33,desc:'+1 Guerrero · dispara'},
- granja:{n:'Huerta',base:{coin:25,wood:16},grow:1.28,desc:'Da monedas sola'},
- aserradero:{n:'Aserradero',base:{coin:45,wood:25},grow:1.3,desc:'Da madera sola'},
- cantera:{n:'Cantera',base:{coin:55,wood:28},grow:1.3,desc:'Da piedra sola'},
- mercado:{n:'Mercado',base:{coin:70,wood:30},grow:1.32,desc:'Monedas y vende materiales'},
+ granja:{n:'Huerta',base:{coin:25,wood:16},grow:1.28,desc:'Produce monedas'},
+ aserradero:{n:'Aserradero',base:{coin:45,wood:25},grow:1.3,desc:'Produce madera'},
+ cantera:{n:'Cantera',base:{coin:55,wood:28},grow:1.3,desc:'Produce piedra'},
+ mercado:{n:'Mercado',base:{coin:70,wood:30},grow:1.32,desc:'Monedas y venta de materiales'},
  consejo:{n:'Consejo',base:{coin:120,wood:40,stone:30},grow:1.5,desc:'Asigná un gobernador'},
- molino:{n:'Molino de viento',base:{coin:90,wood:45,stone:20},grow:1.4,desc:'Hace pan · Ráfaga: seres x2'},
- estatua:{n:'Estatua',base:{coin:50,stone:20,wood:10},grow:1.3,desc:'Sube defensa · decora'},
+ molino:{n:'Molino de viento',base:{coin:90,wood:45,stone:20},grow:1.4,desc:'Produce pan · Ráfaga: trabajo x2'},
+ estatua:{n:'Estatua',base:{coin:50,stone:20,wood:10},grow:1.3,desc:'Aumenta la defensa'},
  farol:{n:'Farol',base:{coin:15,stone:4},grow:1.18,desc:'+3% producción por nivel (tope 25%)'}};
 const SHOPORDER=['casa','c_water','c_food','c_chop','c_mine','c_sand','c_build','torre','granja','aserradero','cantera','mercado','molino','consejo','estatua','farol'];
 function buildDur(type,lvl){const base={casa:8,c_water:8,c_food:8,c_chop:8,c_mine:9,c_sand:9,c_build:12,torre:14,granja:8,aserradero:10,cantera:11,mercado:14,consejo:30,estatua:12,farol:5}[type]||10;return Math.round(base*(1+(( lvl||1)-1)*0.6))}
@@ -559,7 +559,7 @@ function deleteStake(wx,wy){let bi=-1,bd=.9;walls.forEach((p,i)=>{const d=Math.h
 function openSheet(id){closeSheets();$('#'+id).classList.add('open');$('#backdrop').classList.add('open')}
 function closeSheets(){document.querySelectorAll('.sheet').forEach(s=>s.classList.remove('open'));$('#backdrop').classList.remove('open')}
 $('#backdrop').addEventListener('click',closeSheets);
-function renderDist(){const el=$('#dist');clampDist();const used=distSum(),cap=capacity();$('#capTag').textContent=used+'/'+cap+' asignados';let h='';DROLES.forEach(r=>{const un=roleUnlocked(r.k);const sub=r.sub+' · '+(dist[r.k]||0)+'/'+roleCap(r.k)+' lugares';h+=`<div class="dist-row ${un?'':'lock'}"><span class="dr-dot" style="background:${r.c};color:${r.c}"></span><span class="dr-n">${r.n}<small>${un?sub:'Llegá a <b>'+TIERS[r.unlock].n+'</b> en el tablero'}</small></span>`;if(un)h+=`<button class="dr-b" data-role="${r.k}" data-d="-1">−</button><span class="dr-c">${dist[r.k]||0}</span><button class="dr-b" data-role="${r.k}" data-d="1">+</button>`;else h+=`<span class="dr-lock"></span>`;h+=`</div>`});el.innerHTML=h}
+function renderDist(){const el=$('#dist');clampDist();const used=distSum(),cap=capacity();$('#capTag').textContent=used+'/'+cap+' asignados';let h='';DROLES.forEach(r=>{const un=roleUnlocked(r.k);const sub=r.sub+' · '+(dist[r.k]||0)+'/'+roleCap(r.k)+' lugares';h+=`<div class="dist-row ${un?'':'lock'}"><span class="dr-dot" style="background:${r.c};color:${r.c}"></span><span class="dr-n">${r.n}<small>${un?sub:'Alcanzá <b>'+TIERS[r.unlock].n+'</b> en el tablero'}</small></span>`;if(un)h+=`<button class="dr-b" data-role="${r.k}" data-d="-1">−</button><span class="dr-c">${dist[r.k]||0}</span><button class="dr-b" data-role="${r.k}" data-d="1">+</button>`;else h+=`<span class="dr-lock"></span>`;h+=`</div>`});el.innerHTML=h}
 function bldIco(type){if(sprOK(type))return `<img class="si-ico" src="img/${type}.webp" alt="" style="object-fit:contain">`;const roleC={farm:'#ffd772',water:'#7fd0ff',food:'#ff9a5c',chop:'#c48a52',mine:'#b3b8be',sand:'#e8d59a',build:'#b7a0ff'};const role=ROLEOF[type];if(role&&type!=='torre'){const c=roleC[role];return `<svg class="si-ico" viewBox="0 0 40 40"><rect x="9" y="20" width="22" height="15" rx="3" fill="#e4d3b0"/><path d="M7 20 L20 9 L33 20Z" fill="${c}"/><rect x="17" y="26" width="6" height="9" rx="1.5" fill="#4a3020"/></svg>`}
  const I={
  granja:'<rect x="8" y="20" width="24" height="15" rx="3" fill="#bcd98f"/><path d="M6 20 L20 8 L34 20Z" fill="#5a9e4a"/><rect x="17" y="26" width="6" height="9" rx="1.5" fill="#4a3020"/>',
@@ -570,12 +570,12 @@ function bldIco(type){if(sprOK(type))return `<img class="si-ico" src="img/${type
  consejo:'<rect x="8" y="18" width="24" height="17" fill="#e8dcc0"/><path d="M6 18 L20 9 L34 18Z" fill="#c99a5c"/><rect x="12" y="22" width="3" height="13" fill="#b7a98c"/><rect x="18.5" y="22" width="3" height="13" fill="#b7a98c"/><rect x="25" y="22" width="3" height="13" fill="#b7a98c"/><rect x="19" y="5" width="2" height="5" fill="#6e4a28"/><path d="M21 5 L27 7 L21 9Z" fill="#e8675f"/>',
  estatua:'<rect x="13" y="26" width="14" height="9" rx="2" fill="#9aa0a6"/><circle cx="20" cy="18" r="6" fill="#cdd2d8"/><circle cx="20" cy="10" r="4" fill="#cdd2d8"/>',
  farol:'<rect x="18" y="16" width="4" height="18" fill="#5a4030"/><rect x="14" y="9" width="12" height="9" rx="2" fill="#ffd772"/><circle cx="20" cy="13" r="3" fill="#fff6c4"/>'}[type]||'';return `<svg class="si-ico" viewBox="0 0 40 40">${I}</svg>`}
-function renderShop(){const shop=$('#shop');let h='';const bf=freeBuilders();SHOPORDER.forEach(type=>{if(ROLEOF[type]&&type!=='casa'&&type!=='torre'&&!roleUnlocked(ROLEOF[type]))return;const t=BTYPES[type],n=blds.filter(b=>b.type===type).length,cost=costOf(type),can=canPay(cost)&&bf>=1;h+=`<div class="shop-item ${can?'':'locked'}" data-buy="${type}"><div class="si-top">${bldIco(type)}<span class="si-name">${t.n}</span></div><div class="si-desc">${t.desc} · tenés ${n}</div><div class="si-cost">${costStr(cost)}</div></div>`});const sh=Date.now()<shieldUntil;h+=`<div class="shop-item" data-buy="shield"><div class="si-top"><svg class="si-ico" viewBox="0 0 24 24" fill="#8fd0ff"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/></svg><span class="si-name">Escudo 8 h</span></div><div class="si-desc">Bloquea ataques</div><div class="si-cost">${sh?'Activo':shieldCost()}</div></div>`;h+=`<div class="shop-item" data-buy="shieldad"><div class="si-top"><svg class="si-ico" viewBox="0 0 24 24" fill="#ffd772"><path d="M4 5h16v11H13l-3 3v-3H4z"/><path d="M9 8l6 3-6 3z" fill="#3a2b06"/></svg><span class="si-name">Escudo anuncio</span></div><div class="si-desc">4 h con un video</div><div class="si-cost">Ver anuncio</div></div>`;shop.innerHTML=h}
+function renderShop(){const shop=$('#shop');let h='';const bf=freeBuilders();SHOPORDER.forEach(type=>{if(ROLEOF[type]&&type!=='casa'&&type!=='torre'&&!roleUnlocked(ROLEOF[type]))return;const t=BTYPES[type],n=blds.filter(b=>b.type===type).length,cost=costOf(type),can=canPay(cost)&&bf>=1;h+=`<div class="shop-item ${can?'':'locked'}" data-buy="${type}"><div class="si-top">${bldIco(type)}<span class="si-name">${t.n}</span></div><div class="si-desc">${t.desc} · tenés ${n}</div><div class="si-cost">${costStr(cost)}</div></div>`});const sh=Date.now()<shieldUntil;h+=`<div class="shop-item" data-buy="shield"><div class="si-top"><svg class="si-ico" viewBox="0 0 24 24" fill="#8fd0ff"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/></svg><span class="si-name">Escudo 8 h</span></div><div class="si-desc">Bloquea ataques</div><div class="si-cost">${sh?'Activo':shieldCost()}</div></div>`;h+=`<div class="shop-item" data-buy="shieldad"><div class="si-top"><svg class="si-ico" viewBox="0 0 24 24" fill="#ffd772"><path d="M4 5h16v11H13l-3 3v-3H4z"/><path d="M9 8l6 3-6 3z" fill="#3a2b06"/></svg><span class="si-name">Escudo por anuncio</span></div><div class="si-desc">4 h por ver un anuncio</div><div class="si-cost">Ver anuncio</div></div>`;shop.innerHTML=h}
 function updVhead(){$('#vlvlTag').textContent='Aldea Nv '+vlvl;const sh=Date.now()<shieldUntil;$('#shieldTag').textContent=sh?(''+Math.ceil((shieldUntil-Date.now())/3600000)+' h'):''}
-const BDESC={home:'La Casa Real: el corazón de la aldea. Crece y se ve más imponente a medida que sube el nivel de la aldea.',casa:'Casa de Recolector. Cada nivel te deja tener 1 Recolector más.',granja:'Huerta que produce monedas sola con el tiempo. Mejorala para más.',aserradero:'Produce madera sola. Entrá para cortar madera a mano o mejorarlo.',cantera:'Produce piedra sola. Entrá para picar piedra a mano o mejorarla.',mercado:'Produce muchas monedas y te deja vender madera y piedra por monedas.',torre:'Cada Torre te deja tener 1 Guerrero y dispara a los diablitos en los ataques.',consejo:'Casa de gobierno. Tocala para asignar un gobernador con un bonus para toda la aldea.',estatua:'Sube la defensa de la aldea y la decora. Inspira a tus seres.',farol:'Ilumina la aldea. Cada nivel suma +3% a la producción y +1 de defensa. Entre todos los faroles, el tope es +25% de producción y +10 de defensa.'}
-;['water','food','chop','mine','sand','build'].forEach(k=>{const d=DROLES.find(x=>x.k===k);BDESC[ROLEHOUSE[k]]='Casa de '+d.n+'. Cada nivel te deja tener 1 '+d.n+' más.'})
+const BDESC={home:'La Casa Real: el corazón de la aldea. Crece y se ve más imponente a medida que sube el nivel de la aldea.',casa:'Casa de Recolector. Cada nivel permite alojar 1 Recolector más.',granja:'Huerta que genera monedas con el tiempo. Mejorala para aumentar la producción.',aserradero:'Produce madera automáticamente. Tocalo para cortar madera de forma manual o mejorarlo.',cantera:'Produce piedra automáticamente. Tocala para extraer piedra de forma manual o mejorarla.',mercado:'Produce muchas monedas y te deja vender madera y piedra por monedas.',torre:'Cada Torre aloja 1 Guerrero y dispara a los diablitos durante los ataques.',consejo:'Sede de gobierno. Tocala para asignar un gobernador que otorga una bonificación a toda la aldea.',estatua:'Aumenta la defensa de la aldea y la embellece.',farol:'Ilumina la aldea. Cada nivel suma +3% a la producción y +1 de defensa. Entre todos los faroles, el tope es +25% de producción y +10 de defensa.'}
+;['water','food','chop','mine','sand','build'].forEach(k=>{const d=DROLES.find(x=>x.k===k);BDESC[ROLEHOUSE[k]]='Casa de '+d.n+'. Cada nivel permite alojar 1 '+d.n+' más.'})
 const GOVC={raiz:'#7bd88a',tronco:'#c48a52',piedrin:'#b3b8be',monedo:'#ffd772',cefiro:'#9fe0ff',muralla:'#e8675f'};
-function renderGov(){const el=$('#govList');let h='';GOVS.forEach(g=>{const un=govUnlocked(g.id),on=activeGov===g.id;h+=`<div class="gov ${on?'on':''} ${un?'':'lock'}" data-gov="${un?g.id:''}"><div class="gi" style="background:${GOVC[g.id]||'#444'}"></div><div><div class="gnm">${g.n}</div><div class="gdc">${un?g.d:'Bloqueado · llegá a '+TIERS[g.unlock].n+' en el tablero'}</div></div>${on?'<span class="gtick">✓</span>':''}</div>`});h+=`<div class="gov ${!activeGov?'on':''}" data-gov="none"><div class="gi" style="background:#30402f"></div><div><div class="gnm">Sin gobernador</div><div class="gdc">Ninguno activo</div></div>${!activeGov?'<span class="gtick">✓</span>':''}</div>`;el.innerHTML=h}
+function renderGov(){const el=$('#govList');let h='';GOVS.forEach(g=>{const un=govUnlocked(g.id),on=activeGov===g.id;h+=`<div class="gov ${on?'on':''} ${un?'':'lock'}" data-gov="${un?g.id:''}"><div class="gi" style="background:${GOVC[g.id]||'#444'}"></div><div><div class="gnm">${g.n}</div><div class="gdc">${un?g.d:'Bloqueado · alcanzá '+TIERS[g.unlock].n+' en el tablero'}</div></div>${on?'<span class="gtick">✓</span>':''}</div>`});h+=`<div class="gov ${!activeGov?'on':''}" data-gov="none"><div class="gi" style="background:#30402f"></div><div><div class="gnm">Sin gobernador</div><div class="gdc">Ninguno activo</div></div>${!activeGov?'<span class="gtick">✓</span>':''}</div>`;el.innerHTML=h}
 function openGov(){renderGov();openSheet('sheetGov')}
 function drawConsejo(f){const sx=SX(f.x+.6),sy=SY(f.y+1.5),w=TS*1.9,wall=TS*1.0,dep=TS*.9;if(drawSpr('consejo',sx,sy)!==null)return;isoShadow(sx-w/2,sy,w*1.5,dep);const c=box3(sx,sy,w,wall,dep,'#efe4c8','#e8dcc0','#c3b696');
  // columnas
@@ -590,12 +590,12 @@ function cdLeft(t){return Math.max(0,Math.ceil(((craftCd[t]||0)-Date.now())/1000
 function renderBldPanel(){const f=selBld;if(!f)return;const type=f.type,b=f.ci!=null?blds[f.ci]:null,lvl=b?b.lvl:1;
  let h=`<div class="bld-head">${bldIco(type==='home'?'casa':type).replace('si-ico','bi')}<div><h2>${type==='home'?'Casa principal':BTYPES[type]?BTYPES[type].n:'Edificio'}${b?' · Nv '+lvl:''}</h2></div></div><div class="bld-desc">${BDESC[type]||''}</div><div class="bld-act">`;
  // producción actual
- if(type==='granja')h+=`<div class="actbtn" style="cursor:default">Produce <b>+${lvl} ${svgIcon('coin','ci')}</b> cada rato</div>`;
- if(type==='mercado')h+=`<div class="actbtn" style="cursor:default">Produce <b>+${lvl*3} ${svgIcon('coin','ci')}</b> cada rato</div>`;
- if(type==='aserradero')h+=`<div class="actbtn" style="cursor:default">Produce <b>+${lvl} ${svgIcon('wood','ci')}</b> cada rato</div>`;
- if(type==='cantera')h+=`<div class="actbtn" style="cursor:default">Produce <b>+${lvl} ${svgIcon('stone','ci')}</b> cada rato</div>`;
+ if(type==='granja')h+=`<div class="actbtn" style="cursor:default">Produce <b>+${lvl} ${svgIcon('coin','ci')}</b> por ciclo</div>`;
+ if(type==='mercado')h+=`<div class="actbtn" style="cursor:default">Produce <b>+${lvl*3} ${svgIcon('coin','ci')}</b> por ciclo</div>`;
+ if(type==='aserradero')h+=`<div class="actbtn" style="cursor:default">Produce <b>+${lvl} ${svgIcon('wood','ci')}</b> por ciclo</div>`;
+ if(type==='cantera')h+=`<div class="actbtn" style="cursor:default">Produce <b>+${lvl} ${svgIcon('stone','ci')}</b> por ciclo</div>`;
  if(type==='torre')h+=`<div class="actbtn" style="cursor:default">Guerreros +1 · Defensa total <b>+${lvl*3}</b> (+3 por nivel)</div>`;
- if(type==='molino'){const fd=lvl*(2+countType('granja'));h+=`<div class="actbtn" style="cursor:default"><span>Hace pan: <b>+${fd} comida</b> cada 5 s (+${lvl} por cada Plantación)</span></div>`;const gl=Math.max(0,Math.ceil((GUST_CD-Date.now())/1000));h+=`<button class="actbtn prim" data-act="gust"${gl?' disabled':''}>Ráfaga de viento <span class="cost">${gl?gl+'s':'seres x2 · '+gustSecs()+' s'}</span></button>`}
+ if(type==='molino'){const fd=lvl*(2+countType('granja'));h+=`<div class="actbtn" style="cursor:default"><span>Hace pan: <b>+${fd} comida</b> cada 5 s (+${lvl} por cada Plantación)</span></div>`;const gl=Math.max(0,Math.ceil((GUST_CD-Date.now())/1000));h+=`<button class="actbtn prim" data-act="gust"${gl?' disabled':''}>Ráfaga de viento <span class="cost">${gl?gl+'s':'trabajo x2 · '+gustSecs()+' s'}</span></button>`}
  if(type==='farol')h+=`<div class="actbtn" style="cursor:default">Este farol: +${lvl*3}% producción · Todos tus faroles juntos: <b>+${Math.round(farolBonus()*100)}%</b> (tope +25%) · Defensa <b>+${Math.min(10,sumLvl('farol'))}</b> (tope +10)</div>`;
  if(type==='estatua')h+=`<div class="actbtn" style="cursor:default">Defensa total <b>+${lvl*2}</b> (+2 por nivel)</div>`;
  if(type==='home')h+=`<div class="actbtn" style="cursor:default">Nivel de aldea: <b>${vlvl}</b> · capacidad total <b>${capacity()}</b></div>`;
@@ -614,17 +614,17 @@ function renderBldPanel(){const f=selBld;if(!f)return;const type=f.type,b=f.ci!=
 function openBldPanel(f){selBld=f;renderBldPanel();openSheet('sheetBld')}
 $('#bldPanel').addEventListener('click',e=>{const bt=e.target.closest('[data-act]');if(!bt||!selBld)return;const act=bt.dataset.act,type=selBld.type,b=selBld.ci!=null?blds[selBld.ci]:null;ac();
  if(act==='craft'){if(cdLeft(type)>0)return;const r=bt.dataset.r;if(r==='coin')setCoins(coins+10);else{res[r]+=8;updRes()}craftCd[type]=Date.now()+9000;sBuy();buzz(10);renderBldPanel();save()}
- else if(act==='sell'){const r=bt.dataset.r;if(res[r]<20){toast('No tenés 20 '+(r==='wood'?'':''));sBad();return}res[r]-=20;setCoins(coins+30);sBuy();renderBldPanel();save()}
- else if(act==='upg'&&b){if((b.lvl||1)>=maxLvl(b.type)){toast('Nivel máximo','Esta construcción ya está al tope');return}if(b.building||b.upg){toast('Ya está en obra');return}if(freeBuilders()<1){toast('Sin constructor libre','Esperá o sumá un Constructor');sBad();return}const c=upgCost(b);if(!canPay(c)){toast('Faltan materiales','Mejora: '+costStr(c));sBad();return}pay(c);const dur=buildDur(b.type,(b.lvl||1)+1);b.upg=Date.now()+dur*1000;sBuy();buzz([8,20,8]);toast('Mejorando '+BTYPES[type].n,'Listo en '+dur+'s');renderBldPanel();renderShop();save()}})
+ else if(act==='sell'){const r=bt.dataset.r;if(res[r]<20){toast('Materiales insuficientes','Necesitás 20 de '+(r==='wood'?'madera':'piedra')+' para vender');sBad();return}res[r]-=20;setCoins(coins+30);sBuy();renderBldPanel();save()}
+ else if(act==='upg'&&b){if((b.lvl||1)>=maxLvl(b.type)){toast('Nivel máximo','Esta construcción ya está al tope');return}if(b.building||b.upg){toast('Ya está en obra');return}if(freeBuilders()<1){toast('Sin constructor libre','Esperá a que finalice una obra o sumá un Constructor');sBad();return}const c=upgCost(b);if(!canPay(c)){toast('Faltan materiales','Mejora: '+costStr(c));sBad();return}pay(c);const dur=buildDur(b.type,(b.lvl||1)+1);b.upg=Date.now()+dur*1000;sBuy();buzz([8,20,8]);toast('Mejorando '+BTYPES[type].n,'Listo en '+dur+'s');renderBldPanel();renderShop();save()}})
 function hitBuilding(wx,wy){let bf=null,bd=1.5;feat.forEach(f=>{if(f.type==='plaza')return;const d=Math.hypot((f.x+.6)-wx,(f.y+.7)-wy);if(d<bd){bd=d;bf=f}});if(bf){if(bf.type==='consejo')openGov();else openBldPanel(bf)}}
 $('#govList').addEventListener('click',e=>{const g=e.target.closest('[data-gov]');if(!g)return;const id=g.dataset.gov;if(id==='')return;ac();activeGov=(id==='none')?null:id;sBuy();buzz(10);renderGov();updVhead();save()});
 
 $('#dist').addEventListener('click',e=>{const b=e.target.closest('[data-role]');if(!b)return;const k=b.dataset.role,d=+b.dataset.d;clampDist();if(d>0&&(dist[k]||0)>=roleCap(k)){toast('Sin casa libre','Construí una '+BTYPES[ROLEHOUSE[k]].n+' para tener más');sBad();return}if(d<0&&(dist[k]||0)<=0)return;dist[k]=(dist[k]||0)+d;ac();sBuy();syncVmons();renderDist();save()});
 $('#shop').addEventListener('click',e=>{const it=e.target.closest('[data-buy]');if(!it)return;const w=it.dataset.buy;ac();
  if(w==='shield'){if(Date.now()<shieldUntil){toast('Ya tenés escudo');return}if(coins<shieldCost()){toast('Faltan monedas','Cuesta '+shieldCost());sBad();return}setCoins(coins-shieldCost());shieldUntil=Date.now()+8*3600000;sBuy();toast('Escudo activado','8 horas');renderShop();updVhead();save();return}
- if(w==='shieldad'){shieldUntil=Math.max(shieldUntil,Date.now())+4*3600000;sBuy();toast('Escudo','4 h · (en la app, un video)');renderShop();updVhead();save();return}
+ if(w==='shieldad'){shieldUntil=Math.max(shieldUntil,Date.now())+4*3600000;sBuy();toast('Escudo','4 horas de protección');renderShop();updVhead();save();return}
  if(w==='raid'){closeSheets();doRaid();return}
- const t=BTYPES[w];if(!t)return;if(freeBuilders()<1){toast('Sin constructor libre ','Esperá a que uno termine o sumá un Constructor');sBad();return}const cost=costOf(w);if(!canPay(cost)){toast('Faltan materiales',BTYPES[w].n+' cuesta '+costStr(cost));sBad();return}pay(cost);const dur=buildDur(w,1);blds.push({type:w,lvl:1,building:Date.now()+dur*1000});sBuy();buzz(12);toast('Construyendo '+t.n,'Listo en '+dur+'s');syncBuildings();syncVmons();renderShop();renderDist();save()});
+ const t=BTYPES[w];if(!t)return;if(freeBuilders()<1){toast('Sin constructor libre ','Esperá a que finalice una obra o sumá un Constructor');sBad();return}const cost=costOf(w);if(!canPay(cost)){toast('Faltan materiales',BTYPES[w].n+' cuesta '+costStr(cost));sBad();return}pay(cost);const dur=buildDur(w,1);blds.push({type:w,lvl:1,building:Date.now()+dur*1000});sBuy();buzz(12);toast('Construyendo '+t.n,'Listo en '+dur+'s');syncBuildings();syncVmons();renderShop();renderDist();save()});
 
 $('#btnBuild').addEventListener('click',()=>{if(wallMode)toggleWall(false);renderShop();openSheet('sheetBuild')});
 $('#btnRoles').addEventListener('click',()=>{if(wallMode)toggleWall(false);renderDist();openSheet('sheetRoles')});
@@ -637,13 +637,13 @@ $('#zOut').addEventListener('click',()=>setZoom(zoom/1.25));
 $('#zCenter').addEventListener('click',()=>centerCam(true));
 $('#zRaid').addEventListener('click',()=>{if(wallMode)toggleWall(false);closeSheets();doRaid()});
 function setWallDel(on){wallDel=on;$('#wPut').classList.toggle('on',!on);$('#wDel').classList.toggle('on',on);$('#camHint').textContent=on?'Tocá una estaca para quitarla (te devuelve la mitad)':'Tocá en la grilla para clavar estacas';$('#camHint').hidden=false}
-function toggleWall(on){wallMode=on;wallDel=false;$('#wPut').classList.add('on');$('#wDel').classList.remove('on');$('#btnWall').classList.toggle('on',on);$('#vcanvas').classList.toggle('placing',on);$('#wallbar').hidden=!on;$('#camHint').hidden=false;$('#camHint').textContent=on?'Tocá en la grilla para clavar estacas':'Arrastrá para mover · pellizcá para zoom';if(on){closeSheets();toast('Modo muralla','Se clavan en la grilla. Quitar una te devuelve la mitad.')}}
+function toggleWall(on){wallMode=on;wallDel=false;$('#wPut').classList.add('on');$('#wDel').classList.remove('on');$('#btnWall').classList.toggle('on',on);$('#vcanvas').classList.toggle('placing',on);$('#wallbar').hidden=!on;$('#camHint').hidden=false;$('#camHint').textContent=on?'Tocá en la grilla para clavar estacas':'Arrastrá para desplazarte · pellizcá para hacer zoom';if(on){closeSheets();toast('Modo muralla','Colocá estacas sobre la grilla. Al quitar una, recuperás la mitad del costo.')}}
 
 let raidSnap=null;
 function raidSize(){return 2+Math.floor(vlvl/2)+Math.floor(blds.length/3)}
 function buildRaid(){const atk=raidSize()+Math.floor(Math.random()*2);const tg=feat.filter(f=>f.type!=='plaza'&&f.type!=='farol');const cx=cam.x+VIEW_W/2,cy=cam.y+VIEW_H/2,R=Math.max(VIEW_W,VIEW_H)*.85;const enemies=[];for(let i=0;i<atk;i++){const t=tg.length?tg[i%tg.length]:{x:-.6,y:-1.3};const a=Math.random()*6.28;enemies.push({x:cx+Math.cos(a)*R,y:cy+Math.sin(a)*R,tx:t.x+.6,ty:t.y+1.2,spd:1.0+Math.random()*.5,dead:false,hit:0})}
  return {t:0,dur:6.5,enemies,shots:[],debris:[],fireT:.2,phase:'fight',ft:0,killed:0,atk}}
-function doRaid(){if(Date.now()<shieldUntil){toast('Escudo activo','Bloqueó el ataque de prueba');sLevel();return}raidSnap={coins,res:Object.assign({},res)};raid=buildRaid();$('#raidBanner').hidden=false;$('#raidBanner').textContent='Ataque de PRUEBA — se devuelve todo';sBoom();buzz([30,60,30])}
+function doRaid(){if(Date.now()<shieldUntil){toast('Escudo activo','El ataque fue bloqueado');sLevel();return}raidSnap={coins,res:Object.assign({},res)};raid=buildRaid();$('#raidBanner').hidden=false;$('#raidBanner').textContent='Ataque de PRUEBA — se devuelve todo';sBoom();buzz([30,60,30])}
 function drawDevil(e){const x=SX(e.x),y=SY(e.y),r=TS*.3;shadow(x,y+r,r*.8,r*.3);vctx.fillStyle='#b23b36';vctx.beginPath();vctx.arc(x,y,r,0,7);vctx.fill();vctx.fillStyle='#8a2a24';vctx.beginPath();vctx.moveTo(x-r*.7,y-r*.6);vctx.lineTo(x-r*1.05,y-r*1.3);vctx.lineTo(x-r*.35,y-r*.85);vctx.fill();vctx.beginPath();vctx.moveTo(x+r*.7,y-r*.6);vctx.lineTo(x+r*1.05,y-r*1.3);vctx.lineTo(x+r*.35,y-r*.85);vctx.fill();vctx.fillStyle='#ffd34d';vctx.beginPath();vctx.arc(x-r*.3,y-r*.05,2.2,0,7);vctx.fill();vctx.beginPath();vctx.arc(x+r*.3,y-r*.05,2.2,0,7);vctx.fill();vctx.strokeStyle='#2c1414';vctx.lineWidth=2;vctx.beginPath();vctx.moveTo(x-r*.3,y+r*.35);vctx.lineTo(x+r*.3,y+r*.35);vctx.stroke()}
 function stepRaid(dt){raid.t+=dt;const alive=()=>raid.enemies.filter(e=>!e.dead);
  raid.enemies.forEach(e=>{if(e.dead)return;if(raid.phase==='flee'){e.x+=(e.fx-e.x)*dt*1.6;e.y+=(e.fy-e.y)*dt*1.6;return}const dx=e.tx-e.x,dy=e.ty-e.y,d=Math.hypot(dx,dy);if(d>.45){e.x+=dx/d*e.spd*dt;e.y+=dy/d*e.spd*dt}else{e.hit+=dt;if(e.hit>.6){e.hit=0;for(let k=0;k<5;k++)raid.debris.push({x:e.tx,y:e.ty-.3,vx:Math.random()*3-1.5,vy:-1-Math.random()*1.6,t:0,c:['#c05a46','#9aa0a6','#caa06a'][k%3]});sBoom()}}});
@@ -655,10 +655,10 @@ function stepRaid(dt){raid.t+=dt;const alive=()=>raid.enemies.filter(e=>!e.dead)
  for(let i=raid.debris.length-1;i>=0;i--){const d=raid.debris[i];d.t+=dt;d.x+=d.vx*dt;d.y+=d.vy*dt;d.vy+=6*dt;vctx.fillStyle=d.c;vctx.globalAlpha=Math.max(0,1-d.t/.9);vctx.fillRect(SX(d.x)-2,SY(d.y)-2,4,4);vctx.globalAlpha=1;if(d.t>.9)raid.debris.splice(i,1)}
  const nAlive=alive().length;
  if(raid.phase==='fight'&&(raid.t>raid.dur||nAlive===0)){raid.phase='flee';raid.ft=0;const cx=cam.x+VIEW_W/2,cy=cam.y+VIEW_H/2;raid.enemies.forEach(e=>{if(!e.dead){const a=Math.atan2(e.y-cy,e.x-cx);e.fx=e.x+Math.cos(a)*16;e.fy=e.y+Math.sin(a)*16}})}
- else if(raid.phase==='flee'){raid.ft+=dt;if(raid.ft>1.9){$('#raidBanner').hidden=true;const surv=alive().length;if(raidSnap){coins=raidSnap.coins;res=raidSnap.res;updRes()}toast('Prueba terminada',(surv===0?'Ataque repelido. ':'Pasaron '+surv+'. ')+'Diablitos derribados: '+raid.killed+'. Todo fue devuelto.');const old=raid;raid=null;raidSnap=null;updVhead();save()}}}
+ else if(raid.phase==='flee'){raid.ft+=dt;if(raid.ft>1.9){$('#raidBanner').hidden=true;const surv=alive().length;if(raidSnap){coins=raidSnap.coins;res=raidSnap.res;updRes()}toast('Simulacro finalizado',(surv===0?'Ataque repelido. ':'Pasaron '+surv+'. ')+'Diablitos derribados: '+raid.killed+'. Todo fue devuelto.');const old=raid;raid=null;raidSnap=null;updVhead();save()}}}
 
 /* ---- vistas ---- */
-function showVillage(){$('#viewGame').classList.remove('show');$('#viewVillage').hidden=false;startVillage();updVhead();if(pendingOffline){toast('Mientras no estabas ('+pendingOffline.t+')',pendingOffline.txt);pendingOffline=null}}
+function showVillage(){$('#viewGame').classList.remove('show');$('#viewVillage').hidden=false;startVillage();updVhead();if(pendingOffline){toast('Producción durante tu ausencia ('+pendingOffline.t+')',pendingOffline.txt);pendingOffline=null}}
 function showBoard(){closeSheets();if(wallMode)toggleWall(false);$('#viewVillage').hidden=true;if(vRAF){cancelAnimationFrame(vRAF);vRAF=null}$('#viewGame').classList.add('show')}
 $('#btnBoard').addEventListener('click',showBoard);$('#btnToVillage').addEventListener('click',showVillage);
 setInterval(save,8000);
@@ -672,7 +672,7 @@ document.addEventListener('pointerdown',()=>startAmbient(),{once:true});
 $('#spawn').addEventListener('click',spawn);$('#gift').addEventListener('click',gift);
 window.addEventListener('resize',()=>{if(!$('#viewVillage').hidden){vcanvasSize()}});
 function prodTick(n){const c=sumLvl('granja')+sumLvl('mercado')*3,w=sumLvl('aserradero'),s=sumLvl('cantera');if(c)coins=Math.max(0,coins+Math.round(c*n*govMul('coin')));res.wood+=Math.round(w*n*govMul('wood'));res.stone+=Math.round(s*n*govMul('stone'));if(c||w||s)updRes()}
-function killMonsters(n,cause){let k=0;for(let i=vmons.length-1;i>=0&&k<n;i--){const m=vmons[i];ghosts.push({x:m.x,y:m.y,t:0,cause});dist[m.job]=Math.max(0,(dist[m.job]||0)-1);vmons.splice(i,1);k++}if(k){sBad();buzz([50,40,50]);toast('Murieron '+k+(k>1?' seres':' ser'),cause==='sed'?'Sin agua. Falta un Aguador':'Sin comida. Falta un Pescador');renderDist();save()}}
+function killMonsters(n,cause){let k=0;for(let i=vmons.length-1;i>=0&&k<n;i--){const m=vmons[i];ghosts.push({x:m.x,y:m.y,t:0,cause});dist[m.job]=Math.max(0,(dist[m.job]||0)-1);vmons.splice(i,1);k++}if(k){sBad();buzz([50,40,50]);toast('Murieron '+k+(k>1?' monstruos':' monstruo'),cause==='sed'?'Sin agua. Falta un Aguador':'Sin comida. Falta un Pescador');renderDist();save()}}
 function needTick(resKey,roleKey,cause){if(!roleUnlocked(roleKey)||!vmons.length)return;const need=vmons.length,have=res[resKey];res[resKey]=Math.max(0,have-need);updRes();if(have<need)killMonsters(need-have,cause)}
 // sonido ambiente (trabajadores + naturaleza)
 let ambient=false,musicBus=null;
@@ -724,9 +724,9 @@ function startSlot(id){curSlot=id;ac();startAmbient();resetState();const had=loa
  if(!had){for(let k=0;k<5;k++)spawn()}else offlineCatchup();
  updRes();$('#vbar').style.width=(vxp/vNeed(vlvl)*100)+'%';$('#vlvl').textContent='Nivel '+vlvl;$('#vbest').textContent=TIERS[best].n;
  $('#menu').style.display='none';$('#viewGame').classList.remove('show');$('#viewVillage').hidden=false;startVillage();updVhead();
- if(wasRich)setTimeout(()=>toast('Economía rebalanceada','Hay un tope de guardado para que no se desborde sin conexión'),400);
- else if(pendingOffline){toast('Mientras no estabas ('+pendingOffline.t+')',pendingOffline.txt);pendingOffline=null}
- else if(!had)setTimeout(()=>toast('Nueva aldea','En Tablero se fusionan seres para conseguir monedas'),500)}
+ if(wasRich)setTimeout(()=>toast('Economía rebalanceada','Se estableció un límite de almacenamiento para la producción sin conexión'),400);
+ else if(pendingOffline){toast('Producción durante tu ausencia ('+pendingOffline.t+')',pendingOffline.txt);pendingOffline=null}
+ else if(!had)setTimeout(()=>toast('Nueva aldea','Fusioná monstruos en el Tablero para obtener monedas'),500)}
 function toMenu(){save();if(vRAF){cancelAnimationFrame(vRAF);vRAF=null}closeSheets();if(wallMode)toggleWall(false);$('#viewVillage').hidden=true;$('#viewGame').classList.remove('show');delPend=null;renderSlots();$('#menu').style.display='flex'}
 $('#zMenu').addEventListener('click',toMenu);
 function init(){rasterize();setupCanvasInput();migrate();renderSlots();$('#menu').style.display='flex'}
@@ -804,9 +804,9 @@ function buildRaid(){const atk=raidSize()+1+Math.floor(Math.random()*2);const cx
   enemies.push({x:cx+Math.cos(a)*R,y:cy+Math.sin(a)*R,ex:cx+Math.cos(a)*R*1.7,ey:cy+Math.sin(a)*R*1.7,role,hp:3,spd:1.5+Math.random()*.5,st:'go',
    tgt:role==='burn'?tg[Math.floor(Math.random()*tg.length)]:role==='steal'?(stores.length?stores[i%stores.length]:tg[0]):null,hit:0,flash:0,face:1,lunge:0,carry:null,dead:false,gone:false})}
  return {t:0,phase:'fight',ft:0,enemies,shots:[],fx:[],floats:[],burn:new Map(),killed:0,stolen:{coin:0,wood:0,stone:0,food:0},ko:0,fireT:.4,atk}}
-function doRaid(){if(raid)return;if(Date.now()<shieldUntil){toast('Escudo activo','Bloqueó el ataque de prueba');sLevel();return}
+function doRaid(){if(raid)return;if(Date.now()<shieldUntil){toast('Escudo activo','El ataque fue bloqueado');sLevel();return}
  raidSnap={coins,res:Object.assign({},res)};raid=buildRaid();vmons.forEach(m=>{m.mode='walk';m.ko=0;m.hx0=m.hx;m.hy0=m.hy});
- $('#raidBanner').hidden=false;$('#raidBanner').textContent='¡Ataque de diablitos! (prueba: después se devuelve todo)';sBoom();noise(.7,0,.6,260,.6);buzz([30,60,30]);battleMusic(true)}
+ $('#raidBanner').hidden=false;$('#raidBanner').textContent='¡Ataque de diablitos! (simulacro: los recursos se restituyen al finalizar)';sBoom();noise(.7,0,.6,260,.6);buzz([30,60,30]);battleMusic(true)}
 function hurt(e,dmg,fx,fy){if(e.dead||e.gone)return;e.hp-=dmg;e.flash=.16;const a=Math.atan2(e.y-fy,e.x-fx);e.x+=Math.cos(a)*.25;e.y+=Math.sin(a)*.25;tone(320,.07,0,'square',.1);noise(.08,0,.3,1200,1);
  if(e.hp<=0){e.dead=true;raid.killed++;for(let k=0;k<10;k++)addFx('poof',e.x,e.y-.4,{vx:(Math.random()-.5)*3,vy:(Math.random()-.5)*2-1,r:.12+Math.random()*.12});tone(520,.1,0,'triangle',.14);tone(260,.25,.06,'sawtooth',.08);
   if(e.carry){const c=e.carry;if(c.k==='coin')setCoins(coins+c.amt);else{res[c.k]+=c.amt;updRes()}raid.stolen[c.k]-=c.amt;raid.floats.push({x:e.x,y:e.y-1,t:0,txt:'+'+c.amt,k:c.k,good:true});e.carry=null}}}
@@ -835,7 +835,7 @@ function raidItems(items,dt){const R=raid;R.t+=dt;const live=R.enemies.filter(e=
 function endRaid(){const R=raid;$('#raidBanner').hidden=true;if(raidSnap){coins=raidSnap.coins;res=raidSnap.res;updRes()}
  const st=R.stolen,p=[];if(st.coin>0)p.push(st.coin+' monedas');if(st.wood>0)p.push(st.wood+' madera');if(st.stone>0)p.push(st.stone+' piedra');if(st.food>0)p.push(st.food+' comida');
  const burned=[...R.burn.values()].filter(b=>b.i>.3).length;
- toast(R.killed>=R.atk?'¡Ataque repelido!':'Terminó el ataque','Robaron: '+(p.join(', ')||'nada')+' · Quemados: '+burned+' · Derribados: '+R.killed+'/'+R.atk+' · (prueba: se devolvió todo)');
+ toast(R.killed>=R.atk?'¡Ataque repelido!':'Terminó el ataque','Robaron: '+(p.join(', ')||'nada')+' · Quemados: '+burned+' · Derribados: '+R.killed+'/'+R.atk+' · Simulacro: se restituyeron los recursos');
  vmons.forEach(m=>{m.ko=0;m.mode='walk';if(m.hx0!=null){m.hx=m.hx0;m.hy=m.hy0}});raid=null;raidSnap=null;battleMusic(false);updVhead();save()}
 function flame(x,y,w,h){const g=vctx.createLinearGradient(x,y,x,y-h);g.addColorStop(0,'rgba(255,80,10,.92)');g.addColorStop(.45,'rgba(255,165,40,.88)');g.addColorStop(1,'rgba(255,240,160,0)');vctx.fillStyle=g;
  vctx.beginPath();vctx.moveTo(x-w,y);vctx.quadraticCurveTo(x-w*.95,y-h*.55,x,y-h);vctx.quadraticCurveTo(x+w*.95,y-h*.55,x+w,y);vctx.quadraticCurveTo(x,y+w*.45,x-w,y);vctx.fill()}
@@ -872,7 +872,7 @@ document.head.insertAdjacentHTML('beforeend','<style>@media (orientation:landsca
 /* ===================== v3: Áureo, mejoras con sentido, sed/hambre, pasto simple, lagos cacheados, tablero en 3D ===================== */
 // ---------- dos Áureos fusionados = ascensión (antes rompía la partida) ----------
 function ascend(from,to){cells[from]=null;cells[to]=null;render();const cell=board.querySelector(`.cell[data-i="${to}"]`);if(cell){const r=cell.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,'#ffe59a');burst(r.left+r.width/2,r.top+r.height/2,'#fff6c4')}
- const prize=Math.round(400*econMul('coin'));setCoins(coins+prize);addVxp(40);sLevel();buzz([20,60,20,60]);toast('¡Ascensión legendaria!','Dos Áureos se volvieron leyenda: +'+prize+' monedas');$('#hint').textContent='';save()}
+ const prize=Math.round(400*econMul('coin'));setCoins(coins+prize);addVxp(40);sLevel();buzz([20,60,20,60]);toast('¡Ascensión legendaria!','Dos Áureos alcanzaron la leyenda: +'+prize+' monedas');$('#hint').textContent='';save()}
 // ---------- mejoras que sirven ----------
 function roleCap(k){return sumLvl(ROLEHOUSE[k])}                       // cada nivel de casa = 1 lugar más para ese rol
 function govMul(k){const g=gov();let m=g?(g.m.all||1)*(g.m[k]||1):1;if(k!=='speed'&&k!=='def')m*=1+farolBonus();return m}
@@ -885,7 +885,7 @@ function needs(){if(!vmons.length)return;const n=vmons.length;
  [['water','water','sed',Math.ceil(n/6)],['food','food','hambre',Math.ceil(n/10)]].forEach(([rk,role,cause,use])=>{if(!roleUnlocked(role))return;
   if(res[rk]>=use){res[rk]-=use;NEEDW[rk]=0}else{res[rk]=0;NEEDW[rk]++;
    if(NEEDW[rk]>=2)killMonsters(Math.max(1,Math.ceil(vmons.length*.1)),cause);
-   else{toast(cause==='sed'?'¡Tus seres tienen sed!':'¡Tus seres tienen hambre!',(cause==='sed'?'Sin agua: asigná Aguadores':'Sin comida: asigná Pescadores')+' o en un minuto empiezan a morir');sBad();buzz([40,40,40])}}});updRes()}
+   else{toast(cause==='sed'?'¡Tus monstruos tienen sed!':'¡Tus monstruos tienen hambre!',(cause==='sed'?'Sin agua: asigná Aguadores':'Sin comida: asigná Pescadores')+' o en un minuto empiezan a morir');sBad();buzz([40,40,40])}}});updRes()}
 /* reemplazado por v9 */
 // ---------- pasto simple y liviano ----------
 function drawGround(){const p=texPat('grass',4);vctx.fillStyle=p||'#57a85a';vctx.fillRect(0,0,vW,vH)}
@@ -1016,7 +1016,7 @@ function drawLvlBadge(f,lv,gs){const x=SX(f.x+.6),y=SY(f.y+1.4)-TS*1.35*gs,k=lv+
 // ===================== MOLINO DE VIENTO =====================
 // Hace pan (comida) solo, más con cada Plantación. Ráfaga: aspas a full, hojas volando, seres recolectan x2; en un ataque empuja y frena a los diablitos.
 const MOL_HUB={hx:196.7,hy:126.4};let MOLA=0,MOL_LAST=0,GUST_UNTIL=0,GUST_CD=0;const WIND=[];
-BDESC.molino='Molino de viento. Muele el trigo de tus Plantaciones y hace pan: comida para tus seres. Su Ráfaga hace que todos trabajen el doble de rápido (y en un ataque, sopla a los diablitos).';
+BDESC.molino='Molino de viento. Muele el trigo de tus Plantaciones y hace pan: comida para tus monstruos. Su Ráfaga hace que todos trabajen el doble de rápido (durante un ataque, también aleja a los diablitos).';
 function buildDur(type,lvl){const base={casa:8,c_water:8,c_food:8,c_chop:8,c_mine:9,c_sand:9,c_build:12,torre:14,granja:8,aserradero:10,cantera:11,mercado:14,molino:16,consejo:30,estatua:12,farol:5}[type]||10;return Math.round(base*(1+((lvl||1)-1)*0.6))}
 function maxLvl(type){return {casa:5,c_water:5,c_food:5,c_chop:5,c_mine:5,c_sand:5,c_build:5,torre:6,granja:8,aserradero:8,cantera:8,mercado:8,molino:5,consejo:4,estatua:5,farol:3}[type]||5}
 function gustSecs(){return 20+10*sumLvl('molino')}
@@ -1033,8 +1033,8 @@ function drawWind(dt){if(Date.now()>=GUST_UNTIL&&!WIND.length)return;if(Date.now
   else{vctx.strokeStyle='rgba(255,255,255,.35)';vctx.lineWidth=2;vctx.beginPath();vctx.moveTo(w.x,w.y);vctx.lineTo(w.x-w.l,w.y);vctx.stroke()}
   if(w.x>vW+60)WIND.splice(i,1)}vctx.restore()}
 function gust(){if(Date.now()<GUST_CD||!sumLvl('molino'))return;const secs=gustSecs();GUST_UNTIL=Date.now()+secs*1000;GUST_CD=Date.now()+180000;
- noise(1.2,0,.5,500,.4);noise(.9,.2,.35,900,.5);buzz([20,40,20]);toast('¡Ráfaga de viento!','Tus seres recolectan el doble de rápido por '+secs+' s');
- if(raid){const ms=feat.filter(x=>x.type==='molino');raid.enemies.forEach(e=>{if(e.dead||e.gone)return;const m=ms[0]||{x:0,y:0};const a=Math.atan2(e.y-(m.y+1),e.x-(m.x+.6));e.x+=Math.cos(a)*2.5;e.y+=Math.sin(a)*2.5;e.spd*=.6;e.flash=.2;addFx('poof',e.x,e.y-.4,{vx:Math.cos(a)*2,vy:Math.sin(a)*2,r:.15})});toast('¡La ráfaga sopló a los diablitos!','Quedaron lejos y más lentos')}
+ noise(1.2,0,.5,500,.4);noise(.9,.2,.35,900,.5);buzz([20,40,20]);toast('¡Ráfaga de viento!','Tus monstruos trabajan el doble de rápido durante '+secs+' s');
+ if(raid){const ms=feat.filter(x=>x.type==='molino');raid.enemies.forEach(e=>{if(e.dead||e.gone)return;const m=ms[0]||{x:0,y:0};const a=Math.atan2(e.y-(m.y+1),e.x-(m.x+.6));e.x+=Math.cos(a)*2.5;e.y+=Math.sin(a)*2.5;e.spd*=.6;e.flash=.2;addFx('poof',e.x,e.y-.4,{vx:Math.cos(a)*2,vy:Math.sin(a)*2,r:.15})});toast('¡La ráfaga sopló a los diablitos!','Fueron alejados y ahora avanzan más lento')}
  if(selBld)renderBldPanel();save()}
 $('#bldPanel').addEventListener('click',e=>{if(e.target.closest('[data-act="gust"]')){ac();gust()}});
 /* ===================== v5: empalizada, toques en el celu, paneles deslizables, tienda diaria y escudos ===================== */
@@ -1067,7 +1067,7 @@ function hitBuilding(wx,wy){const px=(wx-cam.x)*TS,py=(wy-cam.y)*TS;let best=nul
  document.addEventListener('mousemove',e=>{if(D)move(e.clientY,null)});document.addEventListener('mouseup',end)})();
 // ---------- anuncios con recompensa (simulados en la web; en la app se conecta AdMob acá) ----------
 function watchAd(label,cb){const ov=document.createElement('div');ov.className='admodal';let s=5;
- ov.innerHTML=`<div class="adbox"><div class="adtag">ANUNCIO</div><div class="adtxt">${label}</div><div class="adsub">En la app acá se muestra un video de AdMob</div><div class="adcount">${s}</div></div>`;
+ ov.innerHTML=`<div class="adbox"><div class="adtag">ANUNCIO</div><div class="adtxt">${label}</div><div class="adsub">Reproduciendo anuncio…</div><div class="adcount">${s}</div></div>`;
  document.body.appendChild(ov);const iv=setInterval(()=>{s--;ov.querySelector('.adcount').textContent=s>0?s:'✓';if(s<=0){clearInterval(iv);setTimeout(()=>{ov.remove();cb()},350)}},1000)}
 // ---------- escudos ----------
 const SHIELDS=[{id:'madera',n:'Escudo de madera',h:2,ads:1,coin:40,col:'#c08a50'},{id:'hierro',n:'Escudo de hierro',h:6,ads:2,coin:110,col:'#a9b2ba'},
@@ -1118,21 +1118,21 @@ function renderStore(){const s=DS(),g=freeGift();let h=`<div class="store-free $
 function openStore(){if(wallMode)toggleWall(false);renderStore();openSheet('sheetStore')}
 function buyOffer(id){const s=DS(),o=dayOffers().find(x=>x.id===id);if(!o)return;if((s.bought[id]||0)>=o.stock){toast('Agotado','Mañana hay ofertas nuevas');return}
  if(coins<o.price){toast('Faltan monedas','Cuesta '+o.price);sBad();return}
- if(o.kind==='mon'){if(placeMonster(o.t)<0){toast('Tablero lleno','Hacé lugar en el tablero primero');sBad();return}}
+ if(o.kind==='mon'){if(placeMonster(o.t)<0){toast('Tablero lleno','Liberá espacio en el tablero');sBad();return}}
  setCoins(coins-o.price);
  if(o.kind==='mat'){res[o.k]+=o.amt;updRes()}else if(o.kind==='pack'){res.wood+=o.w;res.stone+=o.s;updRes()}
  else if(o.kind==='shd')addShield(o.sh.h);
  else if(o.kind==='bld'){blds.push({type:o.type,lvl:1});syncBuildings();syncVmons();renderDist()}
  s.bought[id]=(s.bought[id]||0)+1;DSsave(s);sBuy();buzz(12);toast('¡Comprado!',o.kind==='mon'?TIERS[o.t].n+' ya está en el tablero':o.kind==='bld'?BTYPES[o.type].n+' construida':'');renderStore();save()}
 function claimFree(){const s=DS();if(s.free)return;const g=freeGift();
- if(g.kind==='mon'&&placeMonster(g.t)<0){toast('Tablero lleno','Hacé lugar y reclamalo');sBad();return}
+ if(g.kind==='mon'&&placeMonster(g.t)<0){toast('Tablero lleno','Liberá espacio para reclamarlo');sBad();return}
  if(g.kind==='coin')setCoins(coins+g.amt);else if(g.kind==='mat'){res[g.k]+=g.amt;updRes()}else if(g.kind==='need'){res.water+=g.amt;res.food+=g.amt;updRes()}else if(g.kind==='shd')addShield(g.h);
  s.free=true;DSsave(s);sLevel();buzz([10,30,10]);toast('¡Regalo del día!',giftLabel(g).replace(/<[^>]+>/g,''));renderStore();save()}
 function shieldAd(id){const sh=SHIELDS.find(x=>x.id===id);watchAd(sh.n,()=>{const s=DS();s.ads[id]=(s.ads[id]||0)+1;if(s.ads[id]>=sh.ads){s.ads[id]=0;DSsave(s);addShield(sh.h);toast(sh.n+' activado','+'+sh.h+' horas de protección')}else{DSsave(s);toast('Anuncio visto',(sh.ads-s.ads[id])+' más para el '+sh.n.toLowerCase())}renderStore()})}
 function shieldCoin(id){const sh=SHIELDS.find(x=>x.id===id),price=Math.round(sh.coin*econMul('coin'));if(coins<price){toast('Faltan monedas','Cuesta '+price);sBad();return}setCoins(coins-price);addShield(sh.h);toast(sh.n+' activado','+'+sh.h+' horas de protección');renderStore()}
 // la tienda de construcción ya no vende escudos: están en la Tienda
 function renderShop(){const shop=$('#shop');let h='';const bf=freeBuilders();SHOPORDER.forEach(type=>{if(ROLEOF[type]&&type!=='casa'&&type!=='torre'&&!roleUnlocked(ROLEOF[type]))return;const t=BTYPES[type],n=blds.filter(b=>b.type===type).length,cost=costOf(type),can=canPay(cost)&&bf>=1;h+=`<div class="shop-item ${can?'':'locked'}" data-buy="${type}"><div class="si-top">${bldIco(type)}<span class="si-name">${t.n}</span></div><div class="si-desc">${t.desc} · tenés ${n}</div><div class="si-cost">${costStr(cost)}</div></div>`});
- h+=`<div class="shop-item" data-gostore="1"><div class="si-top">${shieldIco('#8fd0ff')}<span class="si-name">Escudos</span></div><div class="si-desc">Están en la Tienda (arriba a la derecha)</div><div class="si-cost">Ir a la Tienda</div></div>`;shop.innerHTML=h}
+ h+=`<div class="shop-item" data-gostore="1"><div class="si-top">${shieldIco('#8fd0ff')}<span class="si-name">Escudos</span></div><div class="si-desc">Disponibles en la Tienda (arriba a la derecha)</div><div class="si-cost">Ir a la Tienda</div></div>`;shop.innerHTML=h}
 $('#shop').addEventListener('click',e=>{if(e.target.closest('[data-gostore]'))openStore()});
 // ---------- armar la interfaz de la tienda ----------
 (function(){const vl=$('.vlevel');const b=document.createElement('button');b.id='btnStore';b.className='storebtn';b.title='Tienda';
@@ -1180,7 +1180,7 @@ Object.assign(SPRM,{"tree_snow":[335,320,107.2,256.4],"rock_snow":[157,114,59.5,
 for(const k in SPRM){if(SPR[k])continue;const im=new Image();im.decoding='async';im.src='img/'+k+'.webp';SPR[k]={w:SPRM[k][0],h:SPRM[k][1],ax:SPRM[k][2],ay:SPRM[k][3],img:im}}
 ['snow','snowpath','moss','magicpath'].forEach(k=>{const im=new Image();im.src='img/tex_'+k+'.jpg';TEX[k]={img:im,pat:null}});
 // ---------- biomas ----------
-const BIOMES={pradera:{n:'Pradera',d:'El valle verde de siempre'},nieve:{n:'Valle Nevado',d:'Pinos nevados, lagos congelados, muñecos de nieve y nieve que cae',price:'US$ 2,99',sku:'bioma_nieve'},
+const BIOMES={pradera:{n:'Pradera',d:'El valle verde clásico'},nieve:{n:'Valle Nevado',d:'Pinos nevados, lagos congelados, muñecos de nieve y nieve que cae',price:'US$ 2,99',sku:'bioma_nieve'},
  magia:{n:'Bosque Encantado',d:'Árboles violetas con faroles mágicos, cristales, hongos que brillan y luciérnagas',price:'US$ 2,99',sku:'bioma_magia'}};
 const TEXB={nieve:{grass:'snow',dirt:'snowpath'},magia:{grass:'moss',dirt:'magicpath'}};
 const SPRB={nieve:{tree:['tree_snow',1],rock:['rock_snow',1],bush:['bush_snow',1],flower:['flower_snow',1.3],grass:['flower_snow',1],mush:['snowman',.55],lily:[null,0]},
@@ -1244,7 +1244,7 @@ const PREMIUM=[{id:'coins_s',n:'Bolsa de monedas',price:'US$ 0,99',ico:'coin',de
  {id:'builder',n:'Constructor extra',price:'US$ 2,99',ico:'hammer',desc:()=>'Casa de Constructor instantánea con su constructor'},
  {id:'shield7',n:'Escudo legendario',price:'US$ 3,99',ico:'shield',desc:()=>'7 días seguidos sin ataques'}];
 function buyIAP(name,price,cb){const ov=document.createElement('div');ov.className='admodal';
- ov.innerHTML=`<div class="adbox"><div class="adtag">GOOGLE PLAY</div><div class="adtxt">${name}</div><div class="adcount" style="font-size:26px">${price}</div><div class="adsub" style="margin:10px 0 14px">Compra simulada en esta versión de prueba.<br>En la app se cobra con Google Play.</div><div style="display:flex;gap:8px;justify-content:center"><button class="shb" data-x="0" style="background:#333;color:#fff;font-size:14px;padding:10px 16px">Cancelar</button><button class="shb coin" data-x="1" style="font-size:14px;padding:10px 16px">Pagar</button></div></div>`;
+ ov.innerHTML=`<div class="adbox"><div class="adtag">GOOGLE PLAY</div><div class="adtxt">${name}</div><div class="adcount" style="font-size:26px">${price}</div><div class="adsub" style="margin:10px 0 14px">Versión de prueba: la compra es simulada.<br>El cobro se realiza a través de Google Play.</div><div style="display:flex;gap:8px;justify-content:center"><button class="shb" data-x="0" style="background:#333;color:#fff;font-size:14px;padding:10px 16px">Cancelar</button><button class="shb coin" data-x="1" style="font-size:14px;padding:10px 16px">Pagar</button></div></div>`;
  document.body.appendChild(ov);ov.addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;ov.remove();if(b.dataset.x==='1')cb()})}
 function grantPremium(id){if(id==='coins_s')setCoins(coins+Math.round(capOf('coin')*.35));
  else if(id==='coins_l'){try{localStorage.setItem('mv-capboost-'+curSlot,String(capBoost()+.25))}catch(e){}setCoins(capOf('coin'))}
@@ -1270,7 +1270,7 @@ function obTick(){if(!curSlot||raid)return;const key='mv-obt-'+curSlot,now=Date.
  if(!last){try{localStorage.setItem(key,String(now))}catch(e){}return}const EVERY=8*60000,n=Math.min(3,Math.floor((now-last)/EVERY));
  if(n>0){for(let i=0;i<n;i++)obSpawn();try{localStorage.setItem(key,String(last+n*EVERY))}catch(e){}}
  let ch=false;OBST.forEach(o=>{if(o.clear&&now>=o.clear){o.done=true;ch=true;const k=o.t==='tree'?'wood':'stone',amt=Math.round(capOf(k)*.04);res[k]+=amt;const bonus=Math.random()<.25?Math.round(40*econMul('coin')):0;if(bonus)setCoins(coins+bonus);updRes();
-  floaties.push({x:o.x,y:o.y-.8,t:0,k:k});toast(o.t==='tree'?'Árbol quitado':'Roca quitada','+'+amt+' '+(k==='wood'?'madera':'piedra')+(bonus?' y '+bonus+' monedas que había abajo':''))}});
+  floaties.push({x:o.x,y:o.y-.8,t:0,k:k});toast(o.t==='tree'?'Árbol quitado':'Roca quitada','+'+amt+' '+(k==='wood'?'madera':'piedra')+(bonus?' y '+bonus+' monedas ocultas':''))}});
  const before=OBST.length;OBST=OBST.filter(o=>!o.done&&!(blockedAt(o.x,o.y)||{}).b);if(ch||OBST.length!==before)obSave()}
 setInterval(obTick,1000);
 function activeJobs(){return blds.filter(b=>b.building||b.upg).length+OBST.filter(o=>o.clear).length}
@@ -1284,7 +1284,7 @@ function openObPanel(o){selBld=null;const nm=o.t==='tree'?'Árbol':'Roca',k=o.t=
  else h+=`<button class="actbtn prim" data-ob="${o.id}"${fb<1?' disabled':''}>${fb<1?'Sin constructor libre':'Quitar (12 s)'} <span class="cost">${svgIcon('coin','ci')}${c}</span></button>`;
  $('#bldPanel').innerHTML=h+'</div>';openSheet('sheetBld')}
 $('#bldPanel').addEventListener('click',e=>{const b=e.target.closest('[data-ob]');if(!b)return;const o=OBST.find(x=>x.id===b.dataset.ob);if(!o||o.clear)return;ac();
- if(freeBuilders()<1){toast('Sin constructor libre','Esperá o sumá un Constructor');sBad();return}const c=obCost();if(coins<c){toast('Faltan monedas','Cuesta '+c);sBad();return}
+ if(freeBuilders()<1){toast('Sin constructor libre','Esperá a que finalice una obra o sumá un Constructor');sBad();return}const c=obCost();if(coins<c){toast('Faltan monedas','Cuesta '+c);sBad();return}
  setCoins(coins-c);o.clear=Date.now()+12000;obSave();sBuy();closeSheets();toast('Quitando '+(o.t==='tree'?'árbol':'roca'),'Listo en 12 s')});
 function hitBuildingCore(wx,wy){const px=(wx-cam.x)*TS,py=(wy-cam.y)*TS;let best=null,by=-1e9;
  feat.forEach(f=>{if(f.type==='plaza')return;const k=HITSPR[f.type]||(ROLEOF[f.type]?f.type:null),s=k&&SPR[k];
@@ -1305,7 +1305,7 @@ function renderStore(){const s=DS(),g=freeGift();let h=`<div class="store-free $
  else{const act=Date.now()<shieldUntil;h+=`<div class="sub">${act?'Escudo activo: '+Math.ceil((shieldUntil-Date.now())/3600000)+' h restantes. Comprar suma tiempo (máximo 72 h).':'Sin escudo: los diablitos pueden atacar.'}</div><div class="shields">`;
   SHIELDS.forEach(sh=>{const p=s.ads[sh.id]||0,price=Math.round(sh.coin*econMul('coin'));h+=`<div class="shield-row">${shieldIco(sh.col,'sh-ico')}<div class="sh-info"><div class="sh-n">${sh.n}</div><div class="sh-d">${sh.h} horas de protección</div></div><div class="sh-btns"><button class="shb ad" data-shad="${sh.id}">Ver anuncio ${p}/${sh.ads}</button><button class="shb coin" data-shcoin="${sh.id}">${svgIcon('coin','ci')}${price}</button></div></div>`});h+='</div>'}
  $('#storeBody').innerHTML=h;$('#storeDot').hidden=s.free}
-$('#sheetStore').addEventListener('click',e=>{const bb=e.target.closest('[data-biome]');if(bb){ac();const b=bb.dataset.biome;if(biomeOwned(b)){setBiome(b);toast('Mundo: '+BIOMES[b].n,'');renderStore()}else buyIAP(BIOMES[b].n,BIOMES[b].price,()=>{setOwned(BIOMES[b].sku);setBiome(b);sLevel();toast('¡'+BIOMES[b].n+' desbloqueado!','Tu aldea ya está en el nuevo mundo');renderStore()});return}
+$('#sheetStore').addEventListener('click',e=>{const bb=e.target.closest('[data-biome]');if(bb){ac();const b=bb.dataset.biome;if(biomeOwned(b)){setBiome(b);toast('Mundo: '+BIOMES[b].n,'');renderStore()}else buyIAP(BIOMES[b].n,BIOMES[b].price,()=>{setOwned(BIOMES[b].sku);setBiome(b);sLevel();toast('¡'+BIOMES[b].n+' desbloqueado!','Tu aldea se trasladó al nuevo mundo');renderStore()});return}
  const pp=e.target.closest('[data-prem]');if(pp){ac();const p=PREMIUM.find(x=>x.id===pp.dataset.prem);buyIAP(p.n,p.price,()=>{grantPremium(p.id);toast('¡Gracias por tu compra!',p.n);renderStore()})}});
 document.head.insertAdjacentHTML('beforeend',`<style>.biomes{display:flex;flex-direction:column;gap:9px}.biome-card{position:relative;border-radius:15px;padding:14px 14px 14px;min-height:88px;color:#fff;border:2px solid transparent;background-size:cover;background-position:center}
 .biome-card.on{border-color:#ffd772}.bio-pradera{background:linear-gradient(90deg,rgba(20,50,25,.85),rgba(20,50,25,.15)),url(img/tex_grass.jpg)}
@@ -1340,8 +1340,8 @@ BTYPES.alm_madera={n:'Depósito de madera',base:{coin:40,wood:30},grow:1.45,desc
 BTYPES.alm_piedra={n:'Depósito de piedra',base:{coin:40,wood:20,stone:20},grow:1.45,desc:'+2500 de capacidad de piedra y arena por nivel'};
 BTYPES.alm_comida={n:'Granero',base:{coin:45,wood:35},grow:1.45,desc:'+1500 de capacidad de agua y comida por nivel'};
 SHOPORDER.splice(SHOPORDER.indexOf('mercado'),0,'alm_oro','alm_madera','alm_piedra','alm_comida');
-BDESC.alm_oro='Bóveda de oro. Cada nivel te deja guardar 3500 monedas más.';BDESC.alm_madera='Depósito de madera. Cada nivel te deja guardar 2500 de madera más.';
-BDESC.alm_piedra='Depósito de piedra. Cada nivel te deja guardar 2500 de piedra y de arena más.';BDESC.alm_comida='Granero. Cada nivel te deja guardar 1500 de agua y de comida más.';
+BDESC.alm_oro='Bóveda de oro. Cada nivel permite almacenar 3500 monedas más.';BDESC.alm_madera='Depósito de madera. Cada nivel permite almacenar 2500 de madera más.';
+BDESC.alm_piedra='Depósito de piedra. Cada nivel permite almacenar 2500 de piedra y de arena más.';BDESC.alm_comida='Granero. Cada nivel permite almacenar 1500 de agua y de comida más.';
 Object.assign(HITSPR,{alm_oro:'alm_oro',alm_madera:'alm_madera',alm_piedra:'alm_piedra',alm_comida:'alm_comida'});
 function capOf(k){const n=blds.length,l=vlvl,b=1+capBoost();let c;
  if(k==='coin')c=6000+n*700+l*1200+sumLvl('alm_oro')*3500;else if(k==='water'||k==='food')c=2000+n*180+l*300+sumLvl('alm_comida')*1500;
@@ -1359,9 +1359,9 @@ function renderShop(){const shop=$('#shop');let h=`<div class="shop-full sub" st
  SHOPORDER.forEach(type=>{if(ROLEOF[type]&&type!=='casa'&&type!=='torre'&&!roleUnlocked(ROLEOF[type]))return;const t=BTYPES[type],n=blds.filter(b=>b.type===type).length,mx=maxCount(type),full=n>=mx,cost=costOf(type),can=!full&&canPay(cost)&&bf>=1;
   const nx=full?nextCountAt(type):null,lim=full?(type==='c_build'?'Límite de constructores':(nx?'Más en aldea Nv '+nx:'Máximo')):costStr(cost);
   h+=`<div class="shop-item ${can?'':'locked'}" data-buy="${type}"><div class="si-top">${bldIco(type)}<span class="si-name">${t.n}</span></div><div class="si-desc">${t.desc} · <b>${n}/${mx}</b></div><div class="si-cost">${lim}</div></div>`});
- h+=`<div class="shop-item" data-gostore="1"><div class="si-top">${shieldIco('#8fd0ff')}<span class="si-name">Escudos</span></div><div class="si-desc">Están en la Tienda (arriba a la derecha)</div><div class="si-cost">Ir a la Tienda</div></div>`;shop.innerHTML=h}
+ h+=`<div class="shop-item" data-gostore="1"><div class="si-top">${shieldIco('#8fd0ff')}<span class="si-name">Escudos</span></div><div class="si-desc">Disponibles en la Tienda (arriba a la derecha)</div><div class="si-cost">Ir a la Tienda</div></div>`;shop.innerHTML=h}
 $('#sheetBuild').addEventListener('click',e=>{const it=e.target.closest('[data-buy]');if(!it)return;const t=it.dataset.buy;if(!BTYPES[t])return;const n=blds.filter(b=>b.type===t).length;
- if(n>=maxCount(t)){e.stopPropagation();sBad();if(t==='c_build')toast('Límite de 4 constructores','Ampliá el límite en Tienda › Premium');else{const nx=nextCountAt(t);toast('Llegaste al máximo de '+BTYPES[t].n,nx?'Subí la aldea a Nv '+nx+' para tener más. ¡Mejorá las que tenés!':'Mejorá las que tenés')}}},true);
+ if(n>=maxCount(t)){e.stopPropagation();sBad();if(t==='c_build')toast('Límite de 4 constructores','Ampliá el límite en Tienda › Premium');else{const nx=nextCountAt(t);toast('Llegaste al máximo de '+BTYPES[t].n,nx?'Subí la aldea a Nv '+nx+' para construir más. También podés mejorar las que ya tenés.':'Podés mejorar las que ya tenés')}}},true);
 $('#sheetBld').addEventListener('click',e=>{const b=e.target.closest('[data-act="upg"]');if(!b||!selBld||selBld.ci==null)return;const bd=blds[selBld.ci];if(!bd)return;
  if((bd.lvl||1)>=lvlAllowed(bd.type)&&(bd.lvl||1)<maxLvl(bd.type)){e.stopPropagation();sBad();toast('Subí el nivel de la aldea','Con aldea Nv '+(2*((bd.lvl||1)-1))+' podés mejorar a Nv '+((bd.lvl||1)+1))}},true);
 new MutationObserver(()=>{const b=$('#bldPanel [data-act="upg"]');if(!b||!selBld||selBld.ci==null)return;const bd=blds[selBld.ci];if(!bd)return;const l=bd.lvl||1;
@@ -1490,7 +1490,7 @@ function needs(){if(!vmons.length)return;const n=vmons.length;
   NEEDACC[rk]+=per;const use=Math.floor(NEEDACC[rk]);if(use<1)return;NEEDACC[rk]-=use;
   if(res[rk]>=use){res[rk]-=use;NEEDW[rk]=0}
   else{res[rk]=0;NEEDW[rk]++;
-   if(NEEDW[rk]===1){toast(cause==='sed'?'¡Tus seres tienen sed!':'¡Tus seres tienen hambre!',(cause==='sed'?'Sin agua: asigná más Aguadores':'Sin comida: asigná más Pescadores')+' o empiezan a morir');sBad();buzz([40,40,40])}
+   if(NEEDW[rk]===1){toast(cause==='sed'?'¡Tus monstruos tienen sed!':'¡Tus monstruos tienen hambre!',(cause==='sed'?'Sin agua: asigná más Aguadores':'Sin comida: asigná más Pescadores')+' o empiezan a morir');sBad();buzz([40,40,40])}
    else killMonsters(Math.max(1,Math.ceil(vmons.length*.08)),cause)}});updRes()}
 setInterval(()=>{if(GAME_PAUSED||!curSlot||raid)return;if(Date.now()<NEXT_NEED)return;NEXT_NEED=Date.now()+NEED_EVERY;
  try{if(!vmons.length&&typeof syncVmons==='function')syncVmons()}catch(e){}needs()},1000);
@@ -1536,40 +1536,58 @@ html body .studio .logo,html body .studio .sname{display:none}
  const s=document.querySelector('.studio');if(s&&!s.querySelector('.clogo')){const i=document.createElement('img');i.className='clogo';i.src='img/cartor_logo_s.webp';i.alt='Cartor Studios';s.appendChild(i)}})();
 
 // ---------- logo de Cartor Studios + intro de cine (video ya renderizado: fluido en cualquier equipo) ----------
+// al final la cámara sube y el título aparece desde el horizonte justo donde queda en el menú; después el paisaje
+// se funde con el menú y el título no se mueve.
 (function(){
+ const TITLE_AT=9.4;   // segundo del video en que empieza a subir el título
  const sp=document.createElement('div');sp.id='splash';
- sp.innerHTML='<img class="cl" src="img/cartor_logo.webp" alt="Cartor Studios"><div class="ibg" style="background-image:url(intro/poster.jpg)"></div><video muted playsinline preload="auto" poster="intro/poster.jpg"></video><button class="skip">Saltar ›</button>';
+ sp.innerHTML='<img class="cl" src="img/cartor_logo.webp" alt="Cartor Studios"><div class="ibg" style="background-image:url(intro/poster.jpg)"></div><video playsinline preload="auto" poster="intro/poster.jpg"></video><button class="skip">Saltar ›</button>';
  document.body.appendChild(sp);
- const v=sp.querySelector('video');let done=false;
+ const v=sp.querySelector('video');let done=false,clone=null,titled=false;
  const src=document.createElement('source');src.src='intro/intro.mp4';src.type='video/mp4';v.appendChild(src);
- function finish(){if(done)return;done=true;sp.classList.add('out');try{v.pause()}catch(e){}setTimeout(()=>{sp.remove()},600)}
- sp.querySelector('.skip').addEventListener('click',e=>{e.stopPropagation();finish()});
- let canSkipTap=false;sp.addEventListener('click',()=>{if(canSkipTap)finish()});
- v.addEventListener('ended',finish);v.addEventListener('error',()=>{if(sp.classList.contains('vid'))finish()});
+ function cleanup(){if(clone){clone.remove();clone=null}sp.remove()}
+ function finish(fromEnd){if(done)return;done=true;try{v.pause()}catch(e){}
+  if(fromEnd&&clone){sp.classList.add('out');setTimeout(()=>{if(clone){clone.style.transition='opacity .35s';clone.style.opacity='0'}},650);setTimeout(cleanup,1100)}
+  else{if(clone)clone.remove(),clone=null;sp.classList.add('out');setTimeout(cleanup,600)}}
+ function showTitle(){if(titled)return;titled=true;const real=document.querySelector('#menu .mtitle')||document.querySelector('.mtitle');if(!real)return;
+  const r=real.getBoundingClientRect();if(!r.width)return;
+  clone=real.cloneNode(true);clone.removeAttribute('id');
+  Object.assign(clone.style,{position:'fixed',left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',margin:'0',zIndex:'10000',pointerEvents:'none',
+   opacity:'0',transform:'translateY(70px) scale(.9)',transformOrigin:'50% 100%',transition:'opacity 1.1s ease-out, transform 1.5s cubic-bezier(.16,.84,.3,1)'});
+  document.body.appendChild(clone);
+  // el monstruito del título real y el del clon se mecen sincronizados
+  const sync=[real.querySelector('.mo'),clone.querySelector('.mo')];sync.forEach(m=>{if(m){m.style.animation='none';void m.offsetWidth;m.style.animation=''}});
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{if(clone){clone.style.opacity='1';clone.style.transform='none'}}))}
+ sp.querySelector('.skip').addEventListener('click',e=>{e.stopPropagation();finish(false)});
+ let canSkipTap=false;sp.addEventListener('click',()=>{if(canSkipTap)finish(false)});
+ v.addEventListener('timeupdate',()=>{if(v.currentTime>=TITLE_AT)showTitle()});
+ v.addEventListener('ended',()=>{showTitle();finish(true)});
+ v.addEventListener('error',()=>{if(sp.classList.contains('vid'))finish(false)});
  requestAnimationFrame(()=>sp.classList.add('show-logo'));
  setTimeout(()=>{sp.classList.add('hide-logo')},2100);
  setTimeout(()=>{if(done)return;
-  const p=v.play();sp.classList.add('vid');canSkipTap=false;setTimeout(()=>canSkipTap=true,1200);
-  if(p&&p.catch)p.catch(()=>finish());
-  // si el video no arranca en 2,5 s, no trabamos a nadie
-  setTimeout(()=>{if(!done&&(v.readyState<2||v.currentTime===0))finish()},2500);
-  setTimeout(finish,15000)},2600);
+  v.muted=false;v.volume=.9;
+  let p=v.play();sp.classList.add('vid');setTimeout(()=>canSkipTap=true,1200);
+  // si el navegador no deja arrancar con sonido, arranca sin sonido (nunca se traba)
+  if(p&&p.catch)p.catch(()=>{v.muted=true;const q=v.play();if(q&&q.catch)q.catch(()=>finish(false))});
+  setTimeout(()=>{if(!done&&(v.readyState<2||v.currentTime===0))finish(false)},3000);
+  setTimeout(()=>finish(true),17000)},2600);
 })();
 
 // ---------- tutorial con un monstruito que habla ----------
 const TUTO=[
- {t:'¡Hola! Soy Brío 🌱',p:'Bienvenido a tu nueva aldea. Te muestro lo básico en un minuto. Si ya sabés jugar, tocá "Omitir".'},
- {t:'El tablero',p:'Acá nacen los monstruitos. Juntá dos iguales y se fusionan en uno más fuerte. Cada monstruo nuevo se muda a tu aldea.',hl:'#btnBoard'},
- {t:'Trabajos',p:'En Roles elegís qué hace cada uno: Recolectores juntan monedas, Aguadores agua, Pescadores comida… ¡Sin agua ni comida se mueren!',hl:'#btnRoles'},
- {t:'Construir',p:'Con monedas, madera y piedra levantás casas, huertas, torres y almacenes. Cada obra ocupa un Constructor.',hl:'#btnBuild'},
- {t:'La naturaleza crece',p:'De a ratos brotan arbustos, árboles y rocas, y si los dejás, crecen. Tocalos para mandar a un Constructor: cuanto más grandes, más cuestan y más dan.'},
- {t:'Cuidado con los diablitos',p:'A veces atacan para robarte y prender fuego. Las torres disparan, la muralla los frena y los escudos te protegen.',hl:'#btnWall'},
- {t:'¡Regalos todos los días!',p:'En la tienda tenés un regalo diario gratis y ofertas que cambian cada día. ¡A trabajar!',hl:'.storebtn'}];
+ {t:'¡Bienvenido a Monsters Village!',p:'Soy Brío y te voy a acompañar en tus primeros pasos. Si ya conocés el juego, podés omitir este tutorial.'},
+ {t:'El tablero',p:'Aquí nacen los monstruos. Uní dos iguales para fusionarlos en uno más poderoso. Cada monstruo nuevo se suma a tu aldea.',hl:'#btnBoard'},
+ {t:'Trabajos',p:'Desde Roles asignás una tarea a cada monstruo: los Recolectores obtienen monedas, los Aguadores agua y los Pescadores comida. Sin agua ni comida, tus monstruos no sobreviven.',hl:'#btnRoles'},
+ {t:'Construcción',p:'Usá monedas, madera y piedra para levantar casas, huertas, torres y almacenes. Cada obra requiere un Constructor disponible.',hl:'#btnBuild'},
+ {t:'La naturaleza crece',p:'Con el tiempo brotan arbustos, árboles y rocas, que siguen creciendo si no los retirás. Tocalos para enviar a un Constructor: cuanto más grandes, mayor es el costo y la recompensa.'},
+ {t:'Defensa',p:'Los diablitos atacan para robar recursos e incendiar construcciones. Las torres disparan, la muralla los detiene y los escudos protegen tu aldea.',hl:'#btnWall'},
+ {t:'Recompensas diarias',p:'En la Tienda encontrás un regalo diario y ofertas que se renuevan cada día. ¡Mucha suerte!',hl:'.storebtn'}];
 let TUTO_I=0;
 function tutoShow(){let el=document.getElementById('tuto');if(!el){el=document.createElement('div');el.id='tuto';document.body.appendChild(el)}TUTO_I=0;tutoRender()}
 function tutoClear(){document.querySelectorAll('.tuto-hl').forEach(e=>e.classList.remove('tuto-hl'))}
 function tutoRender(){const el=document.getElementById('tuto');if(!el)return;tutoClear();const s=TUTO[TUTO_I],last=TUTO_I===TUTO.length-1;
- el.innerHTML=`<div class="tb"><img class="tm" src="img/mon0.webp" alt=""><div class="bub"><b>${s.t}</b>${s.p}<div class="row"><button class="sk">${last?'':'Omitir'}</button><div class="dots">${TUTO.map((_,i)=>'<i'+(i===TUTO_I?' class="on"':'')+'></i>').join('')}</div><button class="nx">${last?'¡Dale!':'Siguiente ›'}</button></div></div></div>`;
+ el.innerHTML=`<div class="tb"><img class="tm" src="img/mon0.webp" alt=""><div class="bub"><b>${s.t}</b>${s.p}<div class="row"><button class="sk">${last?'':'Omitir'}</button><div class="dots">${TUTO.map((_,i)=>'<i'+(i===TUTO_I?' class="on"':'')+'></i>').join('')}</div><button class="nx">${last?'¡Comenzar!':'Siguiente ›'}</button></div></div></div>`;
  if(s.hl){const h=document.querySelector(s.hl);if(h)h.classList.add('tuto-hl')}
  el.querySelector('.nx').onclick=()=>{try{ac();tone(660,.06,0,'triangle',.08)}catch(e){}if(last)tutoEnd();else{TUTO_I++;tutoRender()}};
  el.querySelector('.sk').onclick=()=>{if(!last)tutoEnd()}}
@@ -1585,12 +1603,13 @@ function obStats(o){const s=obSize(o),e=econMul('coin');
  if(o.t==='bush')return {cost:Math.round(8*e),secs:6,k:'wood',amt:Math.round(capOf('wood')*.012)+5,name:'Arbusto'};
  if(o.t==='tree'){const f=(s-.6)/.75;return {cost:Math.round((14+40*f)*e),secs:Math.round(8+22*f),k:'wood',amt:Math.round(capOf('wood')*(.02+.05*f)),name:'Árbol'}}
  const f=(s-.7)/.55;return {cost:Math.round((18+50*f)*e),secs:Math.round(10+28*f),k:'stone',amt:Math.round(capOf('stone')*(.025+.055*f)),name:'Roca'}}
-function obNorm(){let ch=false;OBST.forEach(o=>{if(!o.born){o.born=Date.now()-Math.random()*20*60000;o.s0=o.s||.8;ch=true}
+let OB_SEQ=0;function obNewId(){return 'o'+Date.now().toString(36)+(OB_SEQ++).toString(36)+Math.random().toString(36).slice(2,6)}
+function obNorm(){let ch=false;const seen=new Set();OBST.forEach(o=>{if(!o.id||seen.has(o.id)){o.id=obNewId();ch=true}seen.add(o.id)});OBST.forEach(o=>{if(!o.born){o.born=Date.now()-Math.random()*20*60000;o.s0=o.s||.8;ch=true}
  if(o.t==='bush'&&obAge(o)>15&&!o.clear){o.t='tree';o.s0=.7;o.born=Date.now();ch=true}});if(ch)obSave()}
 function obSpawn(){if(OBST.length>=OB_MAX)return false;for(let k=0;k<40;k++){const a=Math.random()*6.283,r=3.4+Math.random()*(5.5+blds.length*.45),x=Math.cos(a)*r,y=Math.sin(a)*r*.9;
  if(blockedAt(x,y)||onPath(x,y,1)||nodes.some(n=>Math.hypot(n.x-x,n.y-y)<1.6)||OBST.some(o=>Math.hypot(o.x-x,o.y-y)<1.5))continue;
  const q=Math.random(),t=q<.45?'bush':q<.75?'tree':'rock';
- OBST.push({id:Date.now().toString(36)+k,x,y,t,born:Date.now(),s0:t==='tree'?.6+Math.random()*.15:t==='rock'?.7+Math.random()*.15:.6});obSave();return true}return false}
+ OBST.push({id:obNewId(),x,y,t,born:Date.now(),s0:t==='tree'?.6+Math.random()*.15:t==='rock'?.7+Math.random()*.15:.6});obSave();return true}return false}
 let OB_NORM_SLOT=null;
 function obTick(){if(!curSlot||raid||(typeof GAME_PAUSED!=='undefined'&&GAME_PAUSED))return;if(OB_NORM_SLOT!==curSlot){OB_NORM_SLOT=curSlot;obNorm()}
  const key='mv-obt-'+curSlot,now=Date.now();let last=0;try{last=+localStorage.getItem(key)||0}catch(e){}
@@ -1599,7 +1618,7 @@ function obTick(){if(!curSlot||raid||(typeof GAME_PAUSED!=='undefined'&&GAME_PAU
  if(n>0){for(let i=0;i<n;i++)obSpawn();try{localStorage.setItem(key,String(last+n*OB_EVERY))}catch(e){}}
  if(now%30000<1000)obNorm();
  let ch=false;OBST.forEach(o=>{if(o.clear&&now>=o.clear){o.done=true;ch=true;const S=o.st||obStats(o);res[S.k]+=S.amt;let extra='';
-  const bonus=Math.random()<(o.t==='bush'?.15:.25)?Math.round((o.t==='bush'?15:40)*econMul('coin')):0;if(bonus){setCoins(coins+bonus);extra=' y '+bonus+' monedas que había abajo'}
+  const bonus=Math.random()<(o.t==='bush'?.15:.25)?Math.round((o.t==='bush'?15:40)*econMul('coin')):0;if(bonus){setCoins(coins+bonus);extra=' y '+bonus+' monedas ocultas'}
   if(o.t==='bush'&&Math.random()<.5){const fd=Math.round(6+capOf('food')*.01);res.food+=fd;extra+=' · +'+fd+' de comida (frutos)'}
   updRes();floaties.push({x:o.x,y:o.y-.8,t:0,k:S.k});
   toast(S.name+' quitad'+(o.t==='rock'?'a':'o'),'+'+S.amt+' '+(S.k==='wood'?'madera':'piedra')+extra)}});
@@ -1611,14 +1630,14 @@ function drawOb(o){const x=SX(o.x),y=SY(o.y),s=obSize(o),age=(Date.now()-(o.born
  if(sway){vctx.save();vctx.translate(x,base);vctx.rotate(sway);drawSpr(k,0,0,mul);vctx.restore()}else drawSpr(k,x,base,mul);vctx.globalAlpha=1;
  if(o.clear){const r=Math.max(0,Math.ceil((o.clear-Date.now())/1000)),by=y-TS*(o.t==='tree'?1.7*s:1.0);vctx.fillStyle='rgba(10,24,14,.82)';rr(x-24,by,48,18,9);vctx.fill();drawMini('hammer',x-12,by+9,12);vctx.fillStyle='#ffd772';vctx.font='700 12px Baloo 2';vctx.textAlign='left';vctx.textBaseline='middle';vctx.fillText(r+'s',x-3,by+9.5)}}
 function openObPanel(o){selBld=null;const S=obStats(o),fb=freeBuilders(),cl=obClass(o),img=(SPRB[BIOME]&&SPRB[BIOME][o.t==='bush'?'bush':o.t]&&SPRB[BIOME][o.t==='bush'?'bush':o.t][0])||(o.t==='bush'?'bush':o.t);
- const desc=o.t==='bush'?'Un arbusto que brotó. Si lo dejás unos minutos, se convierte en árbol. Quitarlo es barato y a veces tiene frutos.':o.t==='tree'?'Este árbol sigue creciendo: cuanto más grande, más madera da… y más cuesta quitarlo.':'Una roca que asomó del suelo y sigue creciendo de a poco. Da piedra y a veces hay monedas debajo.';
+ const desc=o.t==='bush'?'Un arbusto recién brotado. Con el tiempo se convierte en árbol. Retirarlo es económico y a veces deja frutos.':o.t==='tree'?'Este árbol sigue creciendo: cuanto más grande, más madera otorga y mayor es el costo de retirarlo.':'Una roca que emergió del suelo y crece lentamente. Otorga piedra y a veces oculta monedas.';
  let h=`<div class="bld-head"><img class="bi" src="img/${img}.webp" alt="" style="object-fit:contain"><div><h2>${S.name} ${cl}</h2></div></div><div class="bld-desc">${desc}</div><div class="bld-act">`;
- h+=`<div class="actbtn" style="cursor:default">Te da <b>+${S.amt} ${svgIcon(S.k,'ci')}</b>${o.t==='bush'?' · a veces frutos':''}</div>`;
+ h+=`<div class="actbtn" style="cursor:default">Recompensa <b>+${S.amt} ${svgIcon(S.k,'ci')}</b>${o.t==='bush'?' · a veces frutos':''}</div>`;
  if(o.clear)h+=`<div class="actbtn" style="cursor:default;color:var(--gold)">Un constructor lo está quitando…</div>`;
- else h+=`<button class="actbtn prim" data-obx="${o.id}"${fb<1?' disabled':''}><span>${fb<1?'Sin constructor libre':'Mandar constructor ('+S.secs+' s)'}</span> <span class="cost">${svgIcon('coin','ci')}${S.cost}</span></button>`;
+ else h+=`<button class="actbtn prim" data-obx="${o.id}"${fb<1?' disabled':''}><span>${fb<1?'Sin constructor libre':'Enviar constructor ('+S.secs+' s)'}</span> <span class="cost">${svgIcon('coin','ci')}${S.cost}</span></button>`;
  $('#bldPanel').innerHTML=h+'</div>';openSheet('sheetBld')}
 $('#bldPanel').addEventListener('click',e=>{const b=e.target.closest('[data-obx]');if(!b)return;const o=OBST.find(x=>x.id===b.dataset.obx);if(!o||o.clear)return;ac();
- if(freeBuilders()<1){toast('Sin constructor libre','Esperá o sumá un Constructor');sBad();return}const S=obStats(o);if(coins<S.cost){toast('Faltan monedas','Cuesta '+S.cost);sBad();return}
+ if(freeBuilders()<1){toast('Sin constructor libre','Esperá a que finalice una obra o sumá un Constructor');sBad();return}const S=obStats(o);if(coins<S.cost){toast('Faltan monedas','Cuesta '+S.cost);sBad();return}
  setCoins(coins-S.cost);o.st=S;o.clear=Date.now()+S.secs*1000;obSave();sBuy();closeSheets();toast('Constructor en camino','Listo en '+S.secs+' s')});
 
 // ---------- monstruitos: caminan meciéndose y trabajan inclinándose (sin saltos) ----------

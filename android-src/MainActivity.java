@@ -21,6 +21,8 @@ public class MainActivity extends BridgeActivity {
         super.onCreate(savedInstanceState);
         // Solo vertical, siempre.
         setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT);
+        // la intro arranca con sonido sin esperar un toque
+        try { getBridge().getWebView().getSettings().setMediaPlaybackRequiresUserGesture(false); } catch (Exception ignored) {}
         pantallaCompleta();
     }
 
