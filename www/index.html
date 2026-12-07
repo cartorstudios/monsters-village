@@ -547,7 +547,7 @@ const ptrs=new Map();let pinch=null;
 function vxy(e){const r=vcv.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top}}
 function setupCanvasInput(){const c=$('#vcanvas');
  c.addEventListener('pointerdown',e=>{e.preventDefault();const p=vxy(e);ptrs.set(e.pointerId,{x:p.x,y:p.y,sx:p.x,sy:p.y,moved:false});try{c.setPointerCapture(e.pointerId)}catch(_){}if(ptrs.size===2){const a=[...ptrs.values()];pinch={d0:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1,z0:zoom}}});
- c.addEventListener('pointermove',e=>{const pt=ptrs.get(e.pointerId);if(!pt)return;const p=vxy(e);const dx=p.x-pt.x,dy=p.y-pt.y;if(Math.abs(p.x-pt.sx)+Math.abs(p.y-pt.sy)>7)pt.moved=true;pt.x=p.x;pt.y=p.y;
+ c.addEventListener('pointermove',e=>{const pt=ptrs.get(e.pointerId);if(!pt)return;const p=vxy(e);const dx=p.x-pt.x,dy=p.y-pt.y;if(Math.abs(p.x-pt.sx)+Math.abs(p.y-pt.sy)>16)pt.moved=true;pt.x=p.x;pt.y=p.y;
   if(ptrs.size>=2&&pinch){const a=[...ptrs.values()];const d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1;setZoom(pinch.z0*d/pinch.d0,(a[0].x+a[1].x)/2,(a[0].y+a[1].y)/2);camAnim=null}
   else if(ptrs.size===1&&!wallMode){cam.x-=dx/TS;cam.y-=dy/TS;camAnim=null}});
  const up=e=>{const pt=ptrs.get(e.pointerId);if(pt&&!pt.moved&&ptrs.size===1){const p=vxy(e);const wx=cam.x+p.x/TS,wy=cam.y+p.y/TS;if(wallMode){if(wallDel)deleteStake(wx,wy);else placeStake(wx,wy)}else hitBuilding(wx,wy)}ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null};
@@ -996,7 +996,7 @@ function vdraw(ts){if($('#viewVillage').hidden){vRAF=null;return}const dt=Math.m
  feat.forEach(f=>{if(!onScr(f.x+.6,f.y+1,4.5))return;let fn,oy=1.4;if(f.type==='home')fn=()=>drawHome(f);else if(f.type==='torre')fn=()=>drawTower(f);else if(f.type==='granja')fn=()=>{if(drawSpr('granja',SX(f.x+.6),SY(f.y+1.5))===null)drawHouse(f,{c:'#bcd98f',r:'#5a9e4a'})};else if(f.type==='aserradero')fn=()=>drawSawmill(f);else if(f.type==='cantera')fn=()=>drawQuarry(f);else if(f.type==='mercado')fn=()=>drawMarket(f);else if(f.type==='consejo')fn=()=>drawConsejo(f);else if(f.type==='molino')fn=()=>drawMolino(f);else if(f.type==='estatua'){fn=()=>drawStatue(f);oy=.9}else if(f.type==='farol'){fn=()=>drawLantern(f,ts);oy=.6}else if(ROLEOF[f.type])fn=()=>drawRoleHouse(f);else return;
   const base=fn,lv=f.lvl||1,gs=(f.type==='home')?1:1+Math.min(lv-1,7)*0.07;const scaled=()=>{if(gs!==1){const bx=SX(f.x+.6),by=SY(f.y+1.4);vctx.save();vctx.translate(bx,by);vctx.scale(gs,gs);vctx.translate(-bx,-by);base();vctx.restore()}else base()};
   items.push({y:f.y+oy,f:()=>{if(f.building){vctx.save();vctx.globalAlpha=.5;scaled();vctx.restore();drawSite(f,false)}else{scaled();if(f.upg)drawSite(f,true);if(f.type!=='home'&&f.type!=='plaza')drawLvlBadge(f,lv,gs)}if(raid)drawBurn(f)}})});
- walls.forEach(p=>{if(onScr(p.x,p.y,1.5))items.push({y:p.y,f:()=>drawStake(p)})});
+ walls.forEach(p=>{if(onScr(p.x,p.y,1.5))items.push({y:p.y,f:()=>drawStake(p)})});wallPosts().forEach(p=>{if(onScr(p.x,p.y,1.5))items.push({y:p.y,f:()=>drawSpr('estaca',SX(p.x),SY(p.y)+5,.72*p.h)})});
  vmons.forEach(m=>{if(raid||onScr(m.x,m.y,1.5))items.push({y:m.y+0.15,f:()=>drawVmon(m)})});if(raid)raidItems(items,dt);
  items.sort((a,b)=>a.y-b.y);for(let i=0;i<items.length;i++)items[i].f();
  for(let i=chips.length-1;i>=0;i--){const c=chips[i];c.t+=dt;c.x+=c.vx*dt;c.y+=c.vy*dt;c.vy+=4*dt;vctx.fillStyle=c.c;vctx.beginPath();vctx.arc(SX(c.x),SY(c.y),2.4,0,7);vctx.fill();if(c.t>.8)chips.splice(i,1)}
@@ -1037,6 +1037,141 @@ function gust(){if(Date.now()<GUST_CD||!sumLvl('molino'))return;const secs=gustS
  if(raid){const ms=feat.filter(x=>x.type==='molino');raid.enemies.forEach(e=>{if(e.dead||e.gone)return;const m=ms[0]||{x:0,y:0};const a=Math.atan2(e.y-(m.y+1),e.x-(m.x+.6));e.x+=Math.cos(a)*2.5;e.y+=Math.sin(a)*2.5;e.spd*=.6;e.flash=.2;addFx('poof',e.x,e.y-.4,{vx:Math.cos(a)*2,vy:Math.sin(a)*2,r:.15})});toast('¡La ráfaga sopló a los diablitos!','Quedaron lejos y más lentos')}
  if(selBld)renderBldPanel();save()}
 $('#bldPanel').addEventListener('click',e=>{if(e.target.closest('[data-act="gust"]')){ac();gust()}});
+/* ===================== v5: empalizada, toques en el celu, paneles deslizables, tienda diaria y escudos ===================== */
+// ---------- muralla: entre estacas, una empalizada de troncos 3D (antes era una línea marrón tipo camino) ----------
+function drawWallSegs(){}
+let WPOSTS=[],WKEY='';
+function wallPosts(){const k=walls.map(p=>p.x+','+p.y).join(';');if(k===WKEY)return WPOSTS;WKEY=k;WPOSTS=[];const TH=GRIDSNAP*1.5;
+ for(let i=0;i<walls.length;i++)for(let j=i+1;j<walls.length;j++){const a=walls[i],b=walls[j],d=Math.hypot(a.x-b.x,a.y-b.y);if(d>TH)continue;const n=Math.max(1,Math.round(d/.3));
+  for(let s=1;s<n;s++){const t=s/n;WPOSTS.push({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,h:.82+((i*7+j*3+s)%4)*.05})}}return WPOSTS}
+// ---------- tocar construcciones: se detecta sobre el dibujo 3D completo (techo incluido) ----------
+const HITSPR={home:'home',torre:'torre',granja:'granja',aserradero:'aserradero',cantera:'cantera',mercado:'mercado',consejo:'consejo',estatua:'estatua',farol:'farol',molino:'molino'};
+function hitBuilding(wx,wy){const px=(wx-cam.x)*TS,py=(wy-cam.y)*TS;let best=null,by=-1e9;
+ feat.forEach(f=>{if(f.type==='plaza')return;const k=HITSPR[f.type]||(ROLEOF[f.type]?f.type:null),s=k&&SPR[k];
+  const anc={torre:[.5,1.5],cantera:[.6,1.4],mercado:[.6,1.45],estatua:[.4,1.3],farol:[0,0]}[f.type]||[.6,1.5];const sx=SX(f.x+anc[0]),sy=SY(f.y+anc[1]);let x0,x1,y0,y1;
+  if(s){const lv=f.lvl||1,gs=f.type==='home'?(1.12+Math.min(vlvl,14)*.04):(1+Math.min(lv-1,7)*.07)*(ROLEOF[f.type]?1.1:1),q=TS*.8/SPR_PPM*gs;x0=sx-s.ax*q-6;x1=sx+s.ax*q*1.15+6;y0=sy-s.ay*q;y1=sy+TS*.3}
+  else{x0=sx-TS*.9;x1=sx+TS*.9;y0=sy-TS*1.8;y1=sy+TS*.3}
+  if(px>=x0&&px<=x1&&py>=y0&&py<=y1&&sy>by){by=sy;best=f}});
+ if(!best){let bd=1.5;feat.forEach(f=>{if(f.type==='plaza')return;const d=Math.hypot((f.x+.6)-wx,(f.y+.7)-wy);if(d<bd){bd=d;best=f}})}
+ if(best){ac();if(best.type==='consejo')openGov();else openBldPanel(best)}}
+// ---------- paneles: se bajan deslizando con el dedo ----------
+(function(){let D=null;
+ function start(y,sheet,onGrab){if(!sheet||!sheet.classList.contains('open'))return;if(!onGrab&&sheet.scrollTop>2)return;D={sheet,y0:y,dy:0}}
+ function move(y,e){if(!D)return;const dy=y-D.y0;if(dy<=0){D.dy=0;D.sheet.style.transform='';return}if(D.sheet.scrollTop>2&&D.dy===0){D=null;return}
+  D.dy=dy;if(e&&e.cancelable)e.preventDefault();D.sheet.style.transition='none';D.sheet.style.transform='translateY('+dy+'px)'}
+ function end(){if(!D)return;const s=D.sheet,dy=D.dy;D=null;s.style.transition='';s.style.transform='';if(dy>80)closeSheets()}
+ document.addEventListener('touchstart',e=>{const s=e.target.closest('.sheet');if(s)start(e.touches[0].clientY,s,!!e.target.closest('.grab'))},{passive:true});
+ document.addEventListener('touchmove',e=>{if(D)move(e.touches[0].clientY,e)},{passive:false});
+ document.addEventListener('touchend',end);document.addEventListener('touchcancel',end);
+ document.addEventListener('mousedown',e=>{const g=e.target.closest('.sheet .grab');if(g)start(e.clientY,g.closest('.sheet'),true)});
+ document.addEventListener('mousemove',e=>{if(D)move(e.clientY,null)});document.addEventListener('mouseup',end)})();
+// ---------- anuncios con recompensa (simulados en la web; en la app se conecta AdMob acá) ----------
+function watchAd(label,cb){const ov=document.createElement('div');ov.className='admodal';let s=5;
+ ov.innerHTML=`<div class="adbox"><div class="adtag">ANUNCIO</div><div class="adtxt">${label}</div><div class="adsub">En la app acá se muestra un video de AdMob</div><div class="adcount">${s}</div></div>`;
+ document.body.appendChild(ov);const iv=setInterval(()=>{s--;ov.querySelector('.adcount').textContent=s>0?s:'✓';if(s<=0){clearInterval(iv);setTimeout(()=>{ov.remove();cb()},350)}},1000)}
+// ---------- escudos ----------
+const SHIELDS=[{id:'madera',n:'Escudo de madera',h:2,ads:1,coin:40,col:'#c08a50'},{id:'hierro',n:'Escudo de hierro',h:6,ads:2,coin:110,col:'#a9b2ba'},
+ {id:'oro',n:'Escudo de oro',h:12,ads:4,coin:220,col:'#f2c440'},{id:'diamante',n:'Escudo de diamante',h:24,ads:6,coin:400,col:'#7fe0ff'}];
+function shieldIco(col,cls){return `<svg class="${cls||'si-ico'}" viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z" fill="${col}" stroke="rgba(0,0,0,.35)" stroke-width="1"/><path d="M12 4.5l5.5 2v4.5c0 3.6-2.4 6.6-5.5 8.1z" fill="rgba(255,255,255,.25)"/></svg>`}
+function addShield(hours){shieldUntil=Math.min(Date.now()+72*3600000,Math.max(Date.now(),shieldUntil)+hours*3600000);updVhead();sLevel();save()}
+// ---------- estado diario por aldea ----------
+function dayKey(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+function dsKey(){return 'mv-daily-'+curSlot}
+function DS(){let s=null;try{s=JSON.parse(localStorage.getItem(dsKey()))}catch(e){}if(!s)s={day:'',bought:{},free:false,ads:{}};if(s.day!==dayKey()){s.day=dayKey();s.bought={};s.free=false}if(!s.ads)s.ads={};return s}
+function DSsave(s){try{localStorage.setItem(dsKey(),JSON.stringify(s))}catch(e){}}
+function hashStr(t){let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function rngFrom(seed){let a=seed||1;return ()=>{a=a+0x6D2B79F5|0;let t=a;t=Math.imul(t^t>>>15,1|t);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const RESN={wood:'Madera',stone:'Piedra',sand:'Arena',water:'Agua',food:'Comida'},RESICO={wood:'wood',stone:'stone',sand:'sand',water:'water',food:'fish',coin:'coin'};
+function coinValue(c){return (c.coin||0)+(c.wood||0)*1.6+(c.stone||0)*1.8+(c.sand||0)*1.5}
+function dayOffers(){const r=rngFrom(hashStr(dayKey()+'|'+curSlot)),out=[],mult=()=>.7+r()*.6;
+ const mats=['wood','stone','sand','water','food'].filter(k=>k!=='sand'||roleUnlocked('sand'));for(let i=0;i<2;i++){const k=mats.splice(Math.floor(r()*mats.length),1)[0];const amt=Math.round(capOf(k)*(.1+r()*.1));const m=mult();
+  out.push({id:'mat'+i,kind:'mat',k,amt,price:Math.round(amt*(k==='water'||k==='food'?1.1:1.6)*m),stock:2,deal:m<.85})}
+ const t=Math.max(1,Math.min(TIERS.length-2,best-1-Math.floor(r()*3)));const mm=mult();out.push({id:'mon',kind:'mon',t,price:Math.round(55*Math.pow(1.9,t)*mm*Math.sqrt(econMul('coin'))),stock:1,deal:mm<.85});
+ const types=SHOPORDER.filter(x=>x!=='consejo'&&(!ROLEOF[x]||x==='casa'||x==='torre'||roleUnlocked(ROLEOF[x])));const bt=types[Math.floor(r()*types.length)],bm=.7+r()*.45;
+ out.push({id:'bld',kind:'bld',type:bt,price:Math.round(coinValue(costOf(bt))*bm),stock:1,deal:bm<.85});
+ const sh=SHIELDS[Math.floor(r()*3)],sm=.5+r()*.3;out.push({id:'shd',kind:'shd',sh,price:Math.round(sh.coin*econMul('coin')*sm),stock:1,deal:true});
+ const pk=Math.round(capOf('wood')*(.05+r()*.04)),pm=mult();out.push({id:'pack',kind:'pack',w:pk,s:Math.round(pk*.6),price:Math.round((pk*1.6+pk*.6*1.8)*.85*pm),stock:1,deal:pm<.85});
+ return out}
+function freeGift(){const r=rngFrom(hashStr('free|'+dayKey()+'|'+curSlot)),x=r();
+ if(x<.3)return {kind:'coin',amt:Math.round(120*econMul('coin')),txt:'monedas'};
+ if(x<.55){const k=['wood','stone'][Math.floor(r()*2)];return {kind:'mat',k,amt:Math.round(capOf(k)*.06),txt:RESN[k].toLowerCase()}}
+ if(x<.75)return {kind:'need',amt:Math.round(capOf('food')*.08),txt:'agua y comida'};
+ if(x<.92)return {kind:'mon',t:Math.max(1,Math.min(6,best-3)),txt:'monstruo'};
+ return {kind:'shd',h:2,txt:'escudo de madera (2 h)'}}
+function giftLabel(g){if(g.kind==='coin')return svgIcon('coin','ci')+' '+g.amt+' monedas';if(g.kind==='mat')return svgIcon(RESICO[g.k],'ci')+' '+g.amt+' '+g.txt;if(g.kind==='need')return svgIcon('water','ci')+svgIcon('fish','ci')+' '+g.amt+' de cada una';if(g.kind==='mon')return TIERS[g.t].n+' (nivel '+(g.t+1)+') al tablero';return 'Escudo de madera · 2 h'}
+// ---------- tienda (botón arriba a la derecha) ----------
+let storeTab='offers';
+function untilTomorrow(){const n=new Date(),t=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1);const m=Math.max(0,Math.round((t-n)/60000));return Math.floor(m/60)+' h '+(m%60)+' min'}
+function offerCard(o,s){const left=o.stock-(s.bought[o.id]||0),soldout=left<=0;let ico='',name='',desc='';
+ if(o.kind==='mat'){ico=`<svg class="si-ico" viewBox="0 0 24 24">${ICONS[RESICO[o.k]]}</svg>`;name=o.amt+' de '+RESN[o.k];desc='Materiales'}
+ else if(o.kind==='mon'){ico=`<img class="si-ico" src="img/mon${o.t}.webp" alt="">`;name=TIERS[o.t].n;desc='Monstruo nivel '+(o.t+1)+' al tablero'}
+ else if(o.kind==='bld'){ico=bldIco(o.type);name=BTYPES[o.type].n;desc='Construcción instantánea, sin constructor'}
+ else if(o.kind==='shd'){ico=shieldIco(o.sh.col);name=o.sh.n;desc=o.sh.h+' h de protección · oferta'}
+ else{ico=`<svg class="si-ico" viewBox="0 0 24 24">${ICONS.wood}</svg>`;name='Pack de obra';desc=o.w+' madera + '+o.s+' piedra'}
+ return `<div class="shop-item ${soldout?'locked':''}" data-offer="${o.id}">${o.deal&&!soldout?'<span class="dealtag">OFERTA</span>':''}<div class="si-top">${ico}<span class="si-name">${name}</span></div><div class="si-desc">${desc}</div><div class="si-cost">${soldout?'Agotado':svgIcon('coin','ci')+o.price+(left>1?' · quedan '+left:'')}</div></div>`}
+function renderStore(){const s=DS(),g=freeGift();let h=`<div class="store-free ${s.free?'claimed':''}" data-free="1"><div class="sf-l"><div class="sf-t">Regalo del día</div><div class="sf-d">${giftLabel(g)}</div></div><div class="sf-b">${s.free?'Mañana otro':'Reclamar'}</div></div>`;
+ h+=`<div class="store-tabs"><button data-tab="offers" class="${storeTab==='offers'?'on':''}">Ofertas del día</button><button data-tab="shields" class="${storeTab==='shields'?'on':''}">Escudos</button></div>`;
+ if(storeTab==='offers'){h+=`<div class="sub">Cambian cada día · se renuevan en ${untilTomorrow()}</div><div class="shop">`+dayOffers().map(o=>offerCard(o,s)).join('')+'</div>'}
+ else{const act=Date.now()<shieldUntil;h+=`<div class="sub">${act?'Escudo activo: '+Math.ceil((shieldUntil-Date.now())/3600000)+' h restantes. Comprar suma tiempo (máximo 72 h).':'Sin escudo: los diablitos pueden atacar.'}</div><div class="shields">`;
+  SHIELDS.forEach(sh=>{const p=s.ads[sh.id]||0,price=Math.round(sh.coin*econMul('coin'));h+=`<div class="shield-row">${shieldIco(sh.col,'sh-ico')}<div class="sh-info"><div class="sh-n">${sh.n}</div><div class="sh-d">${sh.h} horas de protección</div></div><div class="sh-btns"><button class="shb ad" data-shad="${sh.id}">Ver anuncio ${p}/${sh.ads}</button><button class="shb coin" data-shcoin="${sh.id}">${svgIcon('coin','ci')}${price}</button></div></div>`});h+='</div>'}
+ $('#storeBody').innerHTML=h;$('#storeDot').hidden=s.free}
+function openStore(){if(wallMode)toggleWall(false);renderStore();openSheet('sheetStore')}
+function buyOffer(id){const s=DS(),o=dayOffers().find(x=>x.id===id);if(!o)return;if((s.bought[id]||0)>=o.stock){toast('Agotado','Mañana hay ofertas nuevas');return}
+ if(coins<o.price){toast('Faltan monedas','Cuesta '+o.price);sBad();return}
+ if(o.kind==='mon'){if(placeMonster(o.t)<0){toast('Tablero lleno','Hacé lugar en el tablero primero');sBad();return}}
+ setCoins(coins-o.price);
+ if(o.kind==='mat'){res[o.k]+=o.amt;updRes()}else if(o.kind==='pack'){res.wood+=o.w;res.stone+=o.s;updRes()}
+ else if(o.kind==='shd')addShield(o.sh.h);
+ else if(o.kind==='bld'){blds.push({type:o.type,lvl:1});syncBuildings();syncVmons();renderDist()}
+ s.bought[id]=(s.bought[id]||0)+1;DSsave(s);sBuy();buzz(12);toast('¡Comprado!',o.kind==='mon'?TIERS[o.t].n+' ya está en el tablero':o.kind==='bld'?BTYPES[o.type].n+' construida':'');renderStore();save()}
+function claimFree(){const s=DS();if(s.free)return;const g=freeGift();
+ if(g.kind==='mon'&&placeMonster(g.t)<0){toast('Tablero lleno','Hacé lugar y reclamalo');sBad();return}
+ if(g.kind==='coin')setCoins(coins+g.amt);else if(g.kind==='mat'){res[g.k]+=g.amt;updRes()}else if(g.kind==='need'){res.water+=g.amt;res.food+=g.amt;updRes()}else if(g.kind==='shd')addShield(g.h);
+ s.free=true;DSsave(s);sLevel();buzz([10,30,10]);toast('¡Regalo del día!',giftLabel(g).replace(/<[^>]+>/g,''));renderStore();save()}
+function shieldAd(id){const sh=SHIELDS.find(x=>x.id===id);watchAd(sh.n,()=>{const s=DS();s.ads[id]=(s.ads[id]||0)+1;if(s.ads[id]>=sh.ads){s.ads[id]=0;DSsave(s);addShield(sh.h);toast(sh.n+' activado','+'+sh.h+' horas de protección')}else{DSsave(s);toast('Anuncio visto',(sh.ads-s.ads[id])+' más para el '+sh.n.toLowerCase())}renderStore()})}
+function shieldCoin(id){const sh=SHIELDS.find(x=>x.id===id),price=Math.round(sh.coin*econMul('coin'));if(coins<price){toast('Faltan monedas','Cuesta '+price);sBad();return}setCoins(coins-price);addShield(sh.h);toast(sh.n+' activado','+'+sh.h+' horas de protección');renderStore()}
+// la tienda de construcción ya no vende escudos: están en la Tienda
+function renderShop(){const shop=$('#shop');let h='';const bf=freeBuilders();SHOPORDER.forEach(type=>{if(ROLEOF[type]&&type!=='casa'&&type!=='torre'&&!roleUnlocked(ROLEOF[type]))return;const t=BTYPES[type],n=blds.filter(b=>b.type===type).length,cost=costOf(type),can=canPay(cost)&&bf>=1;h+=`<div class="shop-item ${can?'':'locked'}" data-buy="${type}"><div class="si-top">${bldIco(type)}<span class="si-name">${t.n}</span></div><div class="si-desc">${t.desc} · tenés ${n}</div><div class="si-cost">${costStr(cost)}</div></div>`});
+ h+=`<div class="shop-item" data-gostore="1"><div class="si-top">${shieldIco('#8fd0ff')}<span class="si-name">Escudos</span></div><div class="si-desc">Están en la Tienda (arriba a la derecha)</div><div class="si-cost">Ir a la Tienda</div></div>`;shop.innerHTML=h}
+$('#shop').addEventListener('click',e=>{if(e.target.closest('[data-gostore]'))openStore()});
+// ---------- armar la interfaz de la tienda ----------
+(function(){const vl=$('.vlevel');const b=document.createElement('button');b.id='btnStore';b.className='storebtn';b.title='Tienda';
+ b.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 9h16v11H4z" fill="#f7d98a"/><path d="M3 4h18l1 5H2z" fill="#e85a52"/><path d="M6 4l-1 5M10 4v5M14 4v5M18 4l1 5" stroke="#fff" stroke-width="1.4"/><rect x="10" y="13" width="4" height="7" fill="#8a6338"/></svg><span id="storeDot" class="sdot"></span>';
+ vl.insertBefore(b,$('#shieldTag'));b.addEventListener('click',()=>{ac();openStore()});
+ const sh=document.createElement('div');sh.className='sheet';sh.id='sheetStore';sh.innerHTML='<div class="grab"></div><h2>Tienda</h2><div id="storeBody"></div>';$('#viewVillage').appendChild(sh);
+ sh.addEventListener('click',e=>{const t=e.target;const tab=t.closest('[data-tab]');if(tab){storeTab=tab.dataset.tab;renderStore();return}
+  const of=t.closest('[data-offer]');if(of){ac();buyOffer(of.dataset.offer);return}if(t.closest('[data-free]')){ac();claimFree();return}
+  const a=t.closest('[data-shad]');if(a){ac();shieldAd(a.dataset.shad);return}const c=t.closest('[data-shcoin]');if(c){ac();shieldCoin(c.dataset.shcoin)}});
+ document.head.insertAdjacentHTML('beforeend',`<style>
+.vlevel{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.storebtn{pointer-events:auto;position:relative;width:44px;height:44px;border-radius:13px;border:1px solid var(--cell-edge);background:rgba(8,22,14,.78);cursor:pointer;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+.storebtn svg{width:28px;height:28px}.storebtn:active{transform:scale(.93)}.sdot{position:absolute;top:-3px;right:-3px;width:12px;height:12px;border-radius:50%;background:#ff4a3a;border:2px solid #0e2416}
+.store-free{display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,#f7d98a,#e9b648);color:#3a2b06;border-radius:15px;padding:12px 14px;margin-bottom:12px;cursor:pointer}
+.store-free.claimed{filter:grayscale(.6);opacity:.7;cursor:default}.sf-l{flex:1}.sf-t{font-family:var(--disp);font-weight:800;font-size:16px}.sf-d{font-size:13px;font-weight:700}
+.sf-b{font-family:var(--disp);font-weight:800;background:#3a2b06;color:#f7d98a;border-radius:10px;padding:8px 12px;font-size:13px}
+.store-tabs{display:flex;gap:6px;margin-bottom:8px}.store-tabs button{flex:1;font-family:var(--disp);font-weight:800;font-size:14px;border:1px solid var(--cell-edge);background:rgba(255,255,255,.05);color:var(--ink);border-radius:11px;padding:10px;cursor:pointer}
+.store-tabs button.on{background:linear-gradient(180deg,#9bf0a6,#6fd083);color:#14331d;border-color:transparent}
+.shop-item{position:relative}.dealtag{position:absolute;top:-7px;right:8px;background:#ff5a4a;color:#fff;font-family:var(--disp);font-weight:800;font-size:10px;padding:2px 7px;border-radius:999px}
+.shields{display:flex;flex-direction:column;gap:9px}.shield-row{display:flex;align-items:center;gap:10px;border:1px solid var(--cell-edge);border-radius:14px;padding:10px 11px;background:rgba(255,255,255,.04)}
+.sh-ico{width:38px;height:38px;flex:none}.sh-info{flex:1;min-width:0}.sh-n{font-family:var(--disp);font-weight:800;font-size:15px}.sh-d{color:var(--muted);font-size:12px}
+.sh-btns{display:flex;flex-direction:column;gap:5px}.shb{font-family:var(--disp);font-weight:800;font-size:12px;border:0;border-radius:9px;padding:7px 10px;cursor:pointer;white-space:nowrap}
+.shb.ad{background:linear-gradient(180deg,#9bd7ff,#5fb0e8);color:#0e2a40}.shb.coin{background:linear-gradient(180deg,#f7d98a,#ecc05a);color:#3a2b06}
+.admodal{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center}
+.adbox{background:#111;border:1px solid #333;border-radius:18px;padding:26px 30px;text-align:center;color:#fff;min-width:240px}.adtag{font-size:11px;letter-spacing:2px;color:#ffd772;font-weight:800}
+.adtxt{font-family:var(--disp);font-size:20px;font-weight:800;margin:8px 0}.adsub{font-size:12px;color:#aaa}.adcount{font-family:var(--disp);font-size:38px;font-weight:800;margin-top:12px;color:#8fe39b}
+.sheet .grab{width:52px;height:6px;margin:0 auto 14px;cursor:grab;position:relative}.sheet .grab::after{content:"";position:absolute;inset:-14px -40px}
+@media (orientation:landscape) and (max-height:540px){
+ html body .hud-bottom{right:auto;width:min(430px,58vw);gap:5px;padding-bottom:calc(6px + env(safe-area-inset-bottom))}
+ html body .gbtn{padding:5px 2px;font-size:11px;border-radius:11px;gap:1px;box-shadow:0 3px 0 #3f9256,0 4px 8px rgba(0,0,0,.25)}
+ html body .gbtn .ic{width:22px;height:22px;border-radius:7px}html body .gbtn .ic svg{width:16px;height:16px}
+ html body .zoombar{gap:5px}html body .zoombar button{width:34px;height:34px;font-size:18px;border-radius:10px}html body .zoombar button svg{width:18px;height:18px}
+ html body .pill{padding:3px 8px;font-size:12px}html body .res-pills{max-width:72%;gap:4px}html body .vlevel .lv{font-size:12px;padding:4px 9px}
+ html body .storebtn{width:34px;height:34px}html body .storebtn svg{width:21px;height:21px}html body .vlevel{flex-direction:row-reverse;align-items:center}html body .zoombar{top:auto;bottom:calc(8px + env(safe-area-inset-bottom));transform:none}
+ html body .cam-hint{display:none}html body .hud{padding-top:calc(6px + env(safe-area-inset-top))}
+ html body .sheet{max-height:94%;max-width:640px}html body .raid-banner{top:calc(40px + env(safe-area-inset-top));font-size:12px;padding:6px}}
+</style>`)})();
+setInterval(()=>{if(curSlot&&$('#storeDot'))$('#storeDot').hidden=DS().free},4000);
+
 init();
 </script>
 </body>
