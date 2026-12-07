@@ -29,6 +29,8 @@ En **Actions**, entrá a la corrida y bajá el archivo de la sección **Artifact
 - `www/index.html` — el juego.
 - `www/img/` — sprites 3D, texturas y fondo del menú.
 - `www/music/` — música (3 temas de aldea + tema de batalla).
+- `android-res/` — ícono de la app en todos los tamaños (el workflow lo copia al proyecto Android).
+- `store/` — ícono para Google Play (512×512) y original 1024×1024.
 - `capacitor.config.json` — nombre y package (`com.cartorstudios.monstersvillage`).
 - `.github/workflows/build.yml` — compila y publica el Release.
 

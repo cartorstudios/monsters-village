@@ -33,6 +33,9 @@ jobs:
           npx cap add android || true
           npx cap sync android
 
+      - name: Ícono de la app
+        run: cp -r android-res/. android/app/src/main/res/
+
       - name: Version string
         id: ver
         run: echo "v=1.0.${{ github.run_number }}" >> "$GITHUB_OUTPUT"

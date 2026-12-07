@@ -237,7 +237,7 @@ function monSVG(t){const g=t>=7;return `<div class="mon${g?' glow':''}" style="-
 const monImg=[];
 // ===== Sprites 3D (renders de Blender en img/). [ancho, alto, anclaX, anclaY] en px; 120 px = 1 m; 1 m = 0.8 casillas.
 // Si una imagen no carga, cada cosa se dibuja con su versión vectorial de siempre.
-const SPR_PPM=120,SPRM={"aserradero":[501,336,149.7,280.6],"bush":[117,87,48.2,62.6],"c_build":[488,406,141.2,375.3],"c_chop":[488,419,141.2,375.4],"c_food":[488,415,141.2,375.7],"c_mine":[488,420,141.2,375.8],"c_sand":[488,414,141.2,375.1],"c_water":[488,414,141.2,376.1],"cantera":[308,171,111.4,142.5],"casa":[488,408,141.2,375.4],"consejo":[579,424,161.3,392.6],"crop":[173,89,80.4,53.9],"estaca":[87,93,16.7,83.0],"estatua":[220,206,46.3,195.0],"farol":[178,192,21.8,180.6],"flower":[65,50,18.3,40.1],"granja":[412,221,142.8,189.1],"grass":[37,35,13.7,28.8],"reeds":[128,112,24.9,103.0],"lily":[102,42,39.6,26.8],"home":[590,509,166.2,465.2],"mercado":[456,275,148.3,248.4],"mush":[46,29,14.9,22.8],"pebble":[48,27,17.6,15.3],"plaza":[335,203,164.9,119.0],"rock":[160,109,71.3,71.2],"sand":[159,64,73.1,32.2],"torre":[545,582,66.8,559.3],"tree":[326,293,97.6,245.2]};
+const SPR_PPM=120,SPRM={"aserradero":[501,336,149.7,280.6],"bush":[117,87,48.2,62.6],"c_build":[488,406,141.2,375.3],"c_chop":[488,419,141.2,375.4],"c_food":[488,415,141.2,375.7],"c_mine":[488,420,141.2,375.8],"c_sand":[488,414,141.2,375.1],"c_water":[488,414,141.2,376.1],"cantera":[308,171,111.4,142.5],"casa":[488,408,141.2,375.4],"consejo":[579,424,161.3,392.6],"crop":[173,89,80.4,53.9],"estaca":[87,93,16.7,83.0],"estatua":[220,206,46.3,195.0],"farol":[178,192,21.8,180.6],"flower":[65,50,18.3,40.1],"granja":[412,221,142.8,189.1],"grass":[37,35,13.7,28.8],"reeds":[128,112,24.9,103.0],"lily":[102,42,39.6,26.8],"molino":[537,461,154.0,454.4],"molino_aspas":[390,390,195.0,195.0],"home":[590,509,166.2,465.2],"mercado":[456,275,148.3,248.4],"mush":[46,29,14.9,22.8],"pebble":[48,27,17.6,15.3],"plaza":[335,203,164.9,119.0],"rock":[160,109,71.3,71.2],"sand":[159,64,73.1,32.2],"torre":[545,582,66.8,559.3],"tree":[326,293,97.6,245.2]};
 const SPR={};for(const k in SPRM){const im=new Image();im.decoding='async';im.src='img/'+k+'.webp';SPR[k]={w:SPRM[k][0],h:SPRM[k][1],ax:SPRM[k][2],ay:SPRM[k][3],img:im}}
 function sprOK(k){const s=SPR[k];return !!(s&&s.img.complete&&s.img.naturalWidth)}
 // dibuja el sprite con su ancla en (sx,sy); devuelve la Y de arriba del sprite, o null si no está cargado
@@ -315,9 +315,10 @@ const BTYPES={
  cantera:{n:'Cantera',base:{coin:55,wood:28},grow:1.3,desc:'Da piedra sola'},
  mercado:{n:'Mercado',base:{coin:70,wood:30},grow:1.32,desc:'Monedas y vende materiales'},
  consejo:{n:'Consejo',base:{coin:120,wood:40,stone:30},grow:1.5,desc:'Asigná un gobernador'},
+ molino:{n:'Molino de viento',base:{coin:90,wood:45,stone:20},grow:1.4,desc:'Hace pan · Ráfaga: seres x2'},
  estatua:{n:'Estatua',base:{coin:50,stone:20,wood:10},grow:1.3,desc:'Sube defensa · decora'},
  farol:{n:'Farol',base:{coin:15,stone:4},grow:1.18,desc:'+3% producción por nivel (tope 25%)'}};
-const SHOPORDER=['casa','c_water','c_food','c_chop','c_mine','c_sand','c_build','torre','granja','aserradero','cantera','mercado','consejo','estatua','farol'];
+const SHOPORDER=['casa','c_water','c_food','c_chop','c_mine','c_sand','c_build','torre','granja','aserradero','cantera','mercado','molino','consejo','estatua','farol'];
 function buildDur(type,lvl){const base={casa:8,c_water:8,c_food:8,c_chop:8,c_mine:9,c_sand:9,c_build:12,torre:14,granja:8,aserradero:10,cantera:11,mercado:14,consejo:30,estatua:12,farol:5}[type]||10;return Math.round(base*(1+(( lvl||1)-1)*0.6))}
 function maxLvl(type){return {casa:5,c_water:5,c_food:5,c_chop:5,c_mine:5,c_sand:5,c_build:5,torre:6,granja:8,aserradero:8,cantera:8,mercado:8,consejo:4,estatua:5,farol:3}[type]||5}
 const GOVS=[
@@ -527,7 +528,7 @@ function vdraw(ts){if($('#viewVillage').hidden){vRAF=null;return}const dt=Math.m
  if(!raid)vmons.forEach(m=>{if(m.ko>0){m.ko-=dt;return}if(m.mode==='walk'){const dx=m.hx-m.x,dy=m.hy-m.y,d=Math.hypot(dx,dy);if(d<.25){m.mode='work';m.wt=0}else{m.x+=dx/d*1.6*dt;m.y+=dy/d*1.6*dt;m.face=dx<0?-1:1}}else{m.wt+=dt;m.ph+=dt*3;const gt=((m.res==='water'||m.res==='food')?7.5:3.4)/govMul('speed');if(m.wt>gt){m.wt=0;if(m.res){if(m.res==='coin')setCoins(coins+1);else{res[m.res]++;updRes()}floaties.push({x:m.x,y:m.y-.5,t:0,k:RKIND[m.job]});const nd=m.node;if(nd){const cc={tree:'#c9a06a',rock:'#b3b8be',sand:'#e8d59a',crop:'#6cd07a'}[nd.type];for(let i=0;i<3;i++)chips.push({x:m.x+.2,y:m.y-.2,vx:Math.random()*1.6-.8,vy:-1-Math.random(),t:0,c:cc})}}if(m.res&&Math.random()<.4){const p=workSpot(m.node,m);m.hx=p.x;m.hy=p.y;m.mode='walk'}}}});
  const items=[];deco.forEach(d=>{const f={flower:drawFlower,bush:drawBush,mush:drawMushD,pebble:drawPebbleD,grass:drawGrassD,tree2:drawTree}[d.type];if(f)items.push({y:d.y,f:()=>f(d)})});
  nodes.forEach(n=>{if(n.type==='water'){drawWaterNode(n);return}const f={tree:drawTree,rock:drawRock,sand:drawSand,crop:drawCrop}[n.type];if(f)items.push({y:n.y,f:()=>f(n)})});
- feat.forEach(f=>{let fn,oy=1.4;if(f.type==='home')fn=()=>drawHome(f);else if(f.type==='torre')fn=()=>drawTower(f);else if(f.type==='granja')fn=()=>{if(drawSpr('granja',SX(f.x+.6),SY(f.y+1.5))===null)drawHouse(f,{c:'#bcd98f',r:'#5a9e4a'})};else if(f.type==='aserradero')fn=()=>drawSawmill(f);else if(f.type==='cantera')fn=()=>drawQuarry(f);else if(f.type==='mercado')fn=()=>drawMarket(f);else if(f.type==='consejo')fn=()=>drawConsejo(f);else if(f.type==='estatua'){fn=()=>drawStatue(f);oy=.9}else if(f.type==='farol'){fn=()=>drawLantern(f,ts);oy=.6}else if(ROLEOF[f.type])fn=()=>drawRoleHouse(f);else return;const base=fn,lv=f.lvl||1,gs=(f.type==='home')?1:1+Math.min(lv-1,7)*0.07;const scaled=()=>{if(gs!==1){const bx=SX(f.x+.6),by=SY(f.y+1.4);vctx.save();vctx.translate(bx,by);vctx.scale(gs,gs);vctx.translate(-bx,-by);base();vctx.restore()}else base()};items.push({y:f.y+oy,f:()=>{if(f.building){vctx.save();vctx.globalAlpha=.5;scaled();vctx.restore();drawSite(f,false)}else{scaled();if(f.upg)drawSite(f,true);if(f.type!=='home'&&f.type!=='plaza')drawLvlBadge(f,lv,gs)}if(raid)drawBurn(f)}})});
+ feat.forEach(f=>{let fn,oy=1.4;if(f.type==='home')fn=()=>drawHome(f);else if(f.type==='torre')fn=()=>drawTower(f);else if(f.type==='granja')fn=()=>{if(drawSpr('granja',SX(f.x+.6),SY(f.y+1.5))===null)drawHouse(f,{c:'#bcd98f',r:'#5a9e4a'})};else if(f.type==='aserradero')fn=()=>drawSawmill(f);else if(f.type==='cantera')fn=()=>drawQuarry(f);else if(f.type==='mercado')fn=()=>drawMarket(f);else if(f.type==='consejo')fn=()=>drawConsejo(f);else if(f.type==='molino')fn=()=>drawMolino(f);else if(f.type==='estatua'){fn=()=>drawStatue(f);oy=.9}else if(f.type==='farol'){fn=()=>drawLantern(f,ts);oy=.6}else if(ROLEOF[f.type])fn=()=>drawRoleHouse(f);else return;const base=fn,lv=f.lvl||1,gs=(f.type==='home')?1:1+Math.min(lv-1,7)*0.07;const scaled=()=>{if(gs!==1){const bx=SX(f.x+.6),by=SY(f.y+1.4);vctx.save();vctx.translate(bx,by);vctx.scale(gs,gs);vctx.translate(-bx,-by);base();vctx.restore()}else base()};items.push({y:f.y+oy,f:()=>{if(f.building){vctx.save();vctx.globalAlpha=.5;scaled();vctx.restore();drawSite(f,false)}else{scaled();if(f.upg)drawSite(f,true);if(f.type!=='home'&&f.type!=='plaza')drawLvlBadge(f,lv,gs)}if(raid)drawBurn(f)}})});
  walls.forEach(p=>items.push({y:p.y,f:()=>drawStake(p)}));
  vmons.forEach(m=>items.push({y:m.y+0.15,f:()=>drawVmon(m)}));if(raid)raidItems(items,dt);
  items.sort((a,b)=>a.y-b.y).forEach(it=>it.f());
@@ -536,7 +537,7 @@ function vdraw(ts){if($('#viewVillage').hidden){vRAF=null;return}const dt=Math.m
  for(let i=floaties.length-1;i>=0;i--){const f=floaties[i];f.t+=dt;f.y-=dt*.8;vctx.globalAlpha=Math.max(0,1-f.t/1.4);drawMini(f.k,SX(f.x),SY(f.y),13);if(f.t>1.4)floaties.splice(i,1)}vctx.globalAlpha=1;
  for(let i=ghosts.length-1;i>=0;i--){const g=ghosts[i];g.t+=dt;g.y-=dt*1.1;const gx=SX(g.x),gy=SY(g.y);vctx.globalAlpha=Math.max(0,1-g.t/1.6);vctx.fillStyle='#c7cdbf';vctx.beginPath();vctx.arc(gx,gy,8,Math.PI,0);vctx.fill();vctx.fillRect(gx-8,gy,16,8);vctx.fillStyle='#5a6b55';vctx.fillRect(gx-4,gy-2,2.5,4);vctx.fillRect(gx+1.5,gy-2,2.5,4);drawMini(g.cause==='sed'?'water':'fish',gx+10,gy-6,11);if(g.t>1.6)ghosts.splice(i,1)}vctx.globalAlpha=1;
  const vg=vctx.createRadialGradient(vW/2,vH*.5,vH*.42,vW/2,vH*.5,vH*.92);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.2)');vctx.fillStyle=vg;vctx.fillRect(0,0,vW,vH);
- if(Date.now()<shieldUntil){vctx.save();vctx.strokeStyle='rgba(130,200,255,.4)';vctx.lineWidth=3;vctx.setLineDash([8,6]);vctx.strokeRect(5,5,vW-10,vH-10);vctx.restore()}
+ drawWind(dt);if(Date.now()<shieldUntil){vctx.save();vctx.strokeStyle='rgba(130,200,255,.4)';vctx.lineWidth=3;vctx.setLineDash([8,6]);vctx.strokeRect(5,5,vW-10,vH-10);vctx.restore()}
  if(raid)stepRaid(dt);
  vRAF=requestAnimationFrame(vdraw)}
 function startVillage(){syncBuildings();syncVmons();vcanvasSize();if(!camInit){centerCam();camInit=true}if(!vRAF){vLast=performance.now();vRAF=requestAnimationFrame(vdraw)}}
@@ -594,6 +595,7 @@ function renderBldPanel(){const f=selBld;if(!f)return;const type=f.type,b=f.ci!=
  if(type==='aserradero')h+=`<div class="actbtn" style="cursor:default">Produce <b>+${lvl} </b> cada rato</div>`;
  if(type==='cantera')h+=`<div class="actbtn" style="cursor:default">Produce <b>+${lvl} </b> cada rato</div>`;
  if(type==='torre')h+=`<div class="actbtn" style="cursor:default">Guerreros +1 · Defensa total <b>+${lvl*3}</b> (+3 por nivel)</div>`;
+ if(type==='molino'){const fd=lvl*(2+countType('granja'));h+=`<div class="actbtn" style="cursor:default"><span>Hace pan: <b>+${fd} comida</b> cada 5 s (+${lvl} por cada Plantación)</span></div>`;const gl=Math.max(0,Math.ceil((GUST_CD-Date.now())/1000));h+=`<button class="actbtn prim" data-act="gust"${gl?' disabled':''}>Ráfaga de viento <span class="cost">${gl?gl+'s':'seres x2 · '+gustSecs()+' s'}</span></button>`}
  if(type==='farol')h+=`<div class="actbtn" style="cursor:default">Este farol: +${lvl*3}% producción · Todos tus faroles juntos: <b>+${Math.round(farolBonus()*100)}%</b> (tope +25%) · Defensa <b>+${Math.min(10,sumLvl('farol'))}</b> (tope +10)</div>`;
  if(type==='estatua')h+=`<div class="actbtn" style="cursor:default">Defensa total <b>+${lvl*2}</b> (+2 por nivel)</div>`;
  if(type==='home')h+=`<div class="actbtn" style="cursor:default">Nivel de aldea: <b>${vlvl}</b> · capacidad total <b>${capacity()}</b></div>`;
@@ -991,7 +993,7 @@ function vdraw(ts){if($('#viewVillage').hidden){vRAF=null;return}const dt=Math.m
  const items=[];
  deco.forEach(d=>{if(d.type==='tree2'&&onScr(d.x,d.y,3))items.push({y:d.y,f:()=>drawTree(d)})});
  nodes.forEach(n=>{if((n.type==='tree'||n.type==='rock')&&onScr(n.x,n.y,3)){const f=n.type==='tree'?drawTree:drawRock;items.push({y:n.y,f:()=>f(n)})}});
- feat.forEach(f=>{if(!onScr(f.x+.6,f.y+1,4.5))return;let fn,oy=1.4;if(f.type==='home')fn=()=>drawHome(f);else if(f.type==='torre')fn=()=>drawTower(f);else if(f.type==='granja')fn=()=>{if(drawSpr('granja',SX(f.x+.6),SY(f.y+1.5))===null)drawHouse(f,{c:'#bcd98f',r:'#5a9e4a'})};else if(f.type==='aserradero')fn=()=>drawSawmill(f);else if(f.type==='cantera')fn=()=>drawQuarry(f);else if(f.type==='mercado')fn=()=>drawMarket(f);else if(f.type==='consejo')fn=()=>drawConsejo(f);else if(f.type==='estatua'){fn=()=>drawStatue(f);oy=.9}else if(f.type==='farol'){fn=()=>drawLantern(f,ts);oy=.6}else if(ROLEOF[f.type])fn=()=>drawRoleHouse(f);else return;
+ feat.forEach(f=>{if(!onScr(f.x+.6,f.y+1,4.5))return;let fn,oy=1.4;if(f.type==='home')fn=()=>drawHome(f);else if(f.type==='torre')fn=()=>drawTower(f);else if(f.type==='granja')fn=()=>{if(drawSpr('granja',SX(f.x+.6),SY(f.y+1.5))===null)drawHouse(f,{c:'#bcd98f',r:'#5a9e4a'})};else if(f.type==='aserradero')fn=()=>drawSawmill(f);else if(f.type==='cantera')fn=()=>drawQuarry(f);else if(f.type==='mercado')fn=()=>drawMarket(f);else if(f.type==='consejo')fn=()=>drawConsejo(f);else if(f.type==='molino')fn=()=>drawMolino(f);else if(f.type==='estatua'){fn=()=>drawStatue(f);oy=.9}else if(f.type==='farol'){fn=()=>drawLantern(f,ts);oy=.6}else if(ROLEOF[f.type])fn=()=>drawRoleHouse(f);else return;
   const base=fn,lv=f.lvl||1,gs=(f.type==='home')?1:1+Math.min(lv-1,7)*0.07;const scaled=()=>{if(gs!==1){const bx=SX(f.x+.6),by=SY(f.y+1.4);vctx.save();vctx.translate(bx,by);vctx.scale(gs,gs);vctx.translate(-bx,-by);base();vctx.restore()}else base()};
   items.push({y:f.y+oy,f:()=>{if(f.building){vctx.save();vctx.globalAlpha=.5;scaled();vctx.restore();drawSite(f,false)}else{scaled();if(f.upg)drawSite(f,true);if(f.type!=='home'&&f.type!=='plaza')drawLvlBadge(f,lv,gs)}if(raid)drawBurn(f)}})});
  walls.forEach(p=>{if(onScr(p.x,p.y,1.5))items.push({y:p.y,f:()=>drawStake(p)})});
@@ -1001,7 +1003,7 @@ function vdraw(ts){if($('#viewVillage').hidden){vRAF=null;return}const dt=Math.m
  vctx.save();vctx.globalCompositeOperation='lighter';motes.forEach(mo=>{mo.x+=mo.vx*dt;mo.y+=mo.vy*dt;mo.ph+=dt*2;const sx=SX(mo.x),sy=SY(mo.y);if(sx<-20||sx>vW+20||sy<-20||sy>vH+20)return;vctx.globalAlpha=.32+.32*Math.sin(mo.ph);vctx.drawImage(moteImg(mo.c),sx-11,sy-11,22,22)});vctx.restore();vctx.globalAlpha=1;
  for(let i=floaties.length-1;i>=0;i--){const f=floaties[i];f.t+=dt;f.y-=dt*.8;vctx.globalAlpha=Math.max(0,1-f.t/1.4);drawMini(f.k,SX(f.x),SY(f.y),13);if(f.t>1.4)floaties.splice(i,1)}vctx.globalAlpha=1;
  for(let i=ghosts.length-1;i>=0;i--){const g=ghosts[i];g.t+=dt;g.y-=dt*1.1;const gx=SX(g.x),gy=SY(g.y);vctx.globalAlpha=Math.max(0,1-g.t/1.6);vctx.fillStyle='#c7cdbf';vctx.beginPath();vctx.arc(gx,gy,8,Math.PI,0);vctx.fill();vctx.fillRect(gx-8,gy,16,8);vctx.fillStyle='#5a6b55';vctx.fillRect(gx-4,gy-2,2.5,4);vctx.fillRect(gx+1.5,gy-2,2.5,4);drawMini(g.cause==='sed'?'water':'fish',gx+10,gy-6,11);if(g.t>1.6)ghosts.splice(i,1)}vctx.globalAlpha=1;
- if(Date.now()<shieldUntil){vctx.save();vctx.strokeStyle='rgba(130,200,255,.4)';vctx.lineWidth=3;vctx.setLineDash([8,6]);vctx.strokeRect(5,5,vW-10,vH-10);vctx.restore()}
+ drawWind(dt);if(Date.now()<shieldUntil){vctx.save();vctx.strokeStyle='rgba(130,200,255,.4)';vctx.lineWidth=3;vctx.setLineDash([8,6]);vctx.strokeRect(5,5,vW-10,vH-10);vctx.restore()}
  if(raid)stepRaid(dt);
  vRAF=requestAnimationFrame(vdraw)}
 
@@ -1010,6 +1012,31 @@ const BADGEC={};
 function drawLvlBadge(f,lv,gs){const x=SX(f.x+.6),y=SY(f.y+1.4)-TS*1.35*gs,k=lv+'|'+vDPR;let c=BADGEC[k];
  if(!c){c=document.createElement('canvas');c.width=Math.ceil(34*vDPR);c.height=Math.ceil(17*vDPR);const o=c.getContext('2d');o.scale(vDPR,vDPR);o.fillStyle='rgba(10,24,14,.72)';o.beginPath();if(o.roundRect)o.roundRect(1,1,32,15,7);else o.rect(1,1,32,15);o.fill();o.fillStyle='#ffd772';o.font='700 10px "Baloo 2"';o.textAlign='center';o.textBaseline='middle';o.fillText('Nv '+lv,17,9);BADGEC[k]=c}
  vctx.drawImage(c,x-17,y-1,34,17)}
+
+// ===================== MOLINO DE VIENTO =====================
+// Hace pan (comida) solo, más con cada Plantación. Ráfaga: aspas a full, hojas volando, seres recolectan x2; en un ataque empuja y frena a los diablitos.
+const MOL_HUB={hx:196.7,hy:126.4};let MOLA=0,MOL_LAST=0,GUST_UNTIL=0,GUST_CD=0;const WIND=[];
+BDESC.molino='Molino de viento. Muele el trigo de tus Plantaciones y hace pan: comida para tus seres. Su Ráfaga hace que todos trabajen el doble de rápido (y en un ataque, sopla a los diablitos).';
+function buildDur(type,lvl){const base={casa:8,c_water:8,c_food:8,c_chop:8,c_mine:9,c_sand:9,c_build:12,torre:14,granja:8,aserradero:10,cantera:11,mercado:14,molino:16,consejo:30,estatua:12,farol:5}[type]||10;return Math.round(base*(1+((lvl||1)-1)*0.6))}
+function maxLvl(type){return {casa:5,c_water:5,c_food:5,c_chop:5,c_mine:5,c_sand:5,c_build:5,torre:6,granja:8,aserradero:8,cantera:8,mercado:8,molino:5,consejo:4,estatua:5,farol:3}[type]||5}
+function gustSecs(){return 20+10*sumLvl('molino')}
+function govMul(k){const g=gov();let m=g?(g.m.all||1)*(g.m[k]||1):1;if(k!=='speed'&&k!=='def')m*=1+farolBonus();if(k==='speed'&&Date.now()<GUST_UNTIL)m*=2;return m}
+function prodTick(n){const c=sumLvl('granja')+sumLvl('mercado')*3,w=sumLvl('aserradero'),s=sumLvl('cantera'),f=sumLvl('molino')*(2+countType('granja'));
+ if(c)coins=Math.max(0,coins+Math.round(c*n*govMul('coin')));res.wood+=Math.round(w*n*govMul('wood'));res.stone+=Math.round(s*n*govMul('stone'));res.food+=Math.round(f*n*govMul('food'));if(c||w||s||f)updRes()}
+function drawMolino(f){const sx=SX(f.x+.6),sy=SY(f.y+1.5);if(drawSpr('molino',sx,sy)===null)return;
+ if(animT!==MOL_LAST){const dt=Math.min(.1,Math.max(0,animT-MOL_LAST));MOLA+=dt*(Date.now()<GUST_UNTIL?7:1.1);MOL_LAST=animT}
+ const s=SPR.molino,q=TS*0.8/SPR_PPM,a=SPR.molino_aspas;if(!sprOK('molino_aspas'))return;const hx=sx-s.ax*q+MOL_HUB.hx*q,hy=sy-s.ay*q+MOL_HUB.hy*q,w=a.w*q,h=a.h*q;
+ vctx.save();vctx.translate(hx,hy);vctx.rotate(MOLA);vctx.drawImage(sprCanvas(a,w,h),-a.ax*q,-a.ay*q,w,h);vctx.restore()}
+function drawWind(dt){if(Date.now()>=GUST_UNTIL&&!WIND.length)return;if(Date.now()<GUST_UNTIL&&WIND.length<40&&Math.random()<.7)WIND.push({x:-40,y:Math.random()*vH,v:340+Math.random()*260,l:20+Math.random()*40,leaf:Math.random()<.35,r:Math.random()*6});
+ vctx.save();vctx.lineCap='round';for(let i=WIND.length-1;i>=0;i--){const w=WIND[i];w.x+=w.v*dt;w.y+=Math.sin(w.x*.02+w.r)*30*dt;w.r+=dt*8;
+  if(w.leaf){vctx.fillStyle='#6cc04a';vctx.save();vctx.translate(w.x,w.y);vctx.rotate(w.r);vctx.beginPath();vctx.ellipse(0,0,6,3,0,0,7);vctx.fill();vctx.restore()}
+  else{vctx.strokeStyle='rgba(255,255,255,.35)';vctx.lineWidth=2;vctx.beginPath();vctx.moveTo(w.x,w.y);vctx.lineTo(w.x-w.l,w.y);vctx.stroke()}
+  if(w.x>vW+60)WIND.splice(i,1)}vctx.restore()}
+function gust(){if(Date.now()<GUST_CD||!sumLvl('molino'))return;const secs=gustSecs();GUST_UNTIL=Date.now()+secs*1000;GUST_CD=Date.now()+180000;
+ noise(1.2,0,.5,500,.4);noise(.9,.2,.35,900,.5);buzz([20,40,20]);toast('¡Ráfaga de viento!','Tus seres recolectan el doble de rápido por '+secs+' s');
+ if(raid){const ms=feat.filter(x=>x.type==='molino');raid.enemies.forEach(e=>{if(e.dead||e.gone)return;const m=ms[0]||{x:0,y:0};const a=Math.atan2(e.y-(m.y+1),e.x-(m.x+.6));e.x+=Math.cos(a)*2.5;e.y+=Math.sin(a)*2.5;e.spd*=.6;e.flash=.2;addFx('poof',e.x,e.y-.4,{vx:Math.cos(a)*2,vy:Math.sin(a)*2,r:.15})});toast('¡La ráfaga sopló a los diablitos!','Quedaron lejos y más lentos')}
+ if(selBld)renderBldPanel();save()}
+$('#bldPanel').addEventListener('click',e=>{if(e.target.closest('[data-act="gust"]')){ac();gust()}});
 init();
 </script>
 </body>
