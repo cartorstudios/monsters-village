@@ -174,7 +174,7 @@ h1,h2{font-family:var(--disp);margin:0;line-height:1.05}
     <div class="studio"><div class="logo"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#163e26" stroke="#6fd083" stroke-width="3"/><path d="M32 12 L44 34 H37 V48 H27 V34 H20 Z" fill="#6fd083"/><circle cx="32" cy="22" r="3.4" fill="#ffd772"/></svg></div><div class="sname">CARTOR<span>STUDIOS</span></div></div>
     <h1 class="mtitle">Monsters<br>Village</h1>
     <div class="slots-wrap"><div class="slots-h">Tus aldeas <span id="slotCount"></span></div><div id="slots"></div></div>
-    <div class="mfoot">Cartor Studios · prototipo</div>
+    <div class="mfoot">Cartor Studios · <a href="https://github.com/towersdeveloper/monsters-village/blob/gh-pages/PRIVACIDAD.md" target="_blank" rel="noopener" style="color:#9fd8a8">Privacidad</a></div>
   </div>
   <!-- ALDEA (pantalla principal) -->
   <div id="viewVillage" hidden>
@@ -528,7 +528,7 @@ function vdraw(ts){if($('#viewVillage').hidden){vRAF=null;return}const dt=Math.m
  if(!raid)vmons.forEach(m=>{if(m.ko>0){m.ko-=dt;return}if(m.mode==='walk'){const dx=m.hx-m.x,dy=m.hy-m.y,d=Math.hypot(dx,dy);if(d<.25){m.mode='work';m.wt=0}else{m.x+=dx/d*1.6*dt;m.y+=dy/d*1.6*dt;m.face=dx<0?-1:1}}else{m.wt+=dt;m.ph+=dt*3;const gt=((m.res==='water'||m.res==='food')?7.5:3.4)/govMul('speed');if(m.wt>gt){m.wt=0;if(m.res){if(m.res==='coin')setCoins(coins+1);else{res[m.res]++;updRes()}floaties.push({x:m.x,y:m.y-.5,t:0,k:RKIND[m.job]});const nd=m.node;if(nd){const cc={tree:'#c9a06a',rock:'#b3b8be',sand:'#e8d59a',crop:'#6cd07a'}[nd.type];for(let i=0;i<3;i++)chips.push({x:m.x+.2,y:m.y-.2,vx:Math.random()*1.6-.8,vy:-1-Math.random(),t:0,c:cc})}}if(m.res&&Math.random()<.4){const p=workSpot(m.node,m);m.hx=p.x;m.hy=p.y;m.mode='walk'}}}});
  const items=[];deco.forEach(d=>{const f={flower:drawFlower,bush:drawBush,mush:drawMushD,pebble:drawPebbleD,grass:drawGrassD,tree2:drawTree}[d.type];if(f)items.push({y:d.y,f:()=>f(d)})});
  nodes.forEach(n=>{if(n.type==='water'){drawWaterNode(n);return}const f={tree:drawTree,rock:drawRock,sand:drawSand,crop:drawCrop}[n.type];if(f)items.push({y:n.y,f:()=>f(n)})});
- feat.forEach(f=>{let fn,oy=1.4;if(f.type==='home')fn=()=>drawHome(f);else if(f.type==='torre')fn=()=>drawTower(f);else if(f.type==='granja')fn=()=>{if(drawSpr('granja',SX(f.x+.6),SY(f.y+1.5))===null)drawHouse(f,{c:'#bcd98f',r:'#5a9e4a'})};else if(f.type==='aserradero')fn=()=>drawSawmill(f);else if(f.type==='cantera')fn=()=>drawQuarry(f);else if(f.type==='mercado')fn=()=>drawMarket(f);else if(f.type==='consejo')fn=()=>drawConsejo(f);else if(f.type==='molino')fn=()=>drawMolino(f);else if(f.type==='estatua'){fn=()=>drawStatue(f);oy=.9}else if(f.type==='farol'){fn=()=>drawLantern(f,ts);oy=.6}else if(ROLEOF[f.type])fn=()=>drawRoleHouse(f);else return;const base=fn,lv=f.lvl||1,gs=(f.type==='home')?1:1+Math.min(lv-1,7)*0.07;const scaled=()=>{if(gs!==1){const bx=SX(f.x+.6),by=SY(f.y+1.4);vctx.save();vctx.translate(bx,by);vctx.scale(gs,gs);vctx.translate(-bx,-by);base();vctx.restore()}else base()};items.push({y:f.y+oy,f:()=>{if(f.building){vctx.save();vctx.globalAlpha=.5;scaled();vctx.restore();drawSite(f,false)}else{scaled();if(f.upg)drawSite(f,true);if(f.type!=='home'&&f.type!=='plaza')drawLvlBadge(f,lv,gs)}if(raid)drawBurn(f)}})});
+ feat.forEach(f=>{let fn,oy=1.4;if(f.type==='home')fn=()=>drawHome(f);else if(f.type==='torre')fn=()=>drawTower(f);else if(f.type==='granja')fn=()=>{if(drawSpr('granja',SX(f.x+.6),SY(f.y+1.5))===null)drawHouse(f,{c:'#bcd98f',r:'#5a9e4a'})};else if(f.type==='aserradero')fn=()=>drawSawmill(f);else if(f.type==='cantera')fn=()=>drawQuarry(f);else if(f.type==='mercado')fn=()=>drawMarket(f);else if(f.type==='consejo')fn=()=>drawConsejo(f);else if(f.type==='molino')fn=()=>drawMolino(f);else if(f.type.startsWith('alm_'))fn=()=>drawSpr(f.type,SX(f.x+.6),SY(f.y+1.5));else if(f.type==='estatua'){fn=()=>drawStatue(f);oy=.9}else if(f.type==='farol'){fn=()=>drawLantern(f,ts);oy=.6}else if(ROLEOF[f.type])fn=()=>drawRoleHouse(f);else return;const base=fn,lv=f.lvl||1,gs=(f.type==='home')?1:1+Math.min(lv-1,7)*0.07;const scaled=()=>{if(gs!==1){const bx=SX(f.x+.6),by=SY(f.y+1.4);vctx.save();vctx.translate(bx,by);vctx.scale(gs,gs);vctx.translate(-bx,-by);base();vctx.restore()}else base()};items.push({y:f.y+oy,f:()=>{if(f.building){vctx.save();vctx.globalAlpha=.5;scaled();vctx.restore();drawSite(f,false)}else{scaled();if(f.upg)drawSite(f,true);if(f.type!=='home'&&f.type!=='plaza')drawLvlBadge(f,lv,gs)}if(raid)drawBurn(f)}})});
  walls.forEach(p=>items.push({y:p.y,f:()=>drawStake(p)}));
  vmons.forEach(m=>items.push({y:m.y+0.15,f:()=>drawVmon(m)}));if(raid)raidItems(items,dt);
  items.sort((a,b)=>a.y-b.y).forEach(it=>it.f());
@@ -993,7 +993,7 @@ function vdraw(ts){if($('#viewVillage').hidden){vRAF=null;return}const dt=Math.m
  const items=[];
  deco.forEach(d=>{if(d.type==='tree2'&&onScr(d.x,d.y,3))items.push({y:d.y,f:()=>drawTree(d)})});
  nodes.forEach(n=>{if((n.type==='tree'||n.type==='rock')&&onScr(n.x,n.y,3)){const f=n.type==='tree'?drawTree:drawRock;items.push({y:n.y,f:()=>f(n)})}});
- feat.forEach(f=>{if(!onScr(f.x+.6,f.y+1,4.5))return;let fn,oy=1.4;if(f.type==='home')fn=()=>drawHome(f);else if(f.type==='torre')fn=()=>drawTower(f);else if(f.type==='granja')fn=()=>{if(drawSpr('granja',SX(f.x+.6),SY(f.y+1.5))===null)drawHouse(f,{c:'#bcd98f',r:'#5a9e4a'})};else if(f.type==='aserradero')fn=()=>drawSawmill(f);else if(f.type==='cantera')fn=()=>drawQuarry(f);else if(f.type==='mercado')fn=()=>drawMarket(f);else if(f.type==='consejo')fn=()=>drawConsejo(f);else if(f.type==='molino')fn=()=>drawMolino(f);else if(f.type==='estatua'){fn=()=>drawStatue(f);oy=.9}else if(f.type==='farol'){fn=()=>drawLantern(f,ts);oy=.6}else if(ROLEOF[f.type])fn=()=>drawRoleHouse(f);else return;
+ feat.forEach(f=>{if(!onScr(f.x+.6,f.y+1,4.5))return;let fn,oy=1.4;if(f.type==='home')fn=()=>drawHome(f);else if(f.type==='torre')fn=()=>drawTower(f);else if(f.type==='granja')fn=()=>{if(drawSpr('granja',SX(f.x+.6),SY(f.y+1.5))===null)drawHouse(f,{c:'#bcd98f',r:'#5a9e4a'})};else if(f.type==='aserradero')fn=()=>drawSawmill(f);else if(f.type==='cantera')fn=()=>drawQuarry(f);else if(f.type==='mercado')fn=()=>drawMarket(f);else if(f.type==='consejo')fn=()=>drawConsejo(f);else if(f.type==='molino')fn=()=>drawMolino(f);else if(f.type.startsWith('alm_'))fn=()=>drawSpr(f.type,SX(f.x+.6),SY(f.y+1.5));else if(f.type==='estatua'){fn=()=>drawStatue(f);oy=.9}else if(f.type==='farol'){fn=()=>drawLantern(f,ts);oy=.6}else if(ROLEOF[f.type])fn=()=>drawRoleHouse(f);else return;
   const base=fn,lv=f.lvl||1,gs=(f.type==='home')?1:1+Math.min(lv-1,7)*0.07;const scaled=()=>{if(gs!==1){const bx=SX(f.x+.6),by=SY(f.y+1.4);vctx.save();vctx.translate(bx,by);vctx.scale(gs,gs);vctx.translate(-bx,-by);base();vctx.restore()}else base()};
   items.push({y:f.y+oy,f:()=>{if(f.building){vctx.save();vctx.globalAlpha=.5;scaled();vctx.restore();drawSite(f,false)}else{scaled();if(f.upg)drawSite(f,true);if(f.type!=='home'&&f.type!=='plaza')drawLvlBadge(f,lv,gs)}if(raid)drawBurn(f)}})});
  walls.forEach(p=>{if(onScr(p.x,p.y,1.5))items.push({y:p.y,f:()=>drawStake(p)})});wallPosts().forEach(p=>{if(onScr(p.x,p.y,1.5))items.push({y:p.y,f:()=>drawSpr('estaca',SX(p.x),SY(p.y)+5,.72*p.h)})});obItems(items);
@@ -1312,6 +1312,94 @@ document.head.insertAdjacentHTML('beforeend',`<style>.biomes{display:flex;flex-d
 .bio-nieve{background:linear-gradient(90deg,rgba(30,60,100,.85),rgba(30,60,100,.1)),url(img/tex_snow.jpg)}.bio-magia{background:linear-gradient(90deg,rgba(40,15,80,.9),rgba(40,15,80,.2)),url(img/tex_moss.jpg)}
 .bc-n{font-family:var(--disp);font-weight:800;font-size:17px}.bc-d{font-size:12px;opacity:.9;max-width:68%;margin-top:2px}.biome-card .shb{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:13px;padding:9px 13px}
 .biome-card .shb:not(.coin){background:rgba(255,255,255,.9);color:#14331d}</style>`);
+
+/* ===================== v7: caminos que esquivan, almacenes, límites por nivel, constructores, vista previa de biomas ===================== */
+// ---------- caminos: búsqueda de ruta que rodea lagos y casas ----------
+function routeFromTo(s,e,obst){const lakes=obst.filter(o=>o.type==='water').map(l=>{const L=lakeR(l);return {x:l.x,y:l.y,rx:L.rx,ry:L.ry}});lakes.push({x:-13.5,y:12,rx:2,ry:1.2});
+ const bl=obst.filter(o=>o.type!=='water');
+ const blocked=(x,y)=>{for(const l of lakes){const dx=(x-l.x)/(l.rx*1.25+.45),dy=(y-l.y)/(l.ry*1.25+.45);if(dx*dx+dy*dy<1)return true}
+  for(const b of bl){if(Math.hypot(b.x-x,b.y-y)<1.2&&Math.hypot(b.x-s.x,b.y-s.y)>.9&&Math.hypot(b.x-e.x,b.y-e.y)>.9)return true}return false};
+ const clear=(a,b)=>{const d=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.ceil(d/.2);for(let i=1;i<n;i++){const t=i/n;if(blocked(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t))return false}return true};
+ if(clear([s.x,s.y],[e.x,e.y]))return [[s.x,s.y],[e.x,e.y]];
+ const C=.45,m=9,x0=Math.min(s.x,e.x)-m,y0=Math.min(s.y,e.y)-m,W=Math.ceil((Math.abs(s.x-e.x)+2*m)/C),H=Math.ceil((Math.abs(s.y-e.y)+2*m)/C);
+ const id=(i,j)=>j*W+i,cx=i=>x0+i*C,cy=j=>y0+j*C,si=Math.round((s.x-x0)/C),sj=Math.round((s.y-y0)/C),ei=Math.round((e.x-x0)/C),ej=Math.round((e.y-y0)/C);
+ const g=new Float32Array(W*H).fill(1e9),from=new Int32Array(W*H).fill(-1),closed=new Uint8Array(W*H),blk=new Int8Array(W*H).fill(-1);
+ const isB=(i,j)=>{const k=id(i,j);if(blk[k]<0)blk[k]=blocked(cx(i),cy(j))?1:0;return blk[k]===1};
+ const open=[[0,si,sj]];g[id(si,sj)]=0;let found=false,it=0;
+ while(open.length&&it++<20000){let bi=0;for(let q=1;q<open.length;q++)if(open[q][0]<open[bi][0])bi=q;const [,i,j]=open.splice(bi,1)[0],k=id(i,j);if(closed[k])continue;closed[k]=1;
+  if(i===ei&&j===ej){found=true;break}
+  for(let di=-1;di<=1;di++)for(let dj=-1;dj<=1;dj++){if(!di&&!dj)continue;const ni=i+di,nj=j+dj;if(ni<0||nj<0||ni>=W||nj>=H)continue;const nk=id(ni,nj);if(closed[nk])continue;
+   if(!(ni===ei&&nj===ej)&&isB(ni,nj))continue;const ng=g[k]+(di&&dj?1.414:1);if(ng<g[nk]){g[nk]=ng;from[nk]=k;open.push([ng+Math.hypot(ni-ei,nj-ej),ni,nj])}}}
+ if(!found)return [[s.x,s.y],[e.x,e.y]];
+ let pts=[],k=id(ei,ej);while(k>=0){pts.push([cx(k%W),cy(Math.floor(k/W))]);k=from[k]}pts.reverse();pts[0]=[s.x,s.y];pts[pts.length-1]=[e.x,e.y];
+ const out=[pts[0]];let a=0;while(a<pts.length-1){let b=pts.length-1;while(b>a+1&&!clear(pts[a],pts[b]))b--;out.push(pts[b]);a=b}return out}
+// ---------- almacenes ----------
+Object.assign(SPRM,{"alm_oro":[370,264,94.2,243.4],"alm_madera":[425,273,121.6,244.6],"alm_piedra":[398,261,106.1,240.2],"alm_comida":[525,374,132.2,342.2]});for(const k in SPRM){if(SPR[k])continue;const im=new Image();im.src='img/'+k+'.webp';SPR[k]={w:SPRM[k][0],h:SPRM[k][1],ax:SPRM[k][2],ay:SPRM[k][3],img:im}}
+BTYPES.alm_oro={n:'Bóveda de oro',base:{coin:60,stone:30},grow:1.45,desc:'+3500 de capacidad de monedas por nivel'};
+BTYPES.alm_madera={n:'Depósito de madera',base:{coin:40,wood:30},grow:1.45,desc:'+2500 de capacidad de madera por nivel'};
+BTYPES.alm_piedra={n:'Depósito de piedra',base:{coin:40,wood:20,stone:20},grow:1.45,desc:'+2500 de capacidad de piedra y arena por nivel'};
+BTYPES.alm_comida={n:'Granero',base:{coin:45,wood:35},grow:1.45,desc:'+1500 de capacidad de agua y comida por nivel'};
+SHOPORDER.splice(SHOPORDER.indexOf('mercado'),0,'alm_oro','alm_madera','alm_piedra','alm_comida');
+BDESC.alm_oro='Bóveda de oro. Cada nivel te deja guardar 3500 monedas más.';BDESC.alm_madera='Depósito de madera. Cada nivel te deja guardar 2500 de madera más.';
+BDESC.alm_piedra='Depósito de piedra. Cada nivel te deja guardar 2500 de piedra y de arena más.';BDESC.alm_comida='Granero. Cada nivel te deja guardar 1500 de agua y de comida más.';
+Object.assign(HITSPR,{alm_oro:'alm_oro',alm_madera:'alm_madera',alm_piedra:'alm_piedra',alm_comida:'alm_comida'});
+function capOf(k){const n=blds.length,l=vlvl,b=1+capBoost();let c;
+ if(k==='coin')c=6000+n*700+l*1200+sumLvl('alm_oro')*3500;else if(k==='water'||k==='food')c=2000+n*180+l*300+sumLvl('alm_comida')*1500;
+ else c=2500+n*260+l*450+(k==='wood'?sumLvl('alm_madera'):sumLvl('alm_piedra'))*2500;return Math.round(c*b)}
+// ---------- límites: cuántas de cada una y hasta qué nivel, según el nivel de la aldea ----------
+function bExtra(){try{return +localStorage.getItem('mv-bextra-'+curSlot)||0}catch(e){return 0}}
+function builderLimit(){return 4+bExtra()}
+function maxCount(t){const L=vlvl;if(t==='c_build')return builderLimit();if(ROLEOF[t])return Math.min(8,1+Math.floor(L/3));
+ return ({torre:Math.min(6,1+Math.floor(L/4)),granja:Math.min(5,1+Math.floor(L/4)),aserradero:Math.min(5,1+Math.floor(L/4)),cantera:Math.min(5,1+Math.floor(L/4)),
+  mercado:Math.min(3,1+Math.floor(L/6)),molino:Math.min(3,1+Math.floor(L/6)),estatua:Math.min(3,1+Math.floor(L/6)),farol:Math.min(10,2+Math.floor(L/2)),consejo:1}[t])||Math.min(4,1+Math.floor(L/5))}
+function nextCountAt(t){for(let L=vlvl+1;L<vlvl+40;L++){const s=vlvl;vlvl=L;const m=maxCount(t);vlvl=s;if(m>maxCount(t))return L}return null}
+function lvlAllowed(t){return Math.min(maxLvl(t),2+Math.floor(vlvl/2))}
+function roleCap(k){const c=sumLvl(ROLEHOUSE[k]);return k==='build'?Math.min(c,builderLimit()):c}
+function renderShop(){const shop=$('#shop');let h=`<div class="shop-full sub" style="margin:0">Constructores: <b>${builders()}/${builderLimit()}</b> · libres ${Math.max(0,freeBuilders())} · ampliá el límite en Tienda › Premium</div>`;const bf=freeBuilders();
+ SHOPORDER.forEach(type=>{if(ROLEOF[type]&&type!=='casa'&&type!=='torre'&&!roleUnlocked(ROLEOF[type]))return;const t=BTYPES[type],n=blds.filter(b=>b.type===type).length,mx=maxCount(type),full=n>=mx,cost=costOf(type),can=!full&&canPay(cost)&&bf>=1;
+  const nx=full?nextCountAt(type):null,lim=full?(type==='c_build'?'Límite de constructores':(nx?'Más en aldea Nv '+nx:'Máximo')):costStr(cost);
+  h+=`<div class="shop-item ${can?'':'locked'}" data-buy="${type}"><div class="si-top">${bldIco(type)}<span class="si-name">${t.n}</span></div><div class="si-desc">${t.desc} · <b>${n}/${mx}</b></div><div class="si-cost">${lim}</div></div>`});
+ h+=`<div class="shop-item" data-gostore="1"><div class="si-top">${shieldIco('#8fd0ff')}<span class="si-name">Escudos</span></div><div class="si-desc">Están en la Tienda (arriba a la derecha)</div><div class="si-cost">Ir a la Tienda</div></div>`;shop.innerHTML=h}
+$('#sheetBuild').addEventListener('click',e=>{const it=e.target.closest('[data-buy]');if(!it)return;const t=it.dataset.buy;if(!BTYPES[t])return;const n=blds.filter(b=>b.type===t).length;
+ if(n>=maxCount(t)){e.stopPropagation();sBad();if(t==='c_build')toast('Límite de 4 constructores','Ampliá el límite en Tienda › Premium');else{const nx=nextCountAt(t);toast('Llegaste al máximo de '+BTYPES[t].n,nx?'Subí la aldea a Nv '+nx+' para tener más. ¡Mejorá las que tenés!':'Mejorá las que tenés')}}},true);
+$('#sheetBld').addEventListener('click',e=>{const b=e.target.closest('[data-act="upg"]');if(!b||!selBld||selBld.ci==null)return;const bd=blds[selBld.ci];if(!bd)return;
+ if((bd.lvl||1)>=lvlAllowed(bd.type)&&(bd.lvl||1)<maxLvl(bd.type)){e.stopPropagation();sBad();toast('Subí el nivel de la aldea','Con aldea Nv '+(2*((bd.lvl||1)-1))+' podés mejorar a Nv '+((bd.lvl||1)+1))}},true);
+new MutationObserver(()=>{const b=$('#bldPanel [data-act="upg"]');if(!b||!selBld||selBld.ci==null)return;const bd=blds[selBld.ci];if(!bd)return;const l=bd.lvl||1;
+ if(l>=lvlAllowed(bd.type)&&l<maxLvl(bd.type)&&!b.dataset.lk){b.dataset.lk=1;b.classList.remove('prim');b.style.opacity='.6';b.innerHTML=`Mejorar a Nv ${l+1} <span class="cost">Aldea Nv ${2*(l-1)}</span>`}}).observe($('#bldPanel'),{childList:true});
+// panel: qué da cada almacén
+new MutationObserver(()=>{if(!selBld||!selBld.type||!selBld.type.startsWith('alm_')||$('#bldPanel .almline'))return;const b=selBld.ci!=null?blds[selBld.ci]:null,l=b?b.lvl:1,t=selBld.type;
+ const txt={alm_oro:`Guarda <b>+${l*3500}</b> monedas`,alm_madera:`Guarda <b>+${l*2500}</b> de madera`,alm_piedra:`Guarda <b>+${l*2500}</b> de piedra y arena`,alm_comida:`Guarda <b>+${l*1500}</b> de agua y comida`}[t];
+ const act=$('#bldPanel .bld-act');if(act)act.insertAdjacentHTML('afterbegin',`<div class="actbtn almline" style="cursor:default"><span>${txt} (sube con cada nivel)</span></div>`)}).observe($('#bldPanel'),{childList:true});
+// ---------- premium: la bolsa llena todo; el constructor extra amplía el límite ----------
+PREMIUM[0].desc=()=>'Llena tus monedas al máximo';
+PREMIUM.find(p=>p.id==='builder').desc=()=>'+1 al límite de constructores (sin tope) y su casa al instante';
+function grantPremium(id){if(id==='coins_s')setCoins(capOf('coin'));
+ else if(id==='coins_l'){try{localStorage.setItem('mv-capboost-'+curSlot,String(capBoost()+.25))}catch(e){}setCoins(capOf('coin'))}
+ else if(id==='mats'){res.wood=capOf('wood');res.stone=capOf('stone');res.sand=capOf('sand');updRes()}
+ else if(id==='food'){res.water=capOf('water');res.food=capOf('food');updRes()}
+ else if(id==='builder'){try{localStorage.setItem('mv-bextra-'+curSlot,String(bExtra()+1))}catch(e){}blds.push({type:'c_build',lvl:1});syncBuildings();clampDist();dist.build=(dist.build||0)+1;syncVmons();renderDist()}
+ else if(id==='shield7'){shieldUntil=Math.max(Date.now(),shieldUntil)+7*24*3600000;updVhead()}
+ sLevel();buzz([10,30,10]);save()}
+// ---------- vista previa de biomas antes de comprar ----------
+let PREVIEW=null;
+function applyBiome(b){BIOME=b;POOLC.clear();GL.feat=null;PB='';document.body.dataset.biome=b}
+function setBiome(b){if(!biomeOwned(b))b='pradera';try{localStorage.setItem('mv-biome-'+curSlot,b)}catch(e){}applyBiome(b)}
+function previewBiome(b){if(PREVIEW)endPreview();const prev=BIOME;closeSheets();applyBiome(b);let s=20;
+ const bar=document.createElement('div');bar.className='prevbar';bar.innerHTML=`<span>Vista previa: <b>${BIOMES[b].n}</b> · <i>${s}</i> s</span><button class="shb coin" data-pb="buy">${BIOMES[b].price}</button><button class="shb" data-pb="x" style="background:#333;color:#fff">Salir</button>`;
+ $('#viewVillage').appendChild(bar);const iv=setInterval(()=>{s--;const i=bar.querySelector('i');if(i)i.textContent=s;if(s<=0)endPreview()},1000);PREVIEW={b,prev,bar,iv};
+ bar.addEventListener('click',e=>{const t=e.target.closest('[data-pb]');if(!t)return;ac();if(t.dataset.pb==='x'){endPreview();return}
+  buyIAP(BIOMES[b].n,BIOMES[b].price,()=>{setOwned(BIOMES[b].sku);clearInterval(iv);bar.remove();PREVIEW=null;setBiome(b);sLevel();toast('¡'+BIOMES[b].n+' desbloqueado!','')})})}
+function endPreview(){if(!PREVIEW)return;clearInterval(PREVIEW.iv);PREVIEW.bar.remove();applyBiome(PREVIEW.prev);PREVIEW=null}
+function renderPremium(){let h='<div class="sub">Mundos únicos para tu aldea · probalos gratis con "Ver"</div><div class="biomes">';
+ Object.keys(BIOMES).forEach(b=>{const B=BIOMES[b],own=biomeOwned(b),on=BIOME===b;h+=`<div class="biome-card bio-${b} ${on?'on':''}"><div class="bc-n">${B.n}</div><div class="bc-d">${B.d}</div><div class="bc-btns">${!own?`<button class="shb" data-prev="${b}">Ver</button>`:''}<button class="shb ${own?'':'coin'}" data-biome="${b}">${on?'En uso':own?'Usar':B.price}</button></div></div>`});
+ h+='</div><div class="sub" style="margin-top:12px">Packs</div><div class="shop">';
+ PREMIUM.forEach(p=>{const ico=p.ico==='shield'?shieldIco('#ff9a3a'):`<svg class="si-ico" viewBox="0 0 24 24">${ICONS[p.ico]||''}</svg>`;h+=`<div class="shop-item" data-prem="${p.id}">${p.best?'<span class="dealtag">MEJOR VALOR</span>':''}<div class="si-top">${ico}<span class="si-name">${p.n}</span></div><div class="si-desc">${p.desc()}</div><div class="si-cost" style="color:#9fe7ff">${p.price}</div></div>`});
+ return h+'</div>'}
+$('#sheetStore').addEventListener('click',e=>{const p=e.target.closest('[data-prev]');if(p){e.stopPropagation();ac();previewBiome(p.dataset.prev)}},true);
+document.head.insertAdjacentHTML('beforeend',`<style>.bc-btns{position:absolute;right:12px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px}.biome-card .bc-btns .shb{position:static;transform:none}
+.biome-card .shb[data-prev]{background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.5)}
+.prevbar{position:absolute;left:50%;transform:translateX(-50%);top:calc(64px + env(safe-area-inset-top));z-index:9;display:flex;align-items:center;gap:8px;background:rgba(10,24,14,.92);border:1px solid var(--gold);color:#fff;border-radius:14px;padding:8px 10px;font-size:13px;white-space:nowrap}
+.prevbar .shb{font-size:12px;padding:7px 10px}</style>`);
 
 init();
 </script>

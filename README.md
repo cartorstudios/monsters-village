@@ -39,3 +39,8 @@ En **Actions**, entrá a la corrida y bajá el archivo de la sección **Artifact
 Reemplazá `www/index.html` (y `www/img/`, `www/music/` si cambiaron) y hacé push a `main`.
 El botón Atrás de Android usa el plugin `@capacitor/app` (ya está en `package.json`).
 El número de versión sale solo del número de corrida (`1.0.N`).
+
+## Política de privacidad
+- Versión web (cuando GitHub Pages esté activado): https://towersdeveloper.github.io/monsters-village/
+- Siempre disponible: https://github.com/towersdeveloper/monsters-village/blob/gh-pages/PRIVACIDAD.md
+- Fuente: rama `gh-pages`.
