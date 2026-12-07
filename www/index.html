@@ -1206,7 +1206,7 @@ function poolStatic(cx,cy,rx,ry,shp){const pts=WSHAPES[shp%WSHAPES.length],P=POO
  vctx.save();poolPath(cx,cy,rx,ry,pts,1);vctx.clip();vctx.shadowColor='rgba(0,22,34,.5)';vctx.shadowBlur=TS*.3;vctx.shadowOffsetY=TS*.16;vctx.strokeStyle='#000';vctx.lineWidth=TS*.25;poolPath(cx,cy,rx,ry,pts,1.2);vctx.stroke();vctx.shadowColor='transparent';
  if(BIOME==='nieve'){vctx.strokeStyle='rgba(255,255,255,.75)';vctx.lineWidth=1.3;for(let i=0;i<6;i++){const a=i*1.1+shp,l=rx*(.3+(i%3)*.15);let x=cx+Math.cos(a)*rx*.15,y=cy+Math.sin(a)*ry*.15;vctx.beginPath();vctx.moveTo(x,y);for(let s=0;s<4;s++){x+=Math.cos(a+((s%2)?.5:-.4))*l/4;y+=Math.sin(a+((s%2)?.5:-.4))*l/4*.6;vctx.lineTo(x,y)}vctx.stroke()}
   vctx.fillStyle='rgba(255,255,255,.35)';vctx.beginPath();vctx.ellipse(cx-rx*.3,cy-ry*.25,rx*.35,ry*.12,-.2,0,7);vctx.fill()}
- if(BIOME==='magia'){vctx.globalCompositeOperation='lighter';const gg=vctx.createRadialGradient(cx,cy,1,cx,cy,rx*.8);gg.addColorStop(0,'rgba(140,90,255,.35)');gg.addColorStop(1,'rgba(140,90,255,0)');vctx.fillStyle=gg;vctx.fillRect(cx-rx,cy-ry,rx*2,ry*2)}
+ if(BIOME==='magia'){vctx.globalCompositeOperation='lighter';const gg=vctx.createRadialGradient(cx,cy,1,cx,cy,rx*.8);gg.addColorStop(0,'rgba(150,140,200,.12)');gg.addColorStop(1,'rgba(150,140,200,0)');vctx.fillStyle=gg;vctx.fillRect(cx-rx,cy-ry,rx*2,ry*2)}
  vctx.restore();
  const n=pts.length;for(let i=0;i<n;i++){if((i+shp)%3===0)continue;const a=pts[i];pebble(cx+a[0]*rx*1.06,cy+a[1]*ry*1.06,TS*(.06+((i*37+shp)%4)*.022),i+shp)}
  if(rx>TS*1.15){drawSpr('lily',cx+pts[3][0]*rx*.45,cy+pts[3][1]*ry*.45,1.1);if(rx>TS*1.8)drawSpr('lily',cx+pts[6%n][0]*rx*.5,cy+pts[6%n][1]*ry*.5,.9);
@@ -1400,6 +1400,34 @@ document.head.insertAdjacentHTML('beforeend',`<style>.bc-btns{position:absolute;
 .biome-card .shb[data-prev]{background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.5)}
 .prevbar{position:absolute;left:50%;transform:translateX(-50%);top:calc(64px + env(safe-area-inset-top));z-index:9;display:flex;align-items:center;gap:8px;background:rgba(10,24,14,.92);border:1px solid var(--gold);color:#fff;border-radius:14px;padding:8px 10px;font-size:13px;white-space:nowrap}
 .prevbar .shb{font-size:12px;padding:7px 10px}</style>`);
+
+/* ===================== v8: construcciones distintas por bioma + bosque encantado sin estridencias ===================== */
+Object.assign(SPRM,{"home_nieve":[629,526,196.9,468.9],"casa_nieve":[523,443,166.7,379.7],"c_water_nieve":[529,446,172.6,380.0],"c_food_nieve":[523,447,166.5,379.6],"c_chop_nieve":[620,546,164.8,379.6],"c_mine_nieve":[633,553,177.2,379.9],"c_sand_nieve":[620,542,164.3,379.7],"c_build_nieve":[527,447,170.3,379.7],"torre_nieve":[611,601,132.1,560.2],"granja_nieve":[459,249,187.1,189.6],"aserradero_nieve":[537,365,175.4,296.0],"cantera_nieve":[374,176,139.9,143.3],"mercado_nieve":[503,304,195.1,248.4],"consejo_nieve":[614,433,185.7,391.7],"estatua_nieve":[242,212,68.5,195.3],"farol_nieve":[229,210,71.5,181.1],"plaza_nieve":[473,236,230.3,119.5],"molino_nieve":[580,499,186.8,454.2],"molino_aspas_nieve":[390,390,195.0,195.0],"alm_oro_nieve":[397,276,120.9,243.1],"alm_madera_nieve":[510,410,145.6,262.3],"alm_piedra_nieve":[419,266,127.2,240.3],"alm_comida_nieve":[569,410,176.0,346.5],"home_magia":[596,518,172.3,465.0],"casa_magia":[493,427,146.2,375.7],"c_water_magia":[494,430,147.2,375.1],"c_food_magia":[494,429,147.2,375.6],"c_chop_magia":[494,433,147.2,375.6],"c_mine_magia":[493,428,146.2,375.2],"c_sand_magia":[494,429,147.2,375.0],"c_build_magia":[493,431,146.2,375.5],"torre_magia":[582,590,102.3,559.7],"granja_magia":[431,237,161.7,189.9],"aserradero_magia":[514,339,162.2,280.0],"cantera_magia":[330,173,113.2,143.0],"mercado_magia":[484,292,176.4,249.3],"consejo_magia":[579,424,160.9,392.2],"estatua_magia":[221,206,46.7,194.7],"farol_magia":[199,200,41.6,181.5],"plaza_magia":[442,241,212.7,137.4],"molino_magia":[554,486,169.9,454.8],"molino_aspas_magia":[390,390,195.0,195.0],"alm_oro_magia":[372,268,94.9,243.6],"alm_madera_magia":[430,284,127.0,244.9],"alm_piedra_magia":[399,261,105.7,239.8],"alm_comida_magia":[547,394,154.5,341.5]});
+for(const [k,v] of Object.entries({"tree_magic":[330,292,96.7,255.0],"rock_magic":[137,123,52.3,95.5],"mush_magic":[51,31,16.4,25.0],"bush_magic":[120,88,51.8,61.5],"flower_magic":[66,52,17.5,42.5]})){SPRM[k]=v;if(SPR[k])Object.assign(SPR[k],{w:v[0],h:v[1],ax:v[2],ay:v[3]})}
+for(const k in SPRM){if(SPR[k])continue;const im=new Image();im.decoding='async';im.src='img/'+k+'.webp';SPR[k]={w:SPRM[k][0],h:SPRM[k][1],ax:SPRM[k][2],ay:SPRM[k][3],img:im}}
+const MOL_HUBS={"molino_nieve":{"hx":229.4,"hy":126.2},"molino_magia":{"hx":212.7,"hy":126.5}};
+function bioKey(k){if(BIOME==='pradera')return k;const v=k+'_'+BIOME;return SPR[v]?v:k}
+function drawSpr(k,sx,sy,mul){const m=SPRB[BIOME]&&SPRB[BIOME][k];if(m){if(!m[0])return 0;if(sprOK(m[0])){k=m[0];mul=(mul||1)*m[1]}}
+ const v=bioKey(k);if(v!==k&&sprOK(v))k=v;
+ if(!sprOK(k))return null;const s=SPR[k],q=TS*0.8/SPR_PPM*(mul||1),w=s.w*q,h=s.h*q;vctx.drawImage(sprCanvas(s,w,h),sx-s.ax*q,sy-s.ay*q,w,h);return sy-s.ay*q}
+function drawMolino(f){const sx=SX(f.x+.6),sy=SY(f.y+1.5);if(drawSpr('molino',sx,sy)===null)return;
+ if(animT!==MOL_LAST){const dt=Math.min(.1,Math.max(0,animT-MOL_LAST));MOLA+=dt*(Date.now()<GUST_UNTIL?7:1.1);MOL_LAST=animT}
+ let bk=bioKey('molino');if(!sprOK(bk))bk='molino';let ak=bioKey('molino_aspas');if(!sprOK(ak))ak='molino_aspas';if(!sprOK(ak))return;
+ const s=SPR[bk],a=SPR[ak],hub=MOL_HUBS[bk]||MOL_HUB,q=TS*0.8/SPR_PPM,hx=sx-s.ax*q+hub.hx*q,hy=sy-s.ay*q+hub.hy*q,w=a.w*q,h=a.h*q;
+ vctx.save();vctx.translate(hx,hy);vctx.rotate(MOLA);vctx.drawImage(sprCanvas(a,w,h),-a.ax*q,-a.ay*q,w,h);vctx.restore()}
+const _bldIcoSrc=k=>'img/'+bioKey(k)+'.webp';
+new MutationObserver(()=>{if(BIOME==='pradera')return;document.querySelectorAll('#shop img.si-ico,#bldPanel img.bi').forEach(im=>{const m=im.getAttribute('src').match(/^img\/([a-z_0-9]+)\.webp$/);if(m&&!m[1].endsWith('_'+BIOME)&&SPR[m[1]+'_'+BIOME])im.src='img/'+m[1]+'_'+BIOME+'.webp'})}).observe(document.body,{childList:true,subtree:true});
+// bosque encantado más tranquilo
+POOLPAL.magia={rim:'rgba(52,54,72,.55)',rimS:'rgba(60,56,90,.5)',mud:'rgba(40,38,54,.55)',w:['#1f2840','#2d3a5a','#45577c','#6a7a9c']};
+function drawParticles(dt){if(curSlot!==LASTSLOT){LASTSLOT=curSlot;loadBiome();obLoad()}
+ if(PB!==BIOME){PB=BIOME;PARTS=[];const n=BIOME==='nieve'?80:BIOME==='magia'?18:24;for(let i=0;i<n;i++)PARTS.push({x:Math.random()*vW,y:Math.random()*vH,ph:Math.random()*6,s:Math.random()})}
+ if(BIOME==='nieve'){vctx.fillStyle='#fff';PARTS.forEach(p=>{p.ph+=dt;p.y+=(16+p.s*34)*dt;p.x+=Math.sin(p.ph+p.s*6)*14*dt;if(p.y>vH+6){p.y=-6;p.x=Math.random()*vW}vctx.globalAlpha=.5+p.s*.45;vctx.beginPath();vctx.arc(p.x,p.y,1.1+p.s*2.1,0,7);vctx.fill()});vctx.globalAlpha=1;return}
+ const mg=BIOME==='magia',cols=mg?['#b8b0d8','#9ccfc8']:['#ffe39a','#9fe0ff','#c9a8ff','#9fffb8'];
+ vctx.save();vctx.globalCompositeOperation='lighter';PARTS.forEach((p,i)=>{p.ph+=dt*(mg?1.2:2);p.x+=Math.cos(p.ph*.5+i)*10*dt;p.y+=Math.sin(p.ph*.4+i)*8*dt;if(p.x<-20)p.x=vW+20;if(p.x>vW+20)p.x=-20;if(p.y<-20)p.y=vH+20;if(p.y>vH+20)p.y=-20;
+  vctx.globalAlpha=Math.max(0,Math.min(1,(mg?.22:.32)+(mg?.22:.35)*Math.sin(p.ph)));vctx.drawImage(moteImg(cols[i%cols.length]),p.x-11,p.y-11,22,22)});vctx.restore();vctx.globalAlpha=1}
+document.head.insertAdjacentHTML('beforeend','<style>body[data-biome=magia] #vstage{background:#3c4450}.bio-magia{background:linear-gradient(90deg,rgba(36,34,56,.92),rgba(36,34,56,.25)),url(img/tex_moss.jpg)!important}</style>');
+BIOMES.magia.d='Árboles lavanda con farolitos, cristales suaves, hongos que brillan y luciérnagas; las casas cambian a piedra y madera violeta';
+BIOMES.nieve.d='Pinos nevados, lagos congelados, muñecos de nieve; las casas con techos cubiertos de nieve';
 
 init();
 </script>
