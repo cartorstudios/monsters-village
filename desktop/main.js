@@ -1,14 +1,17 @@
 // Monsters Village para PC (Electron). Carga el mismo juego de www/.
-const { app, BrowserWindow, Menu, globalShortcut } = require('electron');
+const { app, BrowserWindow, Menu, globalShortcut, screen } = require('electron');
 const path = require('path');
 
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 
 function crear() {
+  // juego vertical: la ventana ocupa casi todo el alto de la pantalla, en proporción de celular
+  const wa = screen.getPrimaryDisplay().workAreaSize;
+  const h = Math.round(wa.height * 0.94), w = Math.round(h * 9 / 16);
   const win = new BrowserWindow({
-    // juego vertical: ventana alta como un celular
-    width: 480,
-    height: 860,
+    width: w,
+    height: h,
+    center: true,
     minWidth: 360,
     minHeight: 600,
     backgroundColor: '#14301a',
