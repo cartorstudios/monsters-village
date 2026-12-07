@@ -5,13 +5,13 @@ const path = require('path');
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 
 function crear() {
-  // juego vertical: la ventana ocupa casi todo el alto de la pantalla, en proporción de celular
+  // en PC: horizontal y grande (abre maximizada)
   const wa = screen.getPrimaryDisplay().workAreaSize;
-  const h = Math.round(wa.height * 0.94), w = Math.round(h * 9 / 16);
   const win = new BrowserWindow({
-    width: w,
-    height: h,
+    width: Math.min(1600, wa.width),
+    height: Math.min(1000, wa.height),
     center: true,
+    show: false,
     minWidth: 360,
     minHeight: 600,
     backgroundColor: '#14301a',
@@ -21,6 +21,7 @@ function crear() {
     webPreferences: { contextIsolation: true, sandbox: true }
   });
   Menu.setApplicationMenu(null);
+  win.once('ready-to-show', () => { win.maximize(); win.show(); });
   win.loadFile(path.join(__dirname, 'app', 'index.html'));
   // F11: pantalla completa · Esc: salir de pantalla completa
   win.webContents.on('before-input-event', (e, input) => {
