@@ -14,6 +14,13 @@ Cada vez que hacés **push a `main`** (o lo corrés a mano desde la pestaña **A
 
 Los encontrás en la pestaña **Releases** del repo.
 
+### Links directos (siempre la última versión)
+- ZIP (APK + AAB): https://github.com/towersdeveloper/monsters-village/releases/latest/download/monsters-village-latest.zip
+- Solo el APK: https://github.com/towersdeveloper/monsters-village/releases/latest/download/monsters-village-latest.apk
+
+### Desde Actions
+En **Actions**, entrá a la corrida y bajá el archivo de la sección **Artifacts**, al final de la página (necesitás estar logueado en GitHub).
+
 ## Para instalar en el celu
 - Bajá el `.apk` del Release y abrilo en el teléfono (permití "instalar apps desconocidas").
 - El `.aab` es para subir a Google Play (esta es versión de prueba sin firmar; para publicar hay que firmarla).
