@@ -886,7 +886,7 @@ function needs(){if(!vmons.length)return;const n=vmons.length;
   if(res[rk]>=use){res[rk]-=use;NEEDW[rk]=0}else{res[rk]=0;NEEDW[rk]++;
    if(NEEDW[rk]>=2)killMonsters(Math.max(1,Math.ceil(vmons.length*.1)),cause);
    else{toast(cause==='sed'?'¡Tus seres tienen sed!':'¡Tus seres tienen hambre!',(cause==='sed'?'Sin agua: asigná Aguadores':'Sin comida: asigná Pescadores')+' o en un minuto empiezan a morir');sBad();buzz([40,40,40])}}});updRes()}
-setInterval(()=>{if(curSlot&&!raid&&!$('#viewVillage').hidden)needs()},60000);
+/* reemplazado por v9 */
 // ---------- pasto simple y liviano ----------
 function drawGround(){const p=texPat('grass',4);vctx.fillStyle=p||'#57a85a';vctx.fillRect(0,0,vW,vH)}
 // ---------- lagos: la parte fija se dibuja una sola vez (más fluido) y la orilla se difumina con el pasto ----------
@@ -1428,6 +1428,72 @@ function drawParticles(dt){if(curSlot!==LASTSLOT){LASTSLOT=curSlot;loadBiome();o
 document.head.insertAdjacentHTML('beforeend','<style>body[data-biome=magia] #vstage{background:#3c4450}.bio-magia{background:linear-gradient(90deg,rgba(36,34,56,.92),rgba(36,34,56,.25)),url(img/tex_moss.jpg)!important}</style>');
 BIOMES.magia.d='Árboles lavanda con farolitos, cristales suaves, hongos que brillan y luciérnagas; las casas cambian a piedra y madera violeta';
 BIOMES.nieve.d='Pinos nevados, lagos congelados, muñecos de nieve; las casas con techos cubiertos de nieve';
+
+
+/* ===== v9: toques confiables, pausa con pantalla apagada, hambre y sed reales ===== */
+(function(){
+ // --- 1) toques: limpiar punteros colgados y priorizar lo que está adelante ---
+ const c=document.getElementById('vcanvas');
+ if(c){
+  c.addEventListener('pointerdown',e=>{if(e.isPrimary){ptrs.clear();pinch=null}},{capture:true});
+  const drop=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null};
+  c.addEventListener('lostpointercapture',drop);c.addEventListener('pointerleave',e=>{if(e.pointerType!=='mouse')drop(e)});
+  window.addEventListener('blur',()=>{ptrs.clear();pinch=null});
+ }
+ // --- 1b) "click fantasma": en el celu, el click que sigue al toque caía en el fondo oscuro
+ //         recién abierto y cerraba el panel. Se anula el click del canvas y el fondo ignora
+ //         clicks en los primeros 450 ms después de abrir.
+ let SHEET_OPENED_AT=0;
+ const _openSheet=openSheet;openSheet=function(id){SHEET_OPENED_AT=performance.now();return _openSheet(id)};
+ if(c){c.addEventListener('touchend',e=>{if(e.cancelable)e.preventDefault()},{passive:false});}
+ const bd=document.getElementById('backdrop');
+ if(bd)bd.addEventListener('click',e=>{if(performance.now()-SHEET_OPENED_AT<450){e.stopImmediatePropagation();e.preventDefault()}},{capture:true});
+
+})();
+function hitBuilding(wx,wy){const px=(wx-cam.x)*TS,py=(wy-cam.y)*TS;let ob=null,oy=-1e9;
+ OBST.forEach(o=>{if(o.done)return;const x=SX(o.x),y=SY(o.y),h=o.t==='tree'?TS*1.6:TS*.9,w=o.t==='tree'?TS*.55:TS*.6,base=y+(o.t==='tree'?TS*.62:TS*.3);if(px>x-w&&px<x+w&&py>base-h&&py<base+6&&base>oy){oy=base;ob=o}});
+ // edificio bajo el dedo (misma prueba que hitBuildingCore, sin abrir nada)
+ let best=null,by=-1e9;
+ feat.forEach(f=>{if(f.type==='plaza')return;const k=HITSPR[f.type]||(ROLEOF[f.type]?f.type:null),s=k&&SPR[k];
+  const anc={torre:[.5,1.5],cantera:[.6,1.4],mercado:[.6,1.45],estatua:[.4,1.3],farol:[0,0]}[f.type]||[.6,1.5];const sx=SX(f.x+anc[0]),sy=SY(f.y+anc[1]);let x0,x1,y0,y1;
+  if(s){const v=bioKey(k),S=(v!==k&&sprOK(v))?SPR[v]:s;const lv=f.lvl||1,gs=f.type==='home'?(1.12+Math.min(vlvl,14)*.04):(1+Math.min(lv-1,7)*.07)*(ROLEOF[f.type]?1.1:1),q=TS*.8/SPR_PPM*gs;
+   // caja real del dibujo (con un margen de dedo de 10 px)
+   x0=sx-S.ax*q-10;x1=sx+(S.w-S.ax)*q+10;y0=sy-S.ay*q-6;y1=Math.max(sy+TS*.35,sy+(S.h-S.ay)*q)}
+  else{x0=sx-TS*.9;x1=sx+TS*.9;y0=sy-TS*1.8;y1=sy+TS*.35}
+  if(px>=x0&&px<=x1&&py>=y0&&py<=y1&&sy>by){by=sy;best=f}});
+ if(ob&&(!best||oy>=by)){ac();openObPanel(ob);return}
+ if(best){ac();if(best.type==='consejo')openGov();else openBldPanel(best);return}
+ if(ob){ac();openObPanel(ob);return}
+ hitBuildingCore(wx,wy)}
+
+// --- 2) pausa total cuando la app pasa a segundo plano / se apaga la pantalla ---
+let GAME_PAUSED=false,PAUSED_AUDIO=[];
+function gamePause(){if(GAME_PAUSED)return;GAME_PAUSED=true;PAUSED_AUDIO=[];
+ try{[typeof fileMusic!=='undefined'?fileMusic:null,typeof battleAudio!=='undefined'?battleAudio:null].concat([...document.querySelectorAll('audio')]).forEach(a=>{if(a&&!a.paused){a.pause();PAUSED_AUDIO.push(a)}})}catch(e){}
+ try{if(AC&&AC.state==='running')AC.suspend()}catch(e){}
+ try{if(vRAF){cancelAnimationFrame(vRAF);vRAF=null}}catch(e){}
+ try{save()}catch(e){}}
+function gameResume(){if(!GAME_PAUSED)return;GAME_PAUSED=false;
+ try{if(AC&&AC.state==='suspended')AC.resume()}catch(e){}
+ PAUSED_AUDIO.forEach(a=>{try{const p=a.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}});PAUSED_AUDIO=[];
+ try{if(curSlot&&!$('#viewVillage').hidden&&!vRAF){vLast=performance.now();vRAF=requestAnimationFrame(vdraw)}}catch(e){}
+ NEXT_NEED=Date.now()+NEED_EVERY}
+document.addEventListener('visibilitychange',()=>{document.hidden?gamePause():gameResume()});
+window.addEventListener('pagehide',gamePause);
+try{const A=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;if(A&&A.addListener){A.addListener('pause',gamePause);A.addListener('resume',gameResume);A.addListener('appStateChange',s=>{s.isActive?gameResume():gamePause()})}}catch(e){}
+
+// --- 3) hambre y sed: consumo real cada 20 s, también en el tablero ---
+// cada ser toma 1 de agua cada 2 min y come 1 cada 3 min (un Aguador junta ~8/min, un Pescador ~8/min)
+const NEED_EVERY=20000;let NEXT_NEED=Date.now()+NEED_EVERY;const NEEDACC={water:0,food:0};
+function needs(){if(!vmons.length)return;const n=vmons.length;
+ [['water','water','sed',n/6],['food','food','hambre',n/9]].forEach(([rk,role,cause,per])=>{if(!roleUnlocked(role))return;
+  NEEDACC[rk]+=per;const use=Math.floor(NEEDACC[rk]);if(use<1)return;NEEDACC[rk]-=use;
+  if(res[rk]>=use){res[rk]-=use;NEEDW[rk]=0}
+  else{res[rk]=0;NEEDW[rk]++;
+   if(NEEDW[rk]===1){toast(cause==='sed'?'¡Tus seres tienen sed!':'¡Tus seres tienen hambre!',(cause==='sed'?'Sin agua: asigná más Aguadores':'Sin comida: asigná más Pescadores')+' o empiezan a morir');sBad();buzz([40,40,40])}
+   else killMonsters(Math.max(1,Math.ceil(vmons.length*.08)),cause)}});updRes()}
+setInterval(()=>{if(GAME_PAUSED||!curSlot||raid)return;if(Date.now()<NEXT_NEED)return;NEXT_NEED=Date.now()+NEED_EVERY;
+ try{if(!vmons.length&&typeof syncVmons==='function')syncVmons()}catch(e){}needs()},1000);
 
 init();
 </script>
