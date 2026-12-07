@@ -2124,6 +2124,30 @@ function maxStakes(){return 16+vlvl*6}
 (function(){const _rb=renderBldPanel;renderBldPanel=function(){_rb();const f=selBld;if(!f||(f.type!=='c_build'&&f.type!=='farol'))return;
  document.querySelectorAll('#bldPanel .actbtn').forEach(e=>{if(/Nivel máximo/.test(e.textContent))e.textContent='Esta construcción no se mejora'})}})();
 
+/* ===== v21: mejorar nunca es más barato que construir otra; ataques que crecen más rápido que la aldea ===== */
+// subir un nivel da lo mismo que una construcción nueva → cuesta un poco más que construir otra, y cada nivel más caro
+function upgCost(b){const L=b.lvl||1,c=costOf(b.type),m=1.15+0.3*(L-1),o={};for(const k in c)o[k]=Math.round(c[k]*m);return o}
+// cantidad de diablitos: crece más rápido que el nivel de la aldea
+function raidSize(){const L=vlvl;return Math.min(40,Math.round(2+L*0.8+0.12*Math.pow(L,1.6)+bigCount()/3))}
+const DEVK={
+ normal:{n:'Diablito',hp:1,spd:1,sz:1,f:''},
+ acorazado:{n:'Diablito acorazado',hp:2.2,spd:.75,sz:1.25,f:'grayscale(.45) brightness(.62) contrast(1.35)',from:4},
+ veloz:{n:'Diablito veloz',hp:.7,spd:1.6,sz:.85,f:'hue-rotate(35deg) saturate(1.7) brightness(1.15)',from:7},
+ jefe:{n:'Gran Diablo',hp:6,spd:.7,sz:1.75,f:'saturate(1.9) brightness(.82) contrast(1.2)',from:10}};
+function devBaseHP(){return 3+Math.floor(vlvl/4)}
+(function(){const _br=buildRaid;buildRaid=function(){const R=_br.apply(this,arguments);const L=vlvl,base=devBaseHP();
+ const bosses=L>=10?1+Math.floor((L-10)/5):0;let b=0;const seen=[];
+ R.enemies.forEach((e,i)=>{let k='normal';if(b<bosses&&i%5===4){k='jefe';b++}else{const q=Math.random();if(L>=7&&q<.2)k='veloz';else if(L>=4&&q<.45)k='acorazado'}
+  const K=DEVK[k];e.kind=k;e.hp=Math.max(1,Math.round(base*K.hp));e.hp0=e.hp;e.spd*=K.spd*(1+Math.min(.35,L*.015));if(k!=='normal'&&!seen.includes(k))seen.push(k)});
+ // aviso la primera vez que aparece cada criatura nueva
+ seen.forEach(k=>{const key='mv-devseen-'+k;let s=false;try{s=!!localStorage.getItem(key)}catch(e){}if(!s){try{localStorage.setItem(key,'1')}catch(e){}setTimeout(()=>toast('¡Nueva amenaza: '+DEVK[k].n+'!',k==='acorazado'?'Más resistente y más lento':k==='veloz'?'Muy rápido pero frágil':'Enorme y muy resistente: concentrá tus torres'),1800)}});
+ return R}})();
+(function(){const _dd=drawDevil;drawDevil=function(e){const K=DEVK[e.kind]||DEVK.normal;if(K.sz===1&&!K.f)return _dd(e);const x=SX(e.x),y=SY(e.y);
+ vctx.save();vctx.translate(x,y);vctx.scale(K.sz,K.sz);vctx.translate(-x,-y);if(K.f&&!e.flash)vctx.filter=K.f;try{_dd(e)}finally{vctx.restore()}
+ if(e.kind==='jefe'&&!e.dead&&e.hp0){const w=TS*1.1,by=y-TS*1.55;vctx.fillStyle='rgba(0,0,0,.6)';rr(x-w/2-1,by-1,w+2,7,3);vctx.fill();vctx.fillStyle='#e8675f';rr(x-w/2,by,w*Math.max(0,e.hp/e.hp0),5,3);vctx.fill()}}})();
+// fuerza de los ataques mientras no estás: también crece con el nivel
+(function(){const _oc=offlineCatchup;offlineCatchup=function(){const _rs=raidSize;raidSize=function(){return Math.round(_rs()*(1+vlvl/8))};try{return _oc.apply(this,arguments)}finally{raidSize=_rs}}})();
+
 init();
 </script>
 </body>
