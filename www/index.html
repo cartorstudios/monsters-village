@@ -852,7 +852,7 @@ function drawDevil(e){const x=SX(e.x),y=SY(e.y),r=TS*.42;shadow(x,y+r*.15,r*.6,r
 function starS(x,y,s){vctx.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?s*.45:s;vctx.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}vctx.closePath();vctx.fill()}
 function stepRaid(dt){const R=raid;if(!R)return;
  for(let i=R.shots.length-1;i>=0;i--){const s=R.shots[i],e=s.e;if(e.dead||e.gone){R.shots.splice(i,1);continue}if(moveTo(s,e.x,e.y-.4,12,dt)<.25){R.shots.splice(i,1);hurt(e,1,s.x,s.y);continue}
-  const x=SX(s.x),y=SY(s.y),ang=Math.atan2(SY(e.y-.4)-y,SX(e.x)-x),k=Math.max(.8,TS/46*1.0);vctx.save();vctx.translate(x,y);vctx.rotate(ang);vctx.scale(k,k);vctx.strokeStyle='rgba(255,250,220,.55)';vctx.lineWidth=2.4;vctx.lineCap='round';vctx.beginPath();vctx.moveTo(-34,0);vctx.lineTo(-10,0);vctx.stroke();vctx.strokeStyle='#7a5a34';vctx.lineWidth=2;vctx.lineCap='round';vctx.beginPath();vctx.moveTo(-9,0);vctx.lineTo(7,0);vctx.stroke();vctx.fillStyle='#d2d7dd';vctx.beginPath();vctx.moveTo(12,0);vctx.lineTo(5,-3.2);vctx.lineTo(5,3.2);vctx.closePath();vctx.fill();vctx.strokeStyle='#e8e2d0';vctx.lineWidth=1.4;vctx.beginPath();vctx.moveTo(-9,0);vctx.lineTo(-12,-3);vctx.moveTo(-9,0);vctx.lineTo(-12,3);vctx.stroke();vctx.restore()}
+  const x=SX(s.x),y=SY(s.y),ang=Math.atan2(SY(e.y-.4)-y,SX(e.x)-x),k=TS/46;vctx.save();vctx.translate(x,y);vctx.rotate(ang);vctx.scale(k,k);vctx.strokeStyle='rgba(255,250,220,.55)';vctx.lineWidth=2.4;vctx.lineCap='round';vctx.beginPath();vctx.moveTo(-34,0);vctx.lineTo(-10,0);vctx.stroke();vctx.strokeStyle='#7a5a34';vctx.lineWidth=2;vctx.lineCap='round';vctx.beginPath();vctx.moveTo(-9,0);vctx.lineTo(7,0);vctx.stroke();vctx.fillStyle='#d2d7dd';vctx.beginPath();vctx.moveTo(12,0);vctx.lineTo(5,-3.2);vctx.lineTo(5,3.2);vctx.closePath();vctx.fill();vctx.strokeStyle='#e8e2d0';vctx.lineWidth=1.4;vctx.beginPath();vctx.moveTo(-9,0);vctx.lineTo(-12,-3);vctx.moveTo(-9,0);vctx.lineTo(-12,3);vctx.stroke();vctx.restore()}
  for(let i=R.fx.length-1;i>=0;i--){const p=R.fx[i];p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;const x=SX(p.x),y=SY(p.y);
   if(p.type==='ember'){p.vy+=1.2*dt;vctx.save();vctx.globalCompositeOperation='lighter';vctx.globalAlpha=Math.max(0,1-p.t/1.1);vctx.fillStyle=p.t<.4?'#ffe08a':'#ff7a2a';vctx.beginPath();vctx.arc(x,y,2.4,0,7);vctx.fill();vctx.restore();if(p.t>1.1)R.fx.splice(i,1)}
   else if(p.type==='smoke'){const rr=TS*p.r*(1+p.t*1.4);vctx.globalAlpha=Math.max(0,.5*(1-p.t/2.4));vctx.fillStyle='#4a4440';vctx.beginPath();vctx.arc(x,y,rr,0,7);vctx.fill();vctx.globalAlpha=1;if(p.t>2.4)R.fx.splice(i,1)}
@@ -1757,25 +1757,25 @@ function natureAt(x,y){
  if(natureAt(x,y)){toast('No se puede colocar','Hay un árbol, una roca o un arbusto en ese lugar');sBad();return}
  return _ps(wx,wy)}})();
 // empalizada: une vecinas en línea recta; en diagonal solo si no forman una esquina (así no se rellena la diagonal)
-function wallPosts(){const k=walls.map(p=>p.x+','+p.y).join(';')+'|'+nodes.length+'|'+blds.length;if(k===WKEY)return WPOSTS;WKEY=k;WPOSTS=[];
+function wallPosts(){const k=walls.map(p=>p.x+','+p.y+','+(p.l||1)).join(';')+'|'+nodes.length+'|'+blds.length;if(k===WKEY)return WPOSTS;WKEY=k;WPOSTS=[];
  const has=(x,y)=>walls.some(p=>Math.abs(p.x-x)<.01&&Math.abs(p.y-y)<.01),G=GRIDSNAP;
  for(let i=0;i<walls.length;i++)for(let j=i+1;j<walls.length;j++){const a=walls[i],b=walls[j],dx=Math.round((b.x-a.x)/G),dy=Math.round((b.y-a.y)/G);
   if(Math.abs(dx)>1||Math.abs(dy)>1||(dx===0&&dy===0))continue;
   if(dx!==0&&dy!==0&&(has(a.x+dx*G,a.y)||has(a.x,a.y+dy*G)))continue;
   const d=Math.hypot(a.x-b.x,a.y-b.y),n=Math.max(1,Math.round(d/.3));
-  for(let s=1;s<n;s++){const t=s/n,x=a.x+(b.x-a.x)*t,y=a.y+(b.y-a.y)*t;WPOSTS.push({x,y,h:.82+((i*7+j*3+s)%4)*.05,wet:wetAt(x,y)})}}
+  for(let s=1;s<n;s++){const t=s/n,x=a.x+(b.x-a.x)*t,y=a.y+(b.y-a.y)*t;WPOSTS.push({x,y,h:.82+((i*7+j*3+s)%4)*.05,wet:wetAt(x,y),l:Math.min(a.l||1,b.l||1)})}}
  WPOSTS.forEach(p=>{if(p.wet)p.dry=false});return WPOSTS}
 // estaca hundida: la parte de abajo se ve bajo el agua, con un anillo en la superficie
-function drawSunk(wx,wy,mul){const x=SX(wx),y=SY(wy)+5,sink=TS*.16*mul,wl=y-TS*.04;
- vctx.save();vctx.beginPath();vctx.rect(x-TS,wl-TS*3,TS*2,TS*3);vctx.clip();drawSpr('estaca',x,y+sink,mul);vctx.restore();
- vctx.save();vctx.beginPath();vctx.rect(x-TS,wl,TS*2,TS);vctx.clip();vctx.globalAlpha=.32;drawSpr('estaca',x,y+sink,mul);vctx.restore();vctx.globalAlpha=1;
+function drawSunk(wx,wy,mul,key){key=key||'estaca';const x=SX(wx),y=SY(wy)+5,sink=TS*.16*mul,wl=y-TS*.04;
+ vctx.save();vctx.beginPath();vctx.rect(x-TS,wl-TS*3,TS*2,TS*3);vctx.clip();drawSpr(key,x,y+sink,mul);vctx.restore();
+ vctx.save();vctx.beginPath();vctx.rect(x-TS,wl,TS*2,TS);vctx.clip();vctx.globalAlpha=.32;drawSpr(key,x,y+sink,mul);vctx.restore();vctx.globalAlpha=1;
  const w=TS*.17*mul;vctx.strokeStyle='rgba(235,248,255,.6)';vctx.lineWidth=1.3;vctx.beginPath();vctx.ellipse(x,wl,w,w*.38,0,0,7);vctx.stroke();
  vctx.strokeStyle='rgba(235,248,255,.25)';vctx.beginPath();vctx.ellipse(x,wl,w*1.6+Math.sin(animT*2+wx)*1.5,w*.6,0,0,7);vctx.stroke()}
 (function(){const _ds=drawStake;drawStake=function(p){if(wetAt(p.x,p.y))return drawSunk(p.x,p.y,1);return _ds(p)}})();
 // los postes mojados no los dibuja el paso normal: se dibujan hundidos
 (function(){const _wp=wallPosts;wallPosts=function(){const all=_wp();WALL_WET=all.filter(p=>p.wet);return all.filter(p=>!p.wet)}})();
 let WALL_WET=[];
-(function(){const _oi=obItems;obItems=function(items){_oi(items);WALL_WET.forEach(p=>{if(onScr(p.x,p.y,1.5))items.push({y:p.y,f:()=>drawSunk(p.x,p.y,.72*p.h)})})}})();
+(function(){const _oi=obItems;obItems=function(items){_oi(items);WALL_WET.forEach(p=>{if(onScr(p.x,p.y,1.5))items.push({y:p.y,f:()=>drawSunk(p.x,p.y,.72*p.h,p.l>1?'estaca_'+p.l:'estaca')})})}})();
 
 // herramientas: mismo tamaño relativo al monstruo con cualquier zoom
 (function(){const _td=toolDraw;toolDraw=function(m,x,y){const k=TS/46;vctx.save();vctx.translate(x,y);vctx.scale(k,k);_td(m,0,0);vctx.restore()}})();
@@ -2012,7 +2012,7 @@ function stakeHP(){return 2+wallLvl()*2}
   // choca con la valla: vuelve atrás y la golpea
   e.x=e._px;e.y=e._py;e.brkT=(e.brkT||0)+dt;e.lunge=(e.brkT%.6)<.3?1:0;
   if(e.brkT>=.6){e.brkT=0;let st=hit.s;if(!st){let bd=1e9;walls.forEach(w=>{const d=Math.hypot(w.x-hit.x,w.y-hit.y);if(d<bd){bd=d;st=w}})}if(!st)return;
-   st.hp=(st.hp==null?stakeHP():st.hp)-1;try{noise(.12,0,.25,900,.6);tone(180,.06,0,'square',.06)}catch(err){}
+   st.hp=(st.hp==null?(2+2*(st.l||1)):st.hp)-1;try{noise(.12,0,.25,900,.6);tone(180,.06,0,'square',.06)}catch(err){}
    for(let k=0;k<4;k++)try{addFx('ember',st.x,st.y-.3,{vx:(Math.random()-.5)*2,vy:-1-Math.random()*1.5})}catch(err){}
    if(st.hp<=0){const i=walls.indexOf(st);if(i>=0){walls.splice(i,1);(R.broken=R.broken||[]).push({x:st.x,y:st.y});WKEY='';REACH_K='';try{noise(.35,0,.5,500,.5)}catch(err){}}}}});
  return out}})();
@@ -2047,6 +2047,45 @@ function decoToObstacle(d){const rm=decoRemoved();rm.add(decoKey(d));try{localSt
  if(OBST.some(o=>{if(o.done)return false;const r=obRect(o);return px>=r.tx0&&px<=r.tx1&&py>=r.ty0&&py<=r.ty1}))return _hb(wx,wy);
  const nh=natureHit(px,py);if(nh){const bf=bldFrontAt(px,py);if(!bf||nh.base>=bf.by){ac();if(nh.kind==='node')openNodePanel(nh.n);else openObPanel(decoToObstacle(nh.d));return}}
  return _hb(wx,wy)}})();
+
+/* ===== v18: la muralla se mejora fila por fila; cada fila con su nivel, color y tamaño ===== */
+// migración: si ya habías mejorado toda la muralla, cada estaca conserva ese nivel
+function wallLvlLegacy(){try{return +localStorage.getItem('mv-wl-'+curSlot)||1}catch(e){return 1}}
+function wallLvl(){return 1}
+function wallMigrate(){const l=wallLvlLegacy();if(l>1){walls.forEach(w=>{if(!w.l||w.l<l)w.l=l});try{localStorage.removeItem('mv-wl-'+curSlot)}catch(e){}WKEY='';save()}}
+(function(){const _ss=startSlot;startSlot=function(){const r=_ss.apply(this,arguments);try{wallMigrate()}catch(e){}return r}})();
+// sprites por nivel (madera, reforzada, piedra, hierro, cristal)
+let WL_READY=false;
+function applyWallLook(){const base=WL_BASE||SPR.estaca;if(!base||!base.img||!(base.img.complete||base.img.naturalWidth))return;WL_BASE=base;SPR.estaca=base;if(WL_READY)return;
+ for(let l=2;l<=5;l++){const L=WLV[l],cv=document.createElement('canvas');cv.width=base.img.naturalWidth||base.img.width;cv.height=base.img.naturalHeight||base.img.height;const o=cv.getContext('2d');o.filter=L.f;o.drawImage(base.img,0,0);
+  if(l>=4){o.filter='none';o.globalCompositeOperation='source-atop';o.fillStyle=l===4?'rgba(160,190,210,.12)':'rgba(140,255,240,.18)';o.fillRect(0,0,cv.width,cv.height)}
+  try{Object.defineProperty(cv,'complete',{value:true});Object.defineProperty(cv,'naturalWidth',{value:cv.width});Object.defineProperty(cv,'naturalHeight',{value:cv.height})}catch(e){}
+  SPR['estaca_'+l]={img:cv,w:base.w*L.s,h:base.h*L.s,ax:base.ax*L.s,ay:base.ay*L.s}}WL_READY=true}
+// dibujo: estacas y tramos con su nivel
+(function(){const _ds=drawStake;drawStake=function(p){const l=p.l||1;if(l<=1||!SPR['estaca_'+l])return _ds(p);if(wetAt(p.x,p.y))return drawSunk(p.x,p.y,1,'estaca_'+l);drawSpr('estaca_'+l,SX(p.x),SY(p.y)+6)}})();
+let WALL_HI=[];
+(function(){const _wp=wallPosts;wallPosts=function(){const dry=_wp();WALL_HI=dry.filter(p=>(p.l||1)>1);return dry.filter(p=>(p.l||1)<=1)}})();
+(function(){const _oi=obItems;obItems=function(items){_oi(items);WALL_HI.forEach(p=>{if(onScr(p.x,p.y,1.5))items.push({y:p.y,f:()=>{if(!drawSpr('estaca_'+p.l,SX(p.x),SY(p.y)+5,.72*p.h))drawSpr('estaca',SX(p.x),SY(p.y)+5,.72*p.h)}})})}})();
+// defensa: cada estaca aporta según su nivel
+(function(){const _dp=defensePower;defensePower=function(){return Math.round(_dp()+walls.reduce((a,w)=>a+(WLV[w.l||1].def-1),0)*govMul('def'))}})();
+// fila: estacas en línea recta y seguidas (horizontal, vertical o diagonal), la más larga que pase por la tocada
+function wallRow(st){const G=GRIDSNAP,at=(x,y)=>walls.find(w=>Math.abs(w.x-x)<.01&&Math.abs(w.y-y)<.01);let best=[st];
+ for(const [dx,dy] of [[1,0],[0,1],[1,1],[1,-1]]){const row=[st];for(const sg of [1,-1]){let x=st.x,y=st.y;while(true){x+=dx*G*sg;y+=dy*G*sg;const w=at(x,y);if(!w)break;row.push(w)}}if(row.length>best.length)best=row}return best}
+function stakeUpCost(l){return {coin:Math.round(18*Math.pow(1.9,l-1)*econMul('coin')),stone:Math.round(4*Math.pow(1.8,l-1)*econMul('stone'))}}
+let WALL_UP=false;
+function upgradeRowAt(wx,wy){let st=null,bd=1.0;walls.forEach(w=>{const d=Math.hypot(w.x-wx,w.y-wy);if(d<bd){bd=d;st=w}});if(!st){toast('Tocá una estaca','Elegí una estaca de la fila que querés mejorar');return}
+ const row=wallRow(st),lv=Math.min(...row.map(w=>w.l||1));if(lv>=5){toast('Fila al máximo','Esta fila ya es de '+WLV[5].n);return}
+ const one=stakeUpCost(lv),c={coin:one.coin*row.length,stone:one.stone*row.length};
+ if(!canPay(c)){toast('Materiales insuficientes','Mejorar esta fila ('+row.length+' estaca'+(row.length>1?'s':'')+') a '+WLV[lv+1].n+' cuesta '+costStr(c));sBad();return}
+ pay(c);row.forEach(w=>{w.l=Math.max(w.l||1,lv+1)});WKEY='';REACH_K='';try{sLevel()}catch(e){}buzz([10,30,10]);
+ toast('Fila mejorada a '+WLV[lv+1].n,row.length+' estaca'+(row.length>1?'s':'')+' · costó '+costStr(c));save()}
+(function(){const _ps=placeStake;placeStake=function(wx,wy){if(WALL_UP)return upgradeRowAt(wx,wy);return _ps(wx,wy)}})();
+(function(){const old=document.getElementById('wUp');if(old)old.style.display='none';const bar=document.getElementById('wallbar');if(!bar)return;
+ const b=document.createElement('button');b.id='wUp2';b.textContent='⬆ Mejorar';bar.insertBefore(b,document.getElementById('wallDone'));
+ const setUp=on=>{WALL_UP=on;b.classList.toggle('on',on);if(on){wallDel=false;$('#wPut').classList.remove('on');$('#wDel').classList.remove('on');$('#camHint').hidden=false;$('#camHint').textContent='Tocá una estaca para mejorar toda su fila'}};
+ b.addEventListener('click',()=>{setUp(!WALL_UP);if(!WALL_UP){$('#wPut').classList.add('on');$('#camHint').textContent='Tocá en la grilla para clavar estacas'}});
+ $('#wPut').addEventListener('click',()=>setUp(false));$('#wDel').addEventListener('click',()=>setUp(false));
+ const _tw=toggleWall;toggleWall=function(on){WALL_UP=false;b.classList.remove('on');return _tw.apply(this,arguments)}})();
 
 init();
 </script>
