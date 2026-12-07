@@ -1,5 +1,5 @@
 import numpy as np, wave
-SR=44100; D=11.0; N=int(SR*D); t=np.arange(N)/SR
+SR=44100; D=10.25; N=int(SR*D); t=np.arange(N)/SR
 rng=np.random.default_rng(7)
 def read(fn):
     w=wave.open(fn); return np.frombuffer(w.readframes(w.getnframes()),dtype=np.int16).reshape(-1,2).astype(np.float32)/32768
@@ -32,11 +32,11 @@ while tcur<D-0.6:
 # música suave de fondo
 m=read('music.wav')[:N]
 if len(m)<N: m=np.vstack([m,np.zeros((N-len(m),2),np.float32)])
-fade=np.clip(t/2.5,0,1)**1.5; swell=1+0.4*np.clip((t-9.0)/1.0,0,1)
+fade=np.clip(t/2.5,0,1)**1.5; swell=1+0.4*np.clip((t-8.27)/1.0,0,1)
 out+=m*(0.24*fade*swell)[:,None]
-# campanitas del título (9.4 s)
+# campanitas del título (8.67 s)
 for k,(f,dt) in enumerate([(1046.5,0),(1318.5,.09),(1568,.18),(2093,.30)]):
-    i=int((9.4+dt)*SR); n=min(int(2.2*SR),N-i); tt=np.arange(n)/SR
+    i=int((8.67+dt)*SR); n=min(int(2.2*SR),N-i); tt=np.arange(n)/SR
     b=(np.sin(2*np.pi*f*tt)+.35*np.sin(2*np.pi*f*2.01*tt)+.12*np.sin(2*np.pi*f*3*tt))*np.exp(-tt*2.2)*0.07
     pan=0.35+0.1*k; out[i:i+n,0]+=b*(1-pan); out[i:i+n,1]+=b*pan
 env=np.clip(t/0.8,0,1)*np.clip((D-t)/0.5,0,1); out*=env[:,None]; out=np.tanh(out*1.1)*0.9

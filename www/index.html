@@ -1499,6 +1499,7 @@ setInterval(()=>{if(GAME_PAUSED||!curSlot||raid)return;if(Date.now()<NEXT_NEED)r
 (function(){const st=document.createElement('style');st.textContent=`
 html body .sheet:not(.open){box-shadow:none!important}
 #splash{position:fixed;inset:0;z-index:9999;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden;transition:opacity .5s}
+#splash.out.soft{transition:opacity 1.1s cubic-bezier(.4,0,.2,1)}
 #splash.out{opacity:0;pointer-events:none}
 #splash .cl{width:min(62vw,420px);opacity:0;transform:scale(.94);transition:opacity .9s ease,transform 2.4s cubic-bezier(.2,.7,.2,1)}
 #splash.show-logo .cl{opacity:1;transform:scale(1)}
@@ -1539,7 +1540,7 @@ html body .studio .logo,html body .studio .sname{display:none}
 // al final la cámara sube y el título aparece desde el horizonte justo donde queda en el menú; después el paisaje
 // se funde con el menú y el título no se mueve.
 (function(){
- const TITLE_AT=9.4;   // segundo del video en que empieza a subir el título
+ const TITLE_AT=8.65;   // segundo del video en que empieza a subir el título
  const sp=document.createElement('div');sp.id='splash';
  sp.innerHTML='<img class="cl" src="img/cartor_logo.webp" alt="Cartor Studios"><div class="ibg" style="background-image:url(intro/poster.jpg)"></div><video playsinline preload="auto" poster="intro/poster.jpg"></video><button class="skip">Saltar ›</button>';
  document.body.appendChild(sp);
@@ -1547,9 +1548,9 @@ html body .studio .logo,html body .studio .sname{display:none}
  const src=document.createElement('source');src.src='intro/intro.mp4';src.type='video/mp4';v.appendChild(src);
  function cleanup(){if(clone){clone.remove();clone=null}sp.remove()}
  function finish(fromEnd){if(done)return;done=true;try{v.pause()}catch(e){}
-  if(fromEnd&&clone){sp.classList.add('out');setTimeout(()=>{if(clone){clone.style.transition='opacity .35s';clone.style.opacity='0'}},650);setTimeout(cleanup,1100)}
+  if(fromEnd&&clone){sp.classList.add('soft','out');setTimeout(()=>{if(clone){clone.style.transition='opacity .3s';clone.style.opacity='0'}},1150);setTimeout(cleanup,1500)}
   else{if(clone)clone.remove(),clone=null;sp.classList.add('out');setTimeout(cleanup,600)}}
- function showTitle(){if(titled)return;titled=true;const real=document.querySelector('#menu .mtitle')||document.querySelector('.mtitle');if(!real)return;
+ function showTitle(){if(titled)return;titled=true;const sk=sp.querySelector('.skip');if(sk){sk.style.transition='opacity .4s';sk.style.opacity='0';sk.style.pointerEvents='none'}const real=document.querySelector('#menu .mtitle')||document.querySelector('.mtitle');if(!real)return;
   const r=real.getBoundingClientRect();if(!r.width)return;
   clone=real.cloneNode(true);clone.removeAttribute('id');
   Object.assign(clone.style,{position:'fixed',left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',margin:'0',zIndex:'10000',pointerEvents:'none',
