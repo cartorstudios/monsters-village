@@ -19,10 +19,8 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        // En celulares, solo vertical. En tablets (ancho mínimo >= 600dp) se puede girar.
-        if (getResources().getConfiguration().smallestScreenWidthDp < 600) {
-            setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT);
-        }
+        // Solo vertical, siempre.
+        setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT);
         pantallaCompleta();
     }
 

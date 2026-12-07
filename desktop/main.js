@@ -6,8 +6,9 @@ app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 
 function crear() {
   const win = new BrowserWindow({
-    width: 1280,
-    height: 800,
+    // juego vertical: ventana alta como un celular
+    width: 480,
+    height: 860,
     minWidth: 360,
     minHeight: 600,
     backgroundColor: '#14301a',

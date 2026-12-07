@@ -546,8 +546,8 @@ function startVillage(){syncBuildings();syncVmons();vcanvasSize();if(!camInit){c
 const ptrs=new Map();let pinch=null;
 function vxy(e){const r=vcv.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top}}
 function setupCanvasInput(){const c=$('#vcanvas');
- c.addEventListener('pointerdown',e=>{e.preventDefault();const p=vxy(e);ptrs.set(e.pointerId,{x:p.x,y:p.y,sx:p.x,sy:p.y,moved:false});try{c.setPointerCapture(e.pointerId)}catch(_){}if(ptrs.size===2){const a=[...ptrs.values()];pinch={d0:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1,z0:zoom}}});
- c.addEventListener('pointermove',e=>{const pt=ptrs.get(e.pointerId);if(!pt)return;const p=vxy(e);const dx=p.x-pt.x,dy=p.y-pt.y;if(Math.abs(p.x-pt.sx)+Math.abs(p.y-pt.sy)>16)pt.moved=true;pt.x=p.x;pt.y=p.y;
+ c.addEventListener('pointerdown',e=>{e.preventDefault();const p=vxy(e);ptrs.set(e.pointerId,{x:p.x,y:p.y,sx:p.x,sy:p.y,moved:false,t0:performance.now()});try{c.setPointerCapture(e.pointerId)}catch(_){}if(ptrs.size===2){const a=[...ptrs.values()];pinch={d0:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1,z0:zoom}}});
+ c.addEventListener('pointermove',e=>{const pt=ptrs.get(e.pointerId);if(!pt)return;const p=vxy(e);const dx=p.x-pt.x,dy=p.y-pt.y;if(Math.hypot(p.x-pt.sx,p.y-pt.sy)>(performance.now()-(pt.t0||0)<300?34:24))pt.moved=true;pt.x=p.x;pt.y=p.y;
   if(ptrs.size>=2&&pinch){const a=[...ptrs.values()];const d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1;setZoom(pinch.z0*d/pinch.d0,(a[0].x+a[1].x)/2,(a[0].y+a[1].y)/2);camAnim=null}
   else if(ptrs.size===1&&!wallMode){cam.x-=dx/TS;cam.y-=dy/TS;camAnim=null}});
  const up=e=>{const pt=ptrs.get(e.pointerId);if(pt&&!pt.moved&&ptrs.size===1){const p=vxy(e);const wx=cam.x+p.x/TS,wy=cam.y+p.y/TS;if(wallMode){if(wallDel)deleteStake(wx,wy);else placeStake(wx,wy)}else hitBuilding(wx,wy)}ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null};
@@ -1494,6 +1494,174 @@ function needs(){if(!vmons.length)return;const n=vmons.length;
    else killMonsters(Math.max(1,Math.ceil(vmons.length*.08)),cause)}});updRes()}
 setInterval(()=>{if(GAME_PAUSED||!curSlot||raid)return;if(Date.now()<NEXT_NEED)return;NEXT_NEED=Date.now()+NEED_EVERY;
  try{if(!vmons.length&&typeof syncVmons==='function')syncVmons()}catch(e){}needs()},1000);
+
+/* ===== v10: logo + intro de cine, título con monstruito, tutorial, naturaleza que crece, monstruitos que caminan ===== */
+(function(){const st=document.createElement('style');st.textContent=`
+html body .sheet:not(.open){box-shadow:none!important}
+#splash{position:fixed;inset:0;z-index:9999;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden;transition:opacity .5s}
+#splash.out{opacity:0;pointer-events:none}
+#splash .cl{width:min(62vw,420px);opacity:0;transform:scale(.94);transition:opacity .9s ease,transform 2.4s cubic-bezier(.2,.7,.2,1)}
+#splash.show-logo .cl{opacity:1;transform:scale(1)}
+#splash.hide-logo .cl{opacity:0;transition:opacity .5s}
+#splash .ibg{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(28px) brightness(.7);opacity:0;transition:opacity .6s}
+#splash video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s}
+#splash.vid video,#splash.vid .ibg{opacity:1}
+@media (min-aspect-ratio:3/4){#splash video{object-fit:contain}}
+#splash .skip{position:absolute;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:2;background:rgba(0,0,0,.45);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:9px 18px;font:700 15px var(--disp,system-ui);opacity:0;transition:opacity .4s;cursor:pointer}
+#splash.vid .skip{opacity:1}
+.mtitle .mo{display:inline-block;height:.95em;width:.95em;vertical-align:-.12em;margin:0 .005em 0 .02em;object-fit:contain;filter:drop-shadow(0 3px 0 rgba(58,36,16,.6));animation:moSway 2.6s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes moSway{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+html body .studio .logo,html body .studio .sname{display:none}
+.slot.new .row{display:flex;gap:8px;align-items:stretch}.slot.new .row input{flex:1;min-width:0;width:auto}.slot.new .row .add{flex:none;white-space:nowrap}
+#tuto .bub{min-width:0}
+.studio .clogo{height:58px;width:auto;display:block;margin:0 auto}
+#tuto{position:fixed;inset:0;z-index:60;pointer-events:none}
+#tuto .tb{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(112px + env(safe-area-inset-bottom));width:min(94vw,520px);display:flex;align-items:flex-end;gap:6px;pointer-events:auto}
+#tuto .tm{width:78px;height:78px;flex:none;object-fit:contain;filter:drop-shadow(0 6px 6px rgba(0,0,0,.35));animation:tmWalk 1.1s ease-in-out infinite;transform-origin:50% 95%}
+@keyframes tmWalk{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+#tuto .bub{position:relative;flex:1;background:#fffdf3;color:#2b2416;border-radius:18px;padding:12px 14px 10px;box-shadow:0 8px 24px rgba(0,0,0,.35);border:2px solid #3a2410;font-size:14.5px;line-height:1.35}
+#tuto .bub:before{content:'';position:absolute;left:-12px;bottom:22px;border:10px solid transparent;border-right:12px solid #3a2410;border-left:0}
+#tuto .bub:after{content:'';position:absolute;left:-8px;bottom:24px;border:8px solid transparent;border-right:10px solid #fffdf3;border-left:0}
+#tuto .bub b{display:block;font:800 16px var(--disp,system-ui);margin-bottom:3px;color:#7a4a12}
+#tuto .row{display:flex;align-items:center;justify-content:space-between;margin-top:9px;gap:8px}
+#tuto .dots{display:flex;gap:4px}#tuto .dots i{width:6px;height:6px;border-radius:50%;background:#d8cfb8}#tuto .dots i.on{background:#7a4a12}
+#tuto button{border:0;border-radius:12px;padding:8px 12px;white-space:nowrap;font:800 14px var(--disp,system-ui);cursor:pointer}
+#tuto .sk{background:transparent;color:#8b7d62}#tuto .nx{background:#6fd083;color:#123a1d;box-shadow:0 3px 0 #3f9256}
+.tuto-hl{position:relative;z-index:61!important;animation:tutoPulse 1.1s ease-in-out infinite}
+@keyframes tutoPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,215,114,.0),0 0 0 3px #ffd772}50%{box-shadow:0 0 0 10px rgba(255,215,114,.25),0 0 0 3px #ffd772}}
+`;document.head.appendChild(st)})();
+
+// ---------- título: la "o" es un monstruito ----------
+(function(){const h=document.querySelector('.mtitle');if(h)h.innerHTML='M<img class="mo" src="img/mon0.webp" alt="o">nsters<br>Village';
+ const s=document.querySelector('.studio');if(s&&!s.querySelector('.clogo')){const i=document.createElement('img');i.className='clogo';i.src='img/cartor_logo_s.webp';i.alt='Cartor Studios';s.appendChild(i)}})();
+
+// ---------- logo de Cartor Studios + intro de cine (video ya renderizado: fluido en cualquier equipo) ----------
+(function(){
+ const sp=document.createElement('div');sp.id='splash';
+ sp.innerHTML='<img class="cl" src="img/cartor_logo.webp" alt="Cartor Studios"><div class="ibg" style="background-image:url(intro/poster.jpg)"></div><video muted playsinline preload="auto" poster="intro/poster.jpg"></video><button class="skip">Saltar ›</button>';
+ document.body.appendChild(sp);
+ const v=sp.querySelector('video');let done=false;
+ const src=document.createElement('source');src.src='intro/intro.mp4';src.type='video/mp4';v.appendChild(src);
+ function finish(){if(done)return;done=true;sp.classList.add('out');try{v.pause()}catch(e){}setTimeout(()=>{sp.remove()},600)}
+ sp.querySelector('.skip').addEventListener('click',e=>{e.stopPropagation();finish()});
+ let canSkipTap=false;sp.addEventListener('click',()=>{if(canSkipTap)finish()});
+ v.addEventListener('ended',finish);v.addEventListener('error',()=>{if(sp.classList.contains('vid'))finish()});
+ requestAnimationFrame(()=>sp.classList.add('show-logo'));
+ setTimeout(()=>{sp.classList.add('hide-logo')},2100);
+ setTimeout(()=>{if(done)return;
+  const p=v.play();sp.classList.add('vid');canSkipTap=false;setTimeout(()=>canSkipTap=true,1200);
+  if(p&&p.catch)p.catch(()=>finish());
+  // si el video no arranca en 2,5 s, no trabamos a nadie
+  setTimeout(()=>{if(!done&&(v.readyState<2||v.currentTime===0))finish()},2500);
+  setTimeout(finish,15000)},2600);
+})();
+
+// ---------- tutorial con un monstruito que habla ----------
+const TUTO=[
+ {t:'¡Hola! Soy Brío 🌱',p:'Bienvenido a tu nueva aldea. Te muestro lo básico en un minuto. Si ya sabés jugar, tocá "Omitir".'},
+ {t:'El tablero',p:'Acá nacen los monstruitos. Juntá dos iguales y se fusionan en uno más fuerte. Cada monstruo nuevo se muda a tu aldea.',hl:'#btnBoard'},
+ {t:'Trabajos',p:'En Roles elegís qué hace cada uno: Recolectores juntan monedas, Aguadores agua, Pescadores comida… ¡Sin agua ni comida se mueren!',hl:'#btnRoles'},
+ {t:'Construir',p:'Con monedas, madera y piedra levantás casas, huertas, torres y almacenes. Cada obra ocupa un Constructor.',hl:'#btnBuild'},
+ {t:'La naturaleza crece',p:'De a ratos brotan arbustos, árboles y rocas, y si los dejás, crecen. Tocalos para mandar a un Constructor: cuanto más grandes, más cuestan y más dan.'},
+ {t:'Cuidado con los diablitos',p:'A veces atacan para robarte y prender fuego. Las torres disparan, la muralla los frena y los escudos te protegen.',hl:'#btnWall'},
+ {t:'¡Regalos todos los días!',p:'En la tienda tenés un regalo diario gratis y ofertas que cambian cada día. ¡A trabajar!',hl:'.storebtn'}];
+let TUTO_I=0;
+function tutoShow(){let el=document.getElementById('tuto');if(!el){el=document.createElement('div');el.id='tuto';document.body.appendChild(el)}TUTO_I=0;tutoRender()}
+function tutoClear(){document.querySelectorAll('.tuto-hl').forEach(e=>e.classList.remove('tuto-hl'))}
+function tutoRender(){const el=document.getElementById('tuto');if(!el)return;tutoClear();const s=TUTO[TUTO_I],last=TUTO_I===TUTO.length-1;
+ el.innerHTML=`<div class="tb"><img class="tm" src="img/mon0.webp" alt=""><div class="bub"><b>${s.t}</b>${s.p}<div class="row"><button class="sk">${last?'':'Omitir'}</button><div class="dots">${TUTO.map((_,i)=>'<i'+(i===TUTO_I?' class="on"':'')+'></i>').join('')}</div><button class="nx">${last?'¡Dale!':'Siguiente ›'}</button></div></div></div>`;
+ if(s.hl){const h=document.querySelector(s.hl);if(h)h.classList.add('tuto-hl')}
+ el.querySelector('.nx').onclick=()=>{try{ac();tone(660,.06,0,'triangle',.08)}catch(e){}if(last)tutoEnd();else{TUTO_I++;tutoRender()}};
+ el.querySelector('.sk').onclick=()=>{if(!last)tutoEnd()}}
+function tutoEnd(){tutoClear();const el=document.getElementById('tuto');if(el)el.remove()}
+(function(){const _ss=startSlot;startSlot=function(id){let isNew=false;try{isNew=!localStorage.getItem('bosque-save-'+id)}catch(e){}const r=_ss.apply(this,arguments);if(isNew)setTimeout(tutoShow,900);return r}})();
+
+// ---------- naturaleza que brota y crece; quitarla cuesta según el tamaño ----------
+const OB_EVERY=3*60000,OB_MAX=18;
+function obAge(o){return (Date.now()-(o.born||Date.now()))/60000}
+function obSize(o){const a=obAge(o);if(o.t==='bush')return Math.min(1,.6+a/15*.4);if(o.t==='tree')return Math.min(1.35,(o.s0||.7)+a/40*.65);return Math.min(1.25,(o.s0||.75)+a/60*.5)}
+function obClass(o){const s=obSize(o);if(o.t==='bush')return 'chico';if(o.t==='tree')return s<.9?'chico':s<1.15?'mediano':'grande';return s<.9?'chica':s<1.08?'mediana':'grande'}
+function obStats(o){const s=obSize(o),e=econMul('coin');
+ if(o.t==='bush')return {cost:Math.round(8*e),secs:6,k:'wood',amt:Math.round(capOf('wood')*.012)+5,name:'Arbusto'};
+ if(o.t==='tree'){const f=(s-.6)/.75;return {cost:Math.round((14+40*f)*e),secs:Math.round(8+22*f),k:'wood',amt:Math.round(capOf('wood')*(.02+.05*f)),name:'Árbol'}}
+ const f=(s-.7)/.55;return {cost:Math.round((18+50*f)*e),secs:Math.round(10+28*f),k:'stone',amt:Math.round(capOf('stone')*(.025+.055*f)),name:'Roca'}}
+function obNorm(){let ch=false;OBST.forEach(o=>{if(!o.born){o.born=Date.now()-Math.random()*20*60000;o.s0=o.s||.8;ch=true}
+ if(o.t==='bush'&&obAge(o)>15&&!o.clear){o.t='tree';o.s0=.7;o.born=Date.now();ch=true}});if(ch)obSave()}
+function obSpawn(){if(OBST.length>=OB_MAX)return false;for(let k=0;k<40;k++){const a=Math.random()*6.283,r=3.4+Math.random()*(5.5+blds.length*.45),x=Math.cos(a)*r,y=Math.sin(a)*r*.9;
+ if(blockedAt(x,y)||onPath(x,y,1)||nodes.some(n=>Math.hypot(n.x-x,n.y-y)<1.6)||OBST.some(o=>Math.hypot(o.x-x,o.y-y)<1.5))continue;
+ const q=Math.random(),t=q<.45?'bush':q<.75?'tree':'rock';
+ OBST.push({id:Date.now().toString(36)+k,x,y,t,born:Date.now(),s0:t==='tree'?.6+Math.random()*.15:t==='rock'?.7+Math.random()*.15:.6});obSave();return true}return false}
+let OB_NORM_SLOT=null;
+function obTick(){if(!curSlot||raid||(typeof GAME_PAUSED!=='undefined'&&GAME_PAUSED))return;if(OB_NORM_SLOT!==curSlot){OB_NORM_SLOT=curSlot;obNorm()}
+ const key='mv-obt-'+curSlot,now=Date.now();let last=0;try{last=+localStorage.getItem(key)||0}catch(e){}
+ if(!last){try{localStorage.setItem(key,String(now))}catch(e){}if(OBST.length<3){obSpawn();obSpawn()}return}
+ const n=Math.min(6,Math.floor((now-last)/OB_EVERY));
+ if(n>0){for(let i=0;i<n;i++)obSpawn();try{localStorage.setItem(key,String(last+n*OB_EVERY))}catch(e){}}
+ if(now%30000<1000)obNorm();
+ let ch=false;OBST.forEach(o=>{if(o.clear&&now>=o.clear){o.done=true;ch=true;const S=o.st||obStats(o);res[S.k]+=S.amt;let extra='';
+  const bonus=Math.random()<(o.t==='bush'?.15:.25)?Math.round((o.t==='bush'?15:40)*econMul('coin')):0;if(bonus){setCoins(coins+bonus);extra=' y '+bonus+' monedas que había abajo'}
+  if(o.t==='bush'&&Math.random()<.5){const fd=Math.round(6+capOf('food')*.01);res.food+=fd;extra+=' · +'+fd+' de comida (frutos)'}
+  updRes();floaties.push({x:o.x,y:o.y-.8,t:0,k:S.k});
+  toast(S.name+' quitad'+(o.t==='rock'?'a':'o'),'+'+S.amt+' '+(S.k==='wood'?'madera':'piedra')+extra)}});
+ const before=OBST.length;OBST=OBST.filter(o=>!o.done&&!(blockedAt(o.x,o.y)||{}).b);if(ch||OBST.length!==before)obSave()}
+function drawOb(o){const x=SX(o.x),y=SY(o.y),s=obSize(o),age=(Date.now()-(o.born||0))/1000;let pop=age<1.2?Math.max(.05,1-Math.pow(1-age/1.2,3)):1;
+ const sway=o.t!=='rock'?Math.sin(animT*1.6+o.x*1.7)*.035*(o.t==='tree'?s:1):0;
+ if(o.clear){vctx.globalAlpha=.75;pop*=1-.04*Math.abs(Math.sin(animT*14))}
+ const k=o.t==='bush'?'bush':o.t,base=y+(o.t==='tree'?TS*.62:TS*.3),mul=(o.t==='tree'?s:o.t==='rock'?s*1.25:s*1.5)*pop;
+ if(sway){vctx.save();vctx.translate(x,base);vctx.rotate(sway);drawSpr(k,0,0,mul);vctx.restore()}else drawSpr(k,x,base,mul);vctx.globalAlpha=1;
+ if(o.clear){const r=Math.max(0,Math.ceil((o.clear-Date.now())/1000)),by=y-TS*(o.t==='tree'?1.7*s:1.0);vctx.fillStyle='rgba(10,24,14,.82)';rr(x-24,by,48,18,9);vctx.fill();drawMini('hammer',x-12,by+9,12);vctx.fillStyle='#ffd772';vctx.font='700 12px Baloo 2';vctx.textAlign='left';vctx.textBaseline='middle';vctx.fillText(r+'s',x-3,by+9.5)}}
+function openObPanel(o){selBld=null;const S=obStats(o),fb=freeBuilders(),cl=obClass(o),img=(SPRB[BIOME]&&SPRB[BIOME][o.t==='bush'?'bush':o.t]&&SPRB[BIOME][o.t==='bush'?'bush':o.t][0])||(o.t==='bush'?'bush':o.t);
+ const desc=o.t==='bush'?'Un arbusto que brotó. Si lo dejás unos minutos, se convierte en árbol. Quitarlo es barato y a veces tiene frutos.':o.t==='tree'?'Este árbol sigue creciendo: cuanto más grande, más madera da… y más cuesta quitarlo.':'Una roca que asomó del suelo y sigue creciendo de a poco. Da piedra y a veces hay monedas debajo.';
+ let h=`<div class="bld-head"><img class="bi" src="img/${img}.webp" alt="" style="object-fit:contain"><div><h2>${S.name} ${cl}</h2></div></div><div class="bld-desc">${desc}</div><div class="bld-act">`;
+ h+=`<div class="actbtn" style="cursor:default">Te da <b>+${S.amt} ${svgIcon(S.k,'ci')}</b>${o.t==='bush'?' · a veces frutos':''}</div>`;
+ if(o.clear)h+=`<div class="actbtn" style="cursor:default;color:var(--gold)">Un constructor lo está quitando…</div>`;
+ else h+=`<button class="actbtn prim" data-obx="${o.id}"${fb<1?' disabled':''}><span>${fb<1?'Sin constructor libre':'Mandar constructor ('+S.secs+' s)'}</span> <span class="cost">${svgIcon('coin','ci')}${S.cost}</span></button>`;
+ $('#bldPanel').innerHTML=h+'</div>';openSheet('sheetBld')}
+$('#bldPanel').addEventListener('click',e=>{const b=e.target.closest('[data-obx]');if(!b)return;const o=OBST.find(x=>x.id===b.dataset.obx);if(!o||o.clear)return;ac();
+ if(freeBuilders()<1){toast('Sin constructor libre','Esperá o sumá un Constructor');sBad();return}const S=obStats(o);if(coins<S.cost){toast('Faltan monedas','Cuesta '+S.cost);sBad();return}
+ setCoins(coins-S.cost);o.st=S;o.clear=Date.now()+S.secs*1000;obSave();sBuy();closeSheets();toast('Constructor en camino','Listo en '+S.secs+' s')});
+
+// ---------- monstruitos: caminan meciéndose y trabajan inclinándose (sin saltos) ----------
+function drawVmon(m){const x=SX(m.x),y=SY(m.y),r=TS*.34;
+ const dx=m.x-(m._lx===undefined?m.x:m._lx),dy=m.y-(m._ly===undefined?m.y:m._ly);m._lx=m.x;m._ly=m.y;
+ const sp=Math.hypot(dx,dy);if(Math.abs(dx)>.0008)m._fd=dx>0?1:-1;const fd=m._fd||1;
+ m._mv=(m._mv||0)*.85+(sp>.0006?1:0)*.15;const moving=m.mode!=='work'&&m._mv>.4;
+ let rot=0,sx=1,sy=1,oy=0;const ph=animT*8.5+(m.ph||0)*.3+(m.x*3.1);
+ if(m.mode==='work'&&!(m.ko>0)){const w=Math.sin((m.wt||0)*7);rot=Math.max(0,w)*.22*fd;sy=1-Math.max(0,w)*.06;sx=1+Math.max(0,w)*.04}
+ else if(moving){rot=Math.sin(ph)*.13;oy=Math.abs(Math.cos(ph))*r*.05;sy=1-Math.abs(Math.sin(ph))*.035;sx=1+Math.abs(Math.sin(ph))*.02}
+ else{sy=1+Math.sin(animT*2.2+m.x)*.02}
+ shadow(x,y+r*.82,r*.72*(1-oy/r),r*.26);
+ vctx.strokeStyle=ROLECOL[m.job];vctx.globalAlpha=.85;vctx.lineWidth=2;vctx.beginPath();vctx.ellipse(x,y+r*.82,r*.8,r*.3,0,0,7);vctx.stroke();vctx.globalAlpha=1;
+ const c=monCanvas(m.t,r*2);vctx.save();vctx.translate(x,y+r*.95-oy);vctx.rotate(rot);vctx.scale(fd*sx,sy);if(m.ko>0)vctx.globalAlpha=.5;
+ if(c)vctx.drawImage(c,-r,-r*1.95,r*2,r*2);else{vctx.fillStyle=TIERS[m.t].b;vctx.beginPath();vctx.arc(0,-r*.95,r,0,7);vctx.fill()}
+ vctx.restore();vctx.globalAlpha=1;
+ if(m.mode==='work'&&!(m.ko>0))toolDraw(m,x+fd*r*.55-4,y+r*.15-oy)}
+
+
+/* ===== v11: lienzo siempre del tamaño real, toque simple, ataques hasta el final ===== */
+(function(){const st=document.getElementById('vstage');if(!st)return;
+ let pend=0;function fit(){pend=0;if($('#viewVillage').hidden)return;const w=st.clientWidth,h=st.clientHeight;if(!w||!h)return;
+  if(Math.abs(w-vW)>1||Math.abs(h-vH)>1||vcv.width!==Math.round(w*vDPR)){vcanvasSize();GL.feat=null}}
+ try{new ResizeObserver(()=>{if(!pend)pend=requestAnimationFrame(fit)}).observe(st)}catch(e){}
+ if(window.visualViewport)visualViewport.addEventListener('resize',()=>{if(!pend)pend=requestAnimationFrame(fit)});
+ const _ss=startSlot;startSlot=function(){const r=_ss.apply(this,arguments);[0,60,250,700,1500].forEach(t=>setTimeout(fit,t));requestAnimationFrame(()=>requestAnimationFrame(fit));return r};
+})();
+// ataques: no hay tope de tiempo; terminan cuando matás a todos o cuando queman todo.
+// los ladrones ya no se escapan con el botín: lo guardan y siguen atacando.
+(function(){const _ri=raidItems;raidItems=function(items,dt){const R=raid;if(!R)return _ri(items,dt);
+ R.T2=(R.T2||0)+dt;
+ if(R.phase==='fight'){const tg=raidTargets(),burnt=f=>{const b=R.burn.get(f);return b&&b.i>=1};const left=tg.filter(f=>!burnt(f));
+  const pick=()=>left.length?left[Math.floor(Math.random()*left.length)]:null;
+  R.enemies.forEach(e=>{if(e.dead||e.gone)return;
+   if(e.carry){e.carry=null;e.role='burn';e.tgt=pick();e.st='go';e.hit=0}
+   if(e.st==='run'){e.st='go';if(e.role!=='fight'){e.role='burn';e.tgt=pick()}}
+   if(e.role==='burn'&&(!e.tgt||burnt(e.tgt))){const n=pick();if(n)e.tgt=n}});
+  const allBurnt=tg.length>0&&left.length===0;
+  if(allBurnt||R.T2>300){R.phase='flee';R.enemies.forEach(e=>{if(!e.dead&&!e.gone)e.st='run'});R.allBurnt=allBurnt}
+  else R.t=Math.min(R.t,10)}
+ const out=_ri(items,dt);
+ if(raid&&raid.phase==='flee'&&!raid.allBurnt&&raid.T2<=300&&raid.enemies.some(e=>!e.dead&&!e.gone)){raid.phase='fight';raid.ft=0;raid.enemies.forEach(e=>{if(e.st==='run')e.st='go'})}
+ return out}})();
 
 init();
 </script>

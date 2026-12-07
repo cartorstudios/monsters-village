@@ -37,6 +37,9 @@ jobs:
         run: |
           cp -r android-res/. android/app/src/main/res/
           cp android-src/MainActivity.java android/app/src/main/java/com/cartorstudios/monstersvillage/MainActivity.java
+          # solo vertical desde que arranca (sin girar a horizontal al abrir)
+          perl -0pi -e 's/<activity(\s)/<activity android:screenOrientation="sensorPortrait"$1/' android/app/src/main/AndroidManifest.xml
+          grep -o 'screenOrientation="[a-zA-Z]*"' android/app/src/main/AndroidManifest.xml
 
       - name: Version string
         id: ver
