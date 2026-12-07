@@ -44,9 +44,11 @@ h1,h2{font-family:var(--disp);margin:0;line-height:1.05}
 .mfoot{margin-top:auto;color:#6f9c78;font-size:11.5px;padding-top:18px}
 /* ---------- ALDEA pantalla completa ---------- */
 #viewVillage{position:absolute;inset:0}
-#vstage{position:absolute;inset:0;overflow:hidden;background:#4b9a53}
+#vstage{position:absolute;inset:0;overflow:hidden;background:#57a85a}
+#vcanvas{z-index:1}.vvig{z-index:2}
 #vcanvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
 #vcanvas.placing{cursor:crosshair}
+.vvig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,0) 45%,rgba(0,0,0,.2) 100%)}
 .hud{position:absolute;left:0;right:0;top:0;padding:calc(10px + env(safe-area-inset-top)) max(12px,env(safe-area-inset-left)) 8px max(12px,env(safe-area-inset-right));display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none;z-index:6}
 .res-pills{display:flex;gap:6px;flex-wrap:wrap;max-width:62%}
 .pill{display:flex;align-items:center;gap:4px;background:rgba(8,22,14,.72);border:1px solid var(--cell-edge);padding:6px 10px;border-radius:999px;font-family:var(--disp);font-weight:700;font-size:14px;backdrop-filter:blur(4px)}
@@ -176,7 +178,7 @@ h1,h2{font-family:var(--disp);margin:0;line-height:1.05}
   </div>
   <!-- ALDEA (pantalla principal) -->
   <div id="viewVillage" hidden>
-    <div id="vstage"><canvas id="vcanvas"></canvas></div>
+    <div id="vstage"><canvas id="vcanvas"></canvas><div class="vvig"></div></div>
     <div class="hud">
       <div class="res-pills" id="resPills"></div>
       <div class="vlevel"><span class="lv" id="vlvlTag">Aldea Nv 1</span><span class="sh" id="shieldTag"></span></div>
@@ -914,6 +916,99 @@ function buildForest(){const S=[['tree',-9,-8,20],['bush',10,-4,11],['bush',26,-
  ['bush',-4,88,14],['tree',4,84,22],['rock',22,95,10],['flower',38,97,7],['bush',60,94,13],['tree',74,86,23],['bush',92,92,13]];
  $('#forest').innerHTML=S.map(([k,x,y,w])=>`<img src="img/${k}.webp" alt="" draggable="false" style="left:${x}%;top:${y}%;width:${w}%;z-index:${y>80?3:0}">`).join('')}
 document.head.insertAdjacentHTML('beforeend','<style>html body .forest{inset:-14px -14px}.forest img{position:absolute;pointer-events:none;filter:drop-shadow(0 4px 5px rgba(0,0,0,.3))}html body #viewGame{background:radial-gradient(130% 85% at 50% 0%,rgba(20,50,30,0) 0%,rgba(10,30,18,.5) 100%),url(img/tex_grass.jpg) 0 0/240px}html body #board{background:linear-gradient(160deg,#8a6238,#4e331a);border:4px solid #a07444;box-shadow:0 0 0 3px rgba(0,0,0,.25),0 16px 30px rgba(0,0,0,.45),inset 0 2px 10px rgba(0,0,0,.5)}html body #board .cell{background:url(img/tex_dirt.jpg) center/110px;box-shadow:inset 0 4px 8px rgba(0,0,0,.6),inset 0 -2px 3px rgba(255,255,255,.1)}html body .vbar-wrap,html body .gtop{position:relative;z-index:4}html body .controls,html body .hint-txt{position:relative;z-index:6}@media (orientation:landscape) and (max-height:620px){html body #viewGame.show{display:grid;grid-template-columns:minmax(0,1fr) minmax(210px,300px);grid-template-rows:auto auto 1fr auto;column-gap:18px}html body #viewGame .gtop{grid-column:2;grid-row:1;max-width:none}html body #viewGame .vbar-wrap{grid-column:2;grid-row:2;max-width:none;margin-top:8px}html body #viewGame .board-wrap{grid-column:1;grid-row:1/5;margin:0}html body #viewGame .hint-txt{grid-column:2;grid-row:3;align-self:end;max-width:none}html body #viewGame .controls{grid-column:2;grid-row:4;flex-direction:column;max-width:none;margin-top:8px}html body #board{width:calc(100vh - 36px);max-width:calc(100vh - 36px)}html body .forest{inset:-10px -40px}}.menu-bg img{width:100%;height:100%;object-fit:cover;display:block}</style>');
+/* ===================== v4: rendimiento (mismo aspecto, mucho menos trabajo por cuadro) =====================
+   1) El piso (pasto, caminos, plaza, lagos, flores, arbustos) se pinta UNA vez en una capa y cada cuadro solo se copia.
+   2) Cada sprite se pre-escala una vez al tamaño exacto en píxeles de pantalla (nada de achicar 1000px por cuadro).
+   3) Lo que está fuera de pantalla no se dibuja.
+   4) Viñeta y lucecitas: imágenes prearmadas en vez de degradados por cuadro. */
+let ZSET=0,LAST_TS=0,GLB=false;
+const ZOOMING=()=>performance.now()-ZSET<200;
+function onScr(x,y,m){return x>cam.x-m&&x<cam.x+VIEW_W+m&&y>cam.y-m&&y<cam.y+VIEW_H+m}
+// --- patrones por contexto (la capa del piso usa otro canvas) ---
+function texPat(k,tiles){const t=TEX[k];if(!t||!t.img.complete||!t.img.naturalWidth)return null;if(!t.pats)t.pats=new Map();let p=t.pats.get(vctx);if(!p){p=vctx.createPattern(t.img,'repeat');t.pats.set(vctx,p)}
+ const s=tiles*TS/t.img.naturalWidth;try{p.setTransform(new DOMMatrix().translate(-cam.x*TS,-cam.y*TS).scale(s))}catch(e){}return p}
+// --- sprites pre-escalados al tamaño real en pantalla ---
+function sprCanvas(s,dw,dh){const tr=vctx.getTransform(),sx=Math.hypot(tr.a,tr.b),pw=Math.max(1,Math.round(dw*sx)),ph=Math.max(1,Math.round(dh*sx));
+ if(ZOOMING()||pw>2600||ph>2600)return s.img;if(!s.cache)s.cache=new Map();const key=pw+'x'+ph;let c=s.cache.get(key);
+ if(!c){if(s.cache.size>6)s.cache.clear();c=document.createElement('canvas');c.width=pw;c.height=ph;const o=c.getContext('2d');o.imageSmoothingEnabled=true;o.imageSmoothingQuality='high';o.drawImage(s.img,0,0,pw,ph);s.cache.set(key,c)}return c}
+function drawSpr(k,sx,sy,mul){if(!sprOK(k))return null;const s=SPR[k],q=TS*0.8/SPR_PPM*(mul||1),w=s.w*q,h=s.h*q;vctx.drawImage(sprCanvas(s,w,h),sx-s.ax*q,sy-s.ay*q,w,h);return sy-s.ay*q}
+const MONS2=[];
+function monCanvas(t,size){if(!MONS2[t]||MONS2[t].img!==monImg[t])MONS2[t]={img:monImg[t]};const m=MONS2[t];if(!m||!m.img||!m.img.complete||!m.img.naturalWidth)return null;return sprCanvas(m,size,size)}
+const ROLECOL={};DROLES.forEach(d=>ROLECOL[d.k]=d.c);
+function drawVmon(m){const x=SX(m.x),y=SY(m.y),r=TS*.34,bob=m.mode==='work'?Math.abs(Math.sin(m.wt*9))*2.5:Math.sin(m.ph)*1.5,cy=y-bob;shadow(x,y+r*.8,r*.8,r*.3);
+ vctx.strokeStyle=ROLECOL[m.job];vctx.lineWidth=2.6;vctx.beginPath();vctx.arc(x,cy,r+2.5,0,7);vctx.stroke();
+ const c=monCanvas(m.t,r*2);if(c){if(m.ko>0){vctx.globalAlpha=.5;vctx.drawImage(c,x-r,cy-r,r*2,r*2);vctx.globalAlpha=1}else vctx.drawImage(c,x-r,cy-r,r*2,r*2)}
+ else{vctx.fillStyle=TIERS[m.t].b;vctx.beginPath();vctx.arc(x,cy,r,0,7);vctx.fill()}
+ if(m.mode==='work'&&m.ko<=0)toolDraw(m,x-r*.2,cy)}
+const DEV2={img:DEVIL};
+function drawDevil(e){const x=SX(e.x),y=SY(e.y),r=TS*.42;shadow(x,y+r*.15,r*.6,r*.2);const lx=e.lunge*e.face*TS*.18,bob=Math.abs(Math.sin(animT*10+e.x*3))*TS*.07;
+ vctx.save();vctx.translate(x+lx,y-r*.95-bob);if(e.face<0)vctx.scale(-1,1);if(e.flash>0)vctx.filter='brightness(2.4)';
+ if(DEVIL.complete&&DEVIL.naturalWidth)vctx.drawImage(sprCanvas(DEV2,r*2.5,r*2.5),-r*1.25,-r*1.25,r*2.5,r*2.5);else{vctx.fillStyle='#b23b36';vctx.beginPath();vctx.arc(0,0,r*.7,0,7);vctx.fill()}
+ vctx.filter='none';vctx.restore();
+ if(e.carry){const sx=x+lx-e.face*r*.6,sy=y-r*1.35-bob;vctx.fillStyle='#8a6a3a';vctx.beginPath();vctx.ellipse(sx,sy,r*.45,r*.38,0,0,7);vctx.fill();vctx.fillStyle='#5a3e1a';vctx.fillRect(sx-r*.13,sy-r*.5,r*.26,r*.16);drawMini(e.carry.k==='food'?'fish':e.carry.k,sx,sy+r*.04,r*.5)}
+ if(e.hp<3){vctx.fillStyle='rgba(0,0,0,.55)';vctx.fillRect(x-r*.5,y-r*2.2,r,5);vctx.fillStyle='#ff5a4a';vctx.fillRect(x-r*.5,y-r*2.2,r*Math.max(0,e.hp)/3,5)}}
+// --- lagos: la parte fija va a la capa del piso; por cuadro solo las ondas ---
+function drawPool(cx,cy,rx,ry,shp){const key=shp+'|'+Math.round(rx)+'|'+Math.round(ry)+'|'+Math.round(TS*vDPR);
+ if(GLB){let c=POOLC.get(key);
+  if(!c){if(POOLC.size>40)POOLC.clear();const m=Math.max(TS*1.5,rx*.35),w=rx*2+m*2,h=ry*2+m*2+TS*1.2,cv=document.createElement('canvas');cv.width=Math.ceil(w*vDPR);cv.height=Math.ceil(h*vDPR);
+   const o=cv.getContext('2d');o.setTransform(vDPR,0,0,vDPR,0,0);const ox=w/2,oy=m+TS*1.2+ry;const sv=vctx;vctx=o;try{poolStatic(ox,oy,rx,ry,shp)}catch(e){}vctx=sv;c={cv,ox,oy,w,h};POOLC.set(key,c)}
+  vctx.drawImage(c.cv,cx-c.ox,cy-c.oy,c.w,c.h);return}
+ if(cx<-rx*1.3||cx>vW+rx*1.3||cy<-ry*1.3||cy>vH+ry*1.3)return;
+ const pts=WSHAPES[shp%WSHAPES.length];vctx.save();poolPath(cx,cy,rx,ry,pts,1);vctx.clip();vctx.strokeStyle='rgba(255,255,255,.3)';vctx.lineWidth=1.6;
+ for(let k=0;k<3;k++){const ph=animT*.9+k*2.1,yy=cy-ry*.3+((ph%6.28)/6.28)*ry*1.2,a=Math.max(0,Math.sin(ph));vctx.globalAlpha=a*.5;vctx.beginPath();vctx.ellipse(cx+Math.sin(animT+k)*rx*.1,yy,rx*(.3+k*.12),ry*.09,0,.15,2.9);vctx.stroke()}
+ vctx.globalAlpha=1;vctx.fillStyle='rgba(255,255,255,.2)';vctx.beginPath();vctx.ellipse(cx-rx*.35+Math.sin(animT*1.2)*2,cy-ry*.2,rx*.2,ry*.08,-.25,0,7);vctx.fill();vctx.restore()}
+// --- capa del piso ---
+const GL={cv:null,x0:0,y0:0,w:0,h:0,ts:0,feat:null,nodes:null,deco:null,wl:-1,dpr:0};
+const FLATDECO={flower:drawFlower,bush:drawBush,mush:drawMushD,pebble:drawPebbleD,grass:drawGrassD};
+function glNeed(){if(!GL.cv||GL.feat!==feat||GL.nodes!==nodes||GL.deco!==deco||GL.wl!==walls.length||GL.dpr!==vDPR)return true;
+ if(Math.abs(GL.ts-TS)>.01&&!ZOOMING())return true;
+ return cam.x<GL.x0||cam.y<GL.y0||cam.x+VIEW_W>GL.x0+GL.w||cam.y+VIEW_H>GL.y0+GL.h}
+function glBuild(){const m=.4,x0=cam.x-VIEW_W*m,y0=cam.y-VIEW_H*m,w=VIEW_W*(1+2*m),h=VIEW_H*(1+2*m);
+ const W=Math.ceil(w*TS*vDPR),H=Math.ceil(h*TS*vDPR);if(!GL.cv){GL.cv=document.createElement('canvas');GL.cv.id='gcanvas';GL.cv.style.cssText='position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none;will-change:transform';$('#vstage').insertBefore(GL.cv,$('#vcanvas'))}if(GL.cv.width!==W||GL.cv.height!==H){GL.cv.width=W;GL.cv.height=H}GL.cv.style.width=(w*TS)+'px';GL.cv.style.height=(h*TS)+'px';GL.tr='';
+ const o=GL.cv.getContext('2d',{alpha:false});o.setTransform(1,0,0,1,0,0);o.fillStyle='#57a85a';o.fillRect(0,0,W,H);o.setTransform(vDPR,0,0,vDPR,0,0);
+ const sv=[vctx,cam.x,cam.y,vW,vH,VIEW_W,VIEW_H];vctx=o;cam.x=x0;cam.y=y0;vW=w*TS;vH=h*TS;VIEW_W=w;VIEW_H=h;GLB=true;
+ try{drawGround();drawPaths();drawPlaza();drawPond();drawWallSegs();
+  nodes.forEach(n=>{if(n.type==='water')drawWaterNode(n)});nodes.forEach(n=>{if(n.type==='sand')drawSand(n);else if(n.type==='crop')drawCrop(n)});
+  deco.filter(d=>FLATDECO[d.type]).sort((a,b)=>a.y-b.y).forEach(d=>FLATDECO[d.type](d))}catch(e){console.error(e)}
+ GLB=false;[vctx,cam.x,cam.y,vW,vH,VIEW_W,VIEW_H]=sv;Object.assign(GL,{x0,y0,w,h,ts:TS,feat,nodes,deco,wl:walls.length,dpr:vDPR})}
+// --- viñeta y lucecitas prearmadas ---
+const VG={cv:null,w:0,h:0};
+function vignette(){const W=Math.ceil(vW*vDPR),H=Math.ceil(vH*vDPR);if(!VG.cv||VG.w!==W||VG.h!==H){VG.cv=VG.cv||document.createElement('canvas');VG.cv.width=W;VG.cv.height=H;VG.w=W;VG.h=H;
+ const o=VG.cv.getContext('2d'),g=o.createRadialGradient(W/2,H*.5,H*.42,W/2,H*.5,H*.92);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.2)');o.fillStyle=g;o.fillRect(0,0,W,H)}
+ vctx.drawImage(VG.cv,0,0,vW,vH)}
+const MOTEC={};
+function moteImg(c){if(MOTEC[c])return MOTEC[c];const cv=document.createElement('canvas'),S=48;cv.width=cv.height=S;const o=cv.getContext('2d'),g=o.createRadialGradient(S/2,S/2,0,S/2,S/2,S/2);g.addColorStop(0,c);g.addColorStop(1,'rgba(0,0,0,0)');o.fillStyle=g;o.fillRect(0,0,S,S);return MOTEC[c]=cv}
+// --- el cuadro ---
+function vdraw(ts){if($('#viewVillage').hidden){vRAF=null;return}const dt=Math.min(.05,(ts-vLast)/1000)||.016;vLast=ts;animT=ts/1000;
+ if(TS!==LAST_TS){LAST_TS=TS;ZSET=performance.now()}
+ if(camAnim){camAnim.t+=dt;const k=Math.min(1,camAnim.t/camAnim.dur),e=1-Math.pow(1-k,3);cam.x=camAnim.fx+(camAnim.tx-camAnim.fx)*e;cam.y=camAnim.fy+(camAnim.ty-camAnim.fy)*e;if(k>=1)camAnim=null}
+ if(glNeed())glBuild();
+ {const tr='translate('+SX(GL.x0).toFixed(2)+'px,'+SY(GL.y0).toFixed(2)+'px) scale('+(TS/GL.ts).toFixed(4)+')';if(tr!==GL.tr){GL.cv.style.transform=tr;GL.tr=tr}}vctx.clearRect(0,0,vW,vH);
+ if(wallMode)drawGrid();
+ nodes.forEach(n=>{if(n.type==='water')drawWaterNode(n)});
+ if(!raid)vmons.forEach(m=>{if(m.ko>0){m.ko-=dt;return}if(m.mode==='walk'){const dx=m.hx-m.x,dy=m.hy-m.y,d=Math.hypot(dx,dy);if(d<.25){m.mode='work';m.wt=0}else{m.x+=dx/d*1.6*dt;m.y+=dy/d*1.6*dt;m.face=dx<0?-1:1}}else{m.wt+=dt;m.ph+=dt*3;const gt=((m.res==='water'||m.res==='food')?7.5:3.4)/govMul('speed');if(m.wt>gt){m.wt=0;if(m.res){if(m.res==='coin')setCoins(coins+1);else{res[m.res]++;updRes()}floaties.push({x:m.x,y:m.y-.5,t:0,k:RKIND[m.job]});const nd=m.node;if(nd){const cc={tree:'#c9a06a',rock:'#b3b8be',sand:'#e8d59a',crop:'#6cd07a'}[nd.type];for(let i=0;i<3;i++)chips.push({x:m.x+.2,y:m.y-.2,vx:Math.random()*1.6-.8,vy:-1-Math.random(),t:0,c:cc})}}if(m.res&&Math.random()<.4){const p=workSpot(m.node,m);m.hx=p.x;m.hy=p.y;m.mode='walk'}}}});
+ const items=[];
+ deco.forEach(d=>{if(d.type==='tree2'&&onScr(d.x,d.y,3))items.push({y:d.y,f:()=>drawTree(d)})});
+ nodes.forEach(n=>{if((n.type==='tree'||n.type==='rock')&&onScr(n.x,n.y,3)){const f=n.type==='tree'?drawTree:drawRock;items.push({y:n.y,f:()=>f(n)})}});
+ feat.forEach(f=>{if(!onScr(f.x+.6,f.y+1,4.5))return;let fn,oy=1.4;if(f.type==='home')fn=()=>drawHome(f);else if(f.type==='torre')fn=()=>drawTower(f);else if(f.type==='granja')fn=()=>{if(drawSpr('granja',SX(f.x+.6),SY(f.y+1.5))===null)drawHouse(f,{c:'#bcd98f',r:'#5a9e4a'})};else if(f.type==='aserradero')fn=()=>drawSawmill(f);else if(f.type==='cantera')fn=()=>drawQuarry(f);else if(f.type==='mercado')fn=()=>drawMarket(f);else if(f.type==='consejo')fn=()=>drawConsejo(f);else if(f.type==='estatua'){fn=()=>drawStatue(f);oy=.9}else if(f.type==='farol'){fn=()=>drawLantern(f,ts);oy=.6}else if(ROLEOF[f.type])fn=()=>drawRoleHouse(f);else return;
+  const base=fn,lv=f.lvl||1,gs=(f.type==='home')?1:1+Math.min(lv-1,7)*0.07;const scaled=()=>{if(gs!==1){const bx=SX(f.x+.6),by=SY(f.y+1.4);vctx.save();vctx.translate(bx,by);vctx.scale(gs,gs);vctx.translate(-bx,-by);base();vctx.restore()}else base()};
+  items.push({y:f.y+oy,f:()=>{if(f.building){vctx.save();vctx.globalAlpha=.5;scaled();vctx.restore();drawSite(f,false)}else{scaled();if(f.upg)drawSite(f,true);if(f.type!=='home'&&f.type!=='plaza')drawLvlBadge(f,lv,gs)}if(raid)drawBurn(f)}})});
+ walls.forEach(p=>{if(onScr(p.x,p.y,1.5))items.push({y:p.y,f:()=>drawStake(p)})});
+ vmons.forEach(m=>{if(raid||onScr(m.x,m.y,1.5))items.push({y:m.y+0.15,f:()=>drawVmon(m)})});if(raid)raidItems(items,dt);
+ items.sort((a,b)=>a.y-b.y);for(let i=0;i<items.length;i++)items[i].f();
+ for(let i=chips.length-1;i>=0;i--){const c=chips[i];c.t+=dt;c.x+=c.vx*dt;c.y+=c.vy*dt;c.vy+=4*dt;vctx.fillStyle=c.c;vctx.beginPath();vctx.arc(SX(c.x),SY(c.y),2.4,0,7);vctx.fill();if(c.t>.8)chips.splice(i,1)}
+ vctx.save();vctx.globalCompositeOperation='lighter';motes.forEach(mo=>{mo.x+=mo.vx*dt;mo.y+=mo.vy*dt;mo.ph+=dt*2;const sx=SX(mo.x),sy=SY(mo.y);if(sx<-20||sx>vW+20||sy<-20||sy>vH+20)return;vctx.globalAlpha=.32+.32*Math.sin(mo.ph);vctx.drawImage(moteImg(mo.c),sx-11,sy-11,22,22)});vctx.restore();vctx.globalAlpha=1;
+ for(let i=floaties.length-1;i>=0;i--){const f=floaties[i];f.t+=dt;f.y-=dt*.8;vctx.globalAlpha=Math.max(0,1-f.t/1.4);drawMini(f.k,SX(f.x),SY(f.y),13);if(f.t>1.4)floaties.splice(i,1)}vctx.globalAlpha=1;
+ for(let i=ghosts.length-1;i>=0;i--){const g=ghosts[i];g.t+=dt;g.y-=dt*1.1;const gx=SX(g.x),gy=SY(g.y);vctx.globalAlpha=Math.max(0,1-g.t/1.6);vctx.fillStyle='#c7cdbf';vctx.beginPath();vctx.arc(gx,gy,8,Math.PI,0);vctx.fill();vctx.fillRect(gx-8,gy,16,8);vctx.fillStyle='#5a6b55';vctx.fillRect(gx-4,gy-2,2.5,4);vctx.fillRect(gx+1.5,gy-2,2.5,4);drawMini(g.cause==='sed'?'water':'fish',gx+10,gy-6,11);if(g.t>1.6)ghosts.splice(i,1)}vctx.globalAlpha=1;
+ if(Date.now()<shieldUntil){vctx.save();vctx.strokeStyle='rgba(130,200,255,.4)';vctx.lineWidth=3;vctx.setLineDash([8,6]);vctx.strokeRect(5,5,vW-10,vH-10);vctx.restore()}
+ if(raid)stepRaid(dt);
+ vRAF=requestAnimationFrame(vdraw)}
+
+// --- carteles de nivel prearmados (antes se escribía texto en cada cuadro) ---
+const BADGEC={};
+function drawLvlBadge(f,lv,gs){const x=SX(f.x+.6),y=SY(f.y+1.4)-TS*1.35*gs,k=lv+'|'+vDPR;let c=BADGEC[k];
+ if(!c){c=document.createElement('canvas');c.width=Math.ceil(34*vDPR);c.height=Math.ceil(17*vDPR);const o=c.getContext('2d');o.scale(vDPR,vDPR);o.fillStyle='rgba(10,24,14,.72)';o.beginPath();if(o.roundRect)o.roundRect(1,1,32,15,7);else o.rect(1,1,32,15);o.fill();o.fillStyle='#ffd772';o.font='700 10px "Baloo 2"';o.textAlign='center';o.textBaseline='middle';o.fillText('Nv '+lv,17,9);BADGEC[k]=c}
+ vctx.drawImage(c,x-17,y-1,34,17)}
 init();
 </script>
 </body>
