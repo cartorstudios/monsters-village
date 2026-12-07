@@ -8,11 +8,11 @@
     "add": "cap add android"
   },
   "dependencies": {
-    "@capacitor/android": "6.1.2",
-    "@capacitor/core": "6.1.2",
-    "@capacitor/app": "6.0.3"
+    "@capacitor/android": "8.6.3",
+    "@capacitor/core": "8.6.3",
+    "@capacitor/app": "8.1.2"
   },
   "devDependencies": {
-    "@capacitor/cli": "6.1.2"
+    "@capacitor/cli": "8.6.3"
   }
 }
