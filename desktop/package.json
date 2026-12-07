@@ -1,0 +1,34 @@
+{
+  "name": "monsters-village",
+  "productName": "Monsters Village",
+  "version": "1.0.0",
+  "description": "Monsters Village - Cartor Studios",
+  "author": "Cartor Studios",
+  "main": "main.js",
+  "private": true,
+  "devDependencies": {
+    "electron": "45.6.1",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.cartorstudios.monstersvillage",
+    "productName": "Monsters Village",
+    "directories": { "output": "dist", "buildResources": "build" },
+    "files": ["main.js", "app/**/*"],
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        { "target": "portable", "arch": ["x64"] },
+        { "target": "nsis", "arch": ["x64"] }
+      ]
+    },
+    "portable": { "artifactName": "MonstersVillage-portable.exe" },
+    "nsis": {
+      "artifactName": "MonstersVillage-instalador.exe",
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "Monsters Village"
+    }
+  }
+}
