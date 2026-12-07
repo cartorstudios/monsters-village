@@ -476,7 +476,7 @@ function drawRoleHouse(f){const role=ROLEOF[f.type],d=DROLES.find(x=>x.k===role)
 function drawSite(f,upg){const x=SX(f.x+.6),y=SY(f.y),end=upg?f.upg:f.building;if(!end)return;const s=Math.max(0,Math.ceil((end-Date.now())/1000));const by=y-TS*1.75;
  // valla de obra dibujada a mano (rayas amarillas/negras)
  vctx.fillStyle='#e8b84a';rr(x-20,by-2,40,8,2);vctx.fill();vctx.fillStyle='#2c2420';for(let i=0;i<5;i++)vctx.fillRect(x-20+i*9,by-2,4,8);
- vctx.fillStyle='rgba(10,24,14,.82)';rr(x-20,by+8,40,16,8);vctx.fill();vctx.fillStyle='#ffd772';vctx.font='700 12px Baloo 2';vctx.textAlign='center';vctx.textBaseline='middle';vctx.fillText(s+'s',x,by+16)}
+ vctx.fillStyle='rgba(10,24,14,.82)';rr(x-27,by+8,54,16,8);vctx.fill();vctx.fillStyle='#ffd772';vctx.font='700 12px Baloo 2';vctx.textAlign='center';vctx.textBaseline='middle';vctx.fillText(fmtS(s),x,by+16)}
 function drawLvlBadge(f,lv,gs){const x=SX(f.x+.6),y=SY(f.y+1.4)-TS*1.35*gs;vctx.fillStyle='rgba(10,24,14,.72)';rr(x-16,y,32,15,7);vctx.fill();vctx.fillStyle='#ffd772';vctx.font='700 10px Baloo 2';vctx.textAlign='center';vctx.textBaseline='middle';vctx.fillText('Nv '+lv,x,y+8)}
 // casa acogedora redondeada (nada de cajas cuadradas)
 function cozyHouse(sx,sy,w,wh,col){const r=w*.14,bt=sy-wh;isoShadow(sx-w/2,sy,w*1.45,TS*.78);
@@ -601,7 +601,7 @@ function renderBldPanel(){const f=selBld;if(!f)return;const type=f.type,b=f.ci!=
  if(type==='home')h+=`<div class="actbtn" style="cursor:default">Nivel de aldea: <b>${vlvl}</b> · capacidad total <b>${capacity()}</b></div>`;
  if(ROLEOF[type]){const rk=ROLEOF[type],d=DROLES.find(x=>x.k===rk);h+=`<div class="actbtn" style="cursor:default">Aloja ${lvl} ${d.n} (1 por nivel) · tenés ${dist[rk]||0}/${roleCap(rk)}</div>`}
  const inObra=b&&(b.building||b.upg);
- if(inObra){const end=b.building||b.upg,s=Math.max(0,Math.ceil((end-Date.now())/1000));h+=`<div class="actbtn" style="cursor:default;color:var(--gold)">En obra · listo en ${s}s</div>`}
+ if(inObra){const end=b.building||b.upg,s=Math.max(0,Math.ceil((end-Date.now())/1000));h+=`<div class="actbtn" style="cursor:default;color:var(--gold)">En obra · listo en ${fmtT(s)}</div>`}
  // fabricar / acciones
  const cd=cdLeft(type);
  if(type==='aserradero')h+=`<button class="actbtn prim" data-act="craft" data-r="wood"${cd?' disabled':''}>Cortar madera <span class="cost">${cd?cd+'s':'+8 '+svgIcon('wood','ci')}</span></button>`;
@@ -615,7 +615,7 @@ function openBldPanel(f){selBld=f;renderBldPanel();openSheet('sheetBld')}
 $('#bldPanel').addEventListener('click',e=>{const bt=e.target.closest('[data-act]');if(!bt||!selBld)return;const act=bt.dataset.act,type=selBld.type,b=selBld.ci!=null?blds[selBld.ci]:null;ac();
  if(act==='craft'){if(cdLeft(type)>0)return;const r=bt.dataset.r;if(r==='coin')setCoins(coins+10);else{res[r]+=8;updRes()}craftCd[type]=Date.now()+9000;sBuy();buzz(10);renderBldPanel();save()}
  else if(act==='sell'){const r=bt.dataset.r;if(res[r]<20){toast('Materiales insuficientes','Necesitás 20 de '+(r==='wood'?'madera':'piedra')+' para vender');sBad();return}res[r]-=20;setCoins(coins+30);sBuy();renderBldPanel();save()}
- else if(act==='upg'&&b){if((b.lvl||1)>=maxLvl(b.type)){toast('Nivel máximo','Esta construcción ya está al tope');return}if(b.building||b.upg){toast('Ya está en obra');return}if(freeBuilders()<1){toast('Sin constructor libre','Esperá a que finalice una obra o sumá un Constructor');sBad();return}const c=upgCost(b);if(!canPay(c)){toast('Faltan materiales','Mejora: '+costStr(c));sBad();return}pay(c);const dur=buildDur(b.type,(b.lvl||1)+1);b.upg=Date.now()+dur*1000;sBuy();buzz([8,20,8]);toast('Mejorando '+BTYPES[type].n,'Listo en '+dur+'s');renderBldPanel();renderShop();save()}})
+ else if(act==='upg'&&b){if((b.lvl||1)>=maxLvl(b.type)){toast('Nivel máximo','Esta construcción ya está al tope');return}if(b.building||b.upg){toast('Ya está en obra');return}if(freeBuilders()<1){toast('Sin constructor libre','Esperá a que finalice una obra o sumá un Constructor');sBad();return}const c=upgCost(b);if(!canPay(c)){toast('Faltan materiales','Mejora: '+costStr(c));sBad();return}pay(c);const dur=buildDur(b.type,(b.lvl||1)+1);b.upg=Date.now()+dur*1000;sBuy();buzz([8,20,8]);toast('Mejorando '+BTYPES[type].n,'Listo en '+fmtT(dur));renderBldPanel();renderShop();save()}})
 function hitBuilding(wx,wy){let bf=null,bd=1.5;feat.forEach(f=>{if(f.type==='plaza')return;const d=Math.hypot((f.x+.6)-wx,(f.y+.7)-wy);if(d<bd){bd=d;bf=f}});if(bf){if(bf.type==='consejo')openGov();else openBldPanel(bf)}}
 $('#govList').addEventListener('click',e=>{const g=e.target.closest('[data-gov]');if(!g)return;const id=g.dataset.gov;if(id==='')return;ac();activeGov=(id==='none')?null:id;sBuy();buzz(10);renderGov();updVhead();save()});
 
@@ -624,7 +624,7 @@ $('#shop').addEventListener('click',e=>{const it=e.target.closest('[data-buy]');
  if(w==='shield'){if(Date.now()<shieldUntil){toast('Ya tenés escudo');return}if(coins<shieldCost()){toast('Faltan monedas','Cuesta '+shieldCost());sBad();return}setCoins(coins-shieldCost());shieldUntil=Date.now()+8*3600000;sBuy();toast('Escudo activado','8 horas');renderShop();updVhead();save();return}
  if(w==='shieldad'){shieldUntil=Math.max(shieldUntil,Date.now())+4*3600000;sBuy();toast('Escudo','4 horas de protección');renderShop();updVhead();save();return}
  if(w==='raid'){closeSheets();doRaid();return}
- const t=BTYPES[w];if(!t)return;if(freeBuilders()<1){toast('Sin constructor libre ','Esperá a que finalice una obra o sumá un Constructor');sBad();return}const cost=costOf(w);if(!canPay(cost)){toast('Faltan materiales',BTYPES[w].n+' cuesta '+costStr(cost));sBad();return}pay(cost);const dur=buildDur(w,1);blds.push({type:w,lvl:1,building:Date.now()+dur*1000});sBuy();buzz(12);toast('Construyendo '+t.n,'Listo en '+dur+'s');syncBuildings();syncVmons();renderShop();renderDist();save()});
+ const t=BTYPES[w];if(!t)return;if(freeBuilders()<1){toast('Sin constructor libre ','Esperá a que finalice una obra o sumá un Constructor');sBad();return}const cost=costOf(w);if(!canPay(cost)){toast('Faltan materiales',BTYPES[w].n+' cuesta '+costStr(cost));sBad();return}pay(cost);const dur=buildDur(w,1);blds.push({type:w,lvl:1,building:Date.now()+dur*1000});sBuy();buzz(12);toast('Construyendo '+t.n,'Listo en '+fmtT(dur));syncBuildings();syncVmons();renderShop();renderDist();save()});
 
 $('#btnBuild').addEventListener('click',()=>{if(wallMode)toggleWall(false);renderShop();openSheet('sheetBuild')});
 $('#btnRoles').addEventListener('click',()=>{if(wallMode)toggleWall(false);renderDist();openSheet('sheetRoles')});
@@ -1601,9 +1601,9 @@ function obAge(o){return (Date.now()-(o.born||Date.now()))/60000}
 function obSize(o){const a=obAge(o);if(o.t==='bush')return Math.min(1,.6+a/15*.4);if(o.t==='tree')return Math.min(1.35,(o.s0||.7)+a/40*.65);return Math.min(1.25,(o.s0||.75)+a/60*.5)}
 function obClass(o){const s=obSize(o);if(o.t==='bush')return 'chico';if(o.t==='tree')return s<.9?'chico':s<1.15?'mediano':'grande';return s<.9?'chica':s<1.08?'mediana':'grande'}
 function obStats(o){const s=obSize(o),e=econMul('coin');
- if(o.t==='bush')return {cost:Math.round(8*e),secs:6,k:'wood',amt:Math.round(capOf('wood')*.012)+5,name:'Arbusto'};
- if(o.t==='tree'){const f=(s-.6)/.75;return {cost:Math.round((14+40*f)*e),secs:Math.round(8+22*f),k:'wood',amt:Math.round(capOf('wood')*(.02+.05*f)),name:'Árbol'}}
- const f=(s-.7)/.55;return {cost:Math.round((18+50*f)*e),secs:Math.round(10+28*f),k:'stone',amt:Math.round(capOf('stone')*(.025+.055*f)),name:'Roca'}}
+ if(o.t==='bush')return {cost:Math.round(8*e),secs:30,k:'wood',amt:Math.round(capOf('wood')*.012)+5,name:'Arbusto'};
+ if(o.t==='tree'){const f=(s-.6)/.75;return {cost:Math.round((14+40*f)*e),secs:Math.round(45+255*f),k:'wood',amt:Math.round(capOf('wood')*(.02+.05*f)),name:'Árbol'}}
+ const f=(s-.7)/.55;return {cost:Math.round((18+50*f)*e),secs:Math.round(60+240*f),k:'stone',amt:Math.round(capOf('stone')*(.025+.055*f)),name:'Roca'}}
 let OB_SEQ=0;function obNewId(){return 'o'+Date.now().toString(36)+(OB_SEQ++).toString(36)+Math.random().toString(36).slice(2,6)}
 function obNorm(){let ch=false;const seen=new Set();OBST.forEach(o=>{if(!o.id||seen.has(o.id)){o.id=obNewId();ch=true}seen.add(o.id)});OBST.forEach(o=>{if(!o.born){o.born=Date.now()-Math.random()*20*60000;o.s0=o.s||.8;ch=true}
  if(o.t==='bush'&&obAge(o)>15&&!o.clear){o.t='tree';o.s0=.7;o.born=Date.now();ch=true}});if(ch)obSave()}
@@ -1629,13 +1629,13 @@ function drawOb(o){const x=SX(o.x),y=SY(o.y),s=obSize(o),age=(Date.now()-(o.born
  if(o.clear){vctx.globalAlpha=.75;pop*=1-.04*Math.abs(Math.sin(animT*14))}
  const k=o.t==='bush'?'bush':o.t,base=y+(o.t==='tree'?TS*.62:TS*.3),mul=(o.t==='tree'?s:o.t==='rock'?s*1.25:s*1.5)*pop;
  if(sway){vctx.save();vctx.translate(x,base);vctx.rotate(sway);drawSpr(k,0,0,mul);vctx.restore()}else drawSpr(k,x,base,mul);vctx.globalAlpha=1;
- if(o.clear){const r=Math.max(0,Math.ceil((o.clear-Date.now())/1000)),by=y-TS*(o.t==='tree'?1.7*s:1.0);vctx.fillStyle='rgba(10,24,14,.82)';rr(x-24,by,48,18,9);vctx.fill();drawMini('hammer',x-12,by+9,12);vctx.fillStyle='#ffd772';vctx.font='700 12px Baloo 2';vctx.textAlign='left';vctx.textBaseline='middle';vctx.fillText(r+'s',x-3,by+9.5)}}
+ if(o.clear){const r=Math.max(0,Math.ceil((o.clear-Date.now())/1000)),by=y-TS*(o.t==='tree'?1.7*s:1.0);vctx.fillStyle='rgba(10,24,14,.82)';rr(x-28,by,58,18,9);vctx.fill();drawMini('hammer',x-16,by+9,12);vctx.fillStyle='#ffd772';vctx.font='700 12px Baloo 2';vctx.textAlign='left';vctx.textBaseline='middle';vctx.fillText(fmtS(r),x-7,by+9.5)}}
 function openObPanel(o){selBld=null;const S=obStats(o),fb=freeBuilders(),cl=obClass(o),img=(SPRB[BIOME]&&SPRB[BIOME][o.t==='bush'?'bush':o.t]&&SPRB[BIOME][o.t==='bush'?'bush':o.t][0])||(o.t==='bush'?'bush':o.t);
  const desc=o.t==='bush'?'Un arbusto recién brotado. Con el tiempo se convierte en árbol. Retirarlo es económico y a veces deja frutos.':o.t==='tree'?'Este árbol sigue creciendo: cuanto más grande, más madera otorga y mayor es el costo de retirarlo.':'Una roca que emergió del suelo y crece lentamente. Otorga piedra y a veces oculta monedas.';
  let h=`<div class="bld-head"><img class="bi" src="img/${img}.webp" alt="" style="object-fit:contain"><div><h2>${S.name} ${cl}</h2></div></div><div class="bld-desc">${desc}</div><div class="bld-act">`;
  h+=`<div class="actbtn" style="cursor:default">Recompensa <b>+${S.amt} ${svgIcon(S.k,'ci')}</b>${o.t==='bush'?' · a veces frutos':''}</div>`;
  if(o.clear)h+=`<div class="actbtn" style="cursor:default;color:var(--gold)">Un constructor lo está quitando…</div>`;
- else h+=`<button class="actbtn prim" data-obx="${o.id}"${fb<1?' disabled':''}><span>${fb<1?'Sin constructor libre':'Enviar constructor ('+S.secs+' s)'}</span> <span class="cost">${svgIcon('coin','ci')}${S.cost}</span></button>`;
+ else h+=`<button class="actbtn prim" data-obx="${o.id}"${fb<1?' disabled':''}><span>${fb<1?'Sin constructor libre':'Enviar constructor ('+fmtT(S.secs)+')'}</span> <span class="cost">${svgIcon('coin','ci')}${S.cost}</span></button>`;
  $('#bldPanel').innerHTML=h+'</div>';openSheet('sheetBld')}
 $('#bldPanel').addEventListener('click',e=>{const b=e.target.closest('[data-obx]');if(!b)return;const o=OBST.find(x=>x.id===b.dataset.obx);if(!o||o.clear)return;ac();
  if(freeBuilders()<1){toast('Sin constructor libre','Esperá a que finalice una obra o sumá un Constructor');sBad();return}const S=obStats(o);if(coins<S.cost){toast('Faltan monedas','Cuesta '+S.cost);sBad();return}
@@ -1717,7 +1717,7 @@ setInterval(()=>{if(curSlot&&!raid&&!(typeof GAME_PAUSED!=='undefined'&&GAME_PAU
 // el botón ahora manda al constructor; el tiempo corre cuando llega
 (function(){const pnl=$('#bldPanel');pnl.addEventListener('click',e=>{const b=e.target.closest('[data-obx]');if(!b)return;e.stopImmediatePropagation();const o=OBST.find(x=>x.id===b.dataset.obx);if(!o||o.clear||o.pend)return;ac();
  if(freeBuilders()<1){toast('Sin constructor libre','Esperá a que finalice una obra o sumá un Constructor');sBad();return}const S=obStats(o);if(coins<S.cost){toast('Monedas insuficientes','Cuesta '+S.cost);sBad();return}
- setCoins(coins-S.cost);o.st=S;o.dur=S.secs*1000;o.pend=true;o.pendAt=Date.now();obSave();sBuy();closeSheets();try{assignBuilders()}catch(e){}toast('Constructor en camino','El trabajo comienza cuando llegue ('+S.secs+' s)')},{capture:true})})();
+ setCoins(coins-S.cost);o.st=S;o.dur=S.secs*1000;o.pend=true;o.pendAt=Date.now();obSave();sBuy();closeSheets();try{assignBuilders()}catch(e){}toast('Constructor en camino','El trabajo comienza cuando llegue ('+fmtT(S.secs)+')')},{capture:true})})();
 (function(){const _op=openObPanel;openObPanel=function(o){_op(o);if(o.pend){const a=$('#bldPanel .bld-act');if(a){const btn=a.querySelector('[data-obx]');const d=document.createElement('div');d.className='actbtn';d.style.cssText='cursor:default;color:var(--gold)';d.textContent='Un constructor está en camino…';if(btn)btn.replaceWith(d);else a.appendChild(d)}}}})();
 (function(){const _d=drawOb;drawOb=function(o){_d(o);if(o.pend&&!o.clear){const x=SX(o.x),y=SY(o.y),s=obSize(o),by=y-TS*(o.t==='tree'?1.7*s:1.0);vctx.fillStyle='rgba(10,24,14,.82)';rr(x-16,by,32,18,9);vctx.fill();drawMini('hammer',x-1,by+9,12)}}})();
 // zona de toque de árboles, rocas y arbustos = su dibujo real (crecen), con mínimo para el dedo
@@ -1889,7 +1889,7 @@ function placeConfirm(){if(!PLACE)return;placeUpd();if(PLACE.err){sBad();toast('
  const w=PLACE.type,t=BTYPES[w];if(freeBuilders()<1){toast('Sin constructor libre','Esperá a que finalice una obra o sumá un Constructor');sBad();return}
  const cost=costOf(w);if(!canPay(cost)){toast('Materiales insuficientes',t.n+' cuesta '+costStr(cost));sBad();return}
  pay(cost);const dur=buildDur(w,1);blds.push({type:w,lvl:1,building:Date.now()+dur*1000,px:PLACE.x,py:PLACE.y});placeEnd();
- sBuy();buzz(12);toast('Construyendo '+t.n,'Listo en '+dur+' s');syncBuildings();syncVmons();try{renderShop();renderDist()}catch(e){}save()}
+ sBuy();buzz(12);toast('Construyendo '+t.n,'Listo en '+fmtT(dur));syncBuildings();syncVmons();try{renderShop();renderDist()}catch(e){}save()}
 // el toque en el mapa mueve la silueta mientras se está ubicando
 (function(){const _hb=hitBuilding;hitBuilding=function(wx,wy){if(PLACE){PLACE.x=Math.round((wx-.6)*2)/2;PLACE.y=Math.round((wy-1.0)*2)/2;placeUpd();try{tone(PLACE.err?220:520,.04,0,'triangle',.05)}catch(e){}return}return _hb(wx,wy)}})();
 // silueta del edificio (verde si se puede, roja si no)
@@ -2086,6 +2086,20 @@ function upgradeRowAt(wx,wy){let st=null,bd=1.0;walls.forEach(w=>{const d=Math.h
  b.addEventListener('click',()=>{setUp(!WALL_UP);if(!WALL_UP){$('#wPut').classList.add('on');$('#camHint').textContent='Tocá en la grilla para clavar estacas'}});
  $('#wPut').addEventListener('click',()=>setUp(false));$('#wDel').addEventListener('click',()=>setUp(false));
  const _tw=toggleWall;toggleWall=function(on){WALL_UP=false;b.classList.remove('on');return _tw.apply(this,arguments)}})();
+
+
+/* ===== v19: obras más largas (hasta 2 h) con barra de progreso ===== */
+function fmtS(sec){sec=Math.max(0,Math.round(sec));const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),x=sec%60;if(h)return h+'h '+String(m).padStart(2,'0')+'m';if(m)return m+'m'+(m<10?' '+String(x).padStart(2,'0')+'s':'');return x+'s'}
+function fmtT(sec){sec=Math.max(0,Math.round(sec));const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),x=sec%60;if(h)return h+' h '+String(m).padStart(2,'0')+' min';if(m)return m+' min'+(m<10&&x?' '+x+' s':'');return x+' s'}
+// minutos en el nivel 1 → tope en el nivel máximo (crece de forma pareja entre medio)
+const BDUR={casa:[1.5,45],c_water:[1.5,45],c_food:[1.5,45],c_chop:[1.5,45],c_mine:[1.5,45],c_sand:[1.5,45],c_build:[3,60],granja:[2,60],estatua:[3,60],farol:[.5,10],
+ torre:[5,90],aserradero:[4,100],cantera:[4,100],alm_oro:[4,90],alm_madera:[4,90],alm_piedra:[4,90],alm_comida:[4,90],mercado:[5,120],molino:[6,120],consejo:[8,120]};
+function buildDur(type,lvl){const d=BDUR[type]||[3,60],mx=Math.max(2,maxLvl(type)),l=Math.max(1,Math.min(mx,lvl||1));return Math.round(d[0]*60*Math.pow(d[1]/d[0],(l-1)/(mx-1)))}
+function progBar(x,y,frac,w){w=w||58;const h=7;vctx.fillStyle='rgba(10,24,14,.85)';rr(x-w/2-2,y-2,w+4,h+4,6);vctx.fill();vctx.fillStyle='rgba(255,255,255,.12)';rr(x-w/2,y,w,h,4);vctx.fill();
+ const g=vctx.createLinearGradient(x-w/2,0,x+w/2,0);g.addColorStop(0,'#6fd083');g.addColorStop(1,'#b8f07a');vctx.fillStyle=g;rr(x-w/2,y,Math.max(4,w*Math.min(1,Math.max(0,frac))),h,4);vctx.fill()}
+(function(){const _dsi=drawSite;drawSite=function(f,upg){_dsi(f,upg);const end=upg?f.upg:f.building;if(!end)return;const b=f.ci!=null?blds[f.ci]:null;
+ const tot=buildDur(f.type,upg?((b?b.lvl:f.lvl)||1)+1:1)*1000,left=Math.max(0,end-Date.now());progBar(SX(f.x+.6),SY(f.y)-TS*1.75+28,1-left/tot)}})();
+(function(){const _d=drawOb;drawOb=function(o){_d(o);if(o.clear&&o.dur){const x=SX(o.x),y=SY(o.y),s=obSize(o),by=y-TS*(o.t==='tree'?1.7*s:1.0);progBar(x,by+21,1-Math.max(0,o.clear-Date.now())/o.dur,46)}}})();
 
 init();
 </script>
