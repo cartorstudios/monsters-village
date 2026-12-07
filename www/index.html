@@ -1816,6 +1816,210 @@ function needs(){if(!vmons.length)return;const n=vmons.length;
    if(NEEDW[rk]===1){toast(cause==='sed'?'¡Tus monstruos tienen sed!':'¡Tus monstruos tienen hambre!',(cause==='sed'?'Sin agua: asigná más Aguadores':'Sin comida: asigná más Pescadores')+' o empezarán a morir');sBad();buzz([40,40,40])}
    else killMonsters(Math.max(1,Math.ceil(vmons.length*.08)),cause)}});updRes()}
 
+/* ===== v15: ubicar edificios a mano, muralla cerrada (sin espacio / caminos), cancelar obras, mejoras de muralla,
+   diablitos desde afuera, ataques reales y simulación mientras no estás con informe y repetición ===== */
+(function(){const st=document.createElement('style');st.textContent=`
+#placebar{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:30;display:flex;gap:8px;align-items:center;background:rgba(14,32,20,.92);border:1px solid rgba(255,255,255,.15);border-radius:18px;padding:8px 10px;box-shadow:0 8px 22px rgba(0,0,0,.4);max-width:94vw}
+#placebar .pt{color:#fff;font:700 13px var(--disp,system-ui);line-height:1.2;max-width:150px}#placebar .pt small{display:block;font-weight:600;color:#bfe3c7;font-size:11.5px}
+#placebar button{border:0;border-radius:12px;padding:10px 12px;font:800 14px var(--disp,system-ui);cursor:pointer;white-space:nowrap}
+#placebar .ok{background:#6fd083;color:#123a1d;box-shadow:0 3px 0 #3f9256}#placebar .ok:disabled{opacity:.45}#placebar .no{background:#e8675f;color:#fff;box-shadow:0 3px 0 #a8423c}
+#offrep{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:18px}
+#offrep .box{width:min(92vw,420px);max-height:86vh;overflow:auto;background:linear-gradient(180deg,#235236,#17351f);border:1px solid rgba(255,255,255,.15);border-radius:20px;padding:16px 16px 12px;color:#fff;box-shadow:0 12px 40px rgba(0,0,0,.5)}
+#offrep h2{font:800 20px var(--disp,system-ui);margin:0 0 2px}#offrep .sub{color:#bfe3c7;font-size:13px;margin-bottom:10px}
+#offrep .sec{background:rgba(0,0,0,.18);border-radius:14px;padding:10px 12px;margin:8px 0;font-size:14px;line-height:1.45}#offrep .sec b{color:#ffd772}
+#offrep .bad{color:#ff9a8f}#offrep .good{color:#9be7a9}
+#offrep .btns{display:flex;gap:8px;margin-top:12px}#offrep button{flex:1;border:0;border-radius:12px;padding:11px;font:800 14px var(--disp,system-ui);cursor:pointer}
+#offrep .rp{background:#e8675f;color:#fff;box-shadow:0 3px 0 #a8423c}#offrep .ct{background:#6fd083;color:#123a1d;box-shadow:0 3px 0 #3f9256}
+#wUp{background:#ffd772!important;color:#3a2410!important}
+`;document.head.appendChild(st)})();
+
+// ---------- muralla cerrada: qué zonas quedan adentro (alcanzables desde la plaza sin cruzar estacas) ----------
+let REACH=null,REACH_K='';
+function reachGrid(){const k=walls.map(p=>p.x+','+p.y).join(';');if(k===REACH_K&&REACH)return REACH;REACH_K=k;
+ if(walls.length<4){REACH={open:true};return REACH}
+ const C=.5,R=34,N=Math.ceil(2*R/C),blk=new Uint8Array(N*N),seen=new Uint8Array(N*N),idx=(x,y)=>Math.floor((y+R)/C)*N+Math.floor((x+R)/C);
+ const pts=walls.concat(wallPosts().map(p=>({x:p.x,y:p.y})),WALL_WET||[]);
+ pts.forEach(p=>{for(let dy=-.5;dy<=.5;dy+=.25)for(let dx=-.5;dx<=.5;dx+=.25){if(Math.hypot(dx,dy)>.42)continue;const i=idx(p.x+dx,p.y+dy);if(i>=0&&i<N*N)blk[i]=1}});
+ const q=[idx(0,0)];seen[q[0]]=1;let h=0;
+ while(h<q.length){const i=q[h++],cx=i%N,cy=(i/N)|0;for(const [ax,ay] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=cx+ax,ny=cy+ay;if(nx<0||ny<0||nx>=N||ny>=N){REACH={open:true};return REACH}const j=ny*N+nx;if(!seen[j]&&!blk[j]){seen[j]=1;q.push(j)}}}
+ REACH={open:false,ok:(x,y)=>{if(Math.abs(x)>=R||Math.abs(y)>=R)return false;return !!seen[idx(x,y)]}};return REACH}
+function reachable(x,y){const r=reachGrid();return r.open||r.ok(x,y)}
+function spotOK(x,y,ignoreIdx,futureCount){const water=genWaterFor(futureCount),placed=[{x:0,y:0,r:2.4},{x:homePos.x,y:homePos.y,r:1.95}];
+ blds.forEach((b,i)=>{if(i!==ignoreIdx&&b.px!=null)placed.push({x:b.px,y:b.py,r:1.95})});
+ if(!freeSpot(x,y,placed,water))return 'Hay otra construcción o un lago demasiado cerca';
+ if(OBST.some(o=>!o.done&&Math.hypot(o.x-(x+.6),o.y-(y+.7))<1.7))return 'Hay árboles o rocas en ese lugar';
+ if(walls.some(p=>Math.hypot(p.x-(x+.6),p.y-(y+.7))<1.7))return 'Hay estacas en ese lugar';
+ if(Math.hypot(x,y)>30)return 'Demasiado lejos de la aldea';
+ if(!reachable(x+.6,y+.7)||!reachable(x+.6,y+1.5))return 'Queda fuera de la muralla';
+ return ''}
+function genWaterFor(n){const save=blds.length;if(n==null)return genWater();const fake=blds.slice();while(fake.length<n)fake.push({});const keep=blds;blds=fake;try{return genWater()}finally{blds=keep}}
+// ubicación automática (regalos, tienda): respeta la muralla; si no hay lugar, avisa
+let NOSPACE_WARN=0;
+(function(){const _ap=assignPositions;assignPositions=function(water){const fresh=blds.filter(b=>b.px==null);
+ if(!fresh.length||reachGrid().open)return _ap(water);
+ const placed=[{x:0,y:0,r:2.4}];homePos={x:slotPos(0).x,y:slotPos(0).y};placed.push({x:homePos.x,y:homePos.y,r:1.95});
+ blds.forEach(b=>{if(b.px!=null){placed.push({x:b.px,y:b.py,r:1.95})}});
+ let miss=false;fresh.forEach(b=>{let si=1,s=null;for(;si<800;si++){const p=slotPos(si);if(freeSpot(p.x,p.y,placed,water)&&reachable(p.x+.6,p.y+.7)&&reachable(p.x+.6,p.y+1.5)&&!OBST.some(o=>Math.hypot(o.x-(p.x+.6),o.y-(p.y+.7))<1.7)){s=p;break}}
+  if(!s){miss=true;return}b.px=s.x;b.py=s.y;placed.push({x:b.px,y:b.py,r:1.95})});
+ if(miss&&Date.now()-NOSPACE_WARN>5000){NOSPACE_WARN=Date.now();setTimeout(()=>toast('Sin espacio dentro de la muralla','Ampliá la muralla para tener más lugar'),300)}
+ return _ap(water)}})();
+// los caminos hacia las construcciones rodean las estacas (los monstruos sí pueden cruzarlas)
+let PATH_ROUTING=false;
+(function(){const _sb=syncBuildings;syncBuildings=function(){PATH_ROUTING=true;try{return _sb.apply(this,arguments)}finally{PATH_ROUTING=false}}})();
+(function(){const _rt=routeFromTo;routeFromTo=function(s,e,obst){if(PATH_ROUTING&&walls.length){obst=obst.concat(walls.map(p=>({x:p.x,y:p.y})))}return _rt(s,e,obst)}})();
+
+// ---------- colocar edificios a mano ----------
+let PLACE=null;
+function placeStart(type){closeSheets();if(wallMode)toggleWall(false);
+ const fut=blds.length+1;let best=null;const cx=cam.x+VIEW_W/2-.6,cy=cam.y+VIEW_H/2-.9;
+ for(let si=1;si<900&&!best;si++){const p=slotPos(si);if(!spotOK(p.x,p.y,-1,fut))best=p}
+ if(!best){toast('Sin espacio','No hay lugar libre para construir. Ampliá la muralla o quitá árboles y rocas.');sBad();return}
+ // si el centro de la pantalla es válido, arranca ahí
+ const c={x:Math.round(cx*2)/2,y:Math.round(cy*2)/2};const start=!spotOK(c.x,c.y,-1,fut)?c:best;
+ PLACE={type,x:start.x,y:start.y,err:spotOK(start.x,start.y,-1,fut)};
+ let bar=document.getElementById('placebar');if(!bar){bar=document.createElement('div');bar.id='placebar';$('#viewVillage').appendChild(bar)}
+ bar.innerHTML=`<div class="pt">${BTYPES[type].n}<small id="placeMsg">Tocá el lugar donde querés construir</small></div><button class="no" id="placeNo">✕ Cancelar</button><button class="ok" id="placeOk">✓ Construir</button>`;
+ bar.hidden=false;$('.hud-bottom').style.visibility='hidden';
+ $('#placeNo').onclick=()=>placeEnd();$('#placeOk').onclick=()=>placeConfirm();placeUpd();
+ if(Math.hypot(start.x-cx,start.y-cy)>4)camAnim={fx:cam.x,fy:cam.y,tx:start.x+.6-VIEW_W/2,ty:start.y+.9-VIEW_H/2,t:0,dur:.5}}
+function placeUpd(){if(!PLACE)return;PLACE.err=spotOK(PLACE.x,PLACE.y,-1,blds.length+1);const m=$('#placeMsg'),ok=$('#placeOk');if(m)m.textContent=PLACE.err||'Lugar disponible';if(m)m.style.color=PLACE.err?'#ff9a8f':'#bfe3c7';if(ok)ok.disabled=!!PLACE.err}
+function placeEnd(){PLACE=null;const bar=document.getElementById('placebar');if(bar)bar.hidden=true;$('.hud-bottom').style.visibility=''}
+function placeConfirm(){if(!PLACE)return;placeUpd();if(PLACE.err){sBad();toast('No se puede construir aquí',PLACE.err);return}
+ const w=PLACE.type,t=BTYPES[w];if(freeBuilders()<1){toast('Sin constructor libre','Esperá a que finalice una obra o sumá un Constructor');sBad();return}
+ const cost=costOf(w);if(!canPay(cost)){toast('Materiales insuficientes',t.n+' cuesta '+costStr(cost));sBad();return}
+ pay(cost);const dur=buildDur(w,1);blds.push({type:w,lvl:1,building:Date.now()+dur*1000,px:PLACE.x,py:PLACE.y});placeEnd();
+ sBuy();buzz(12);toast('Construyendo '+t.n,'Listo en '+dur+' s');syncBuildings();syncVmons();try{renderShop();renderDist()}catch(e){}save()}
+// el toque en el mapa mueve la silueta mientras se está ubicando
+(function(){const _hb=hitBuilding;hitBuilding=function(wx,wy){if(PLACE){PLACE.x=Math.round((wx-.6)*2)/2;PLACE.y=Math.round((wy-1.0)*2)/2;placeUpd();try{tone(PLACE.err?220:520,.04,0,'triangle',.05)}catch(e){}return}return _hb(wx,wy)}})();
+// silueta del edificio (verde si se puede, roja si no)
+(function(){const _oi=obItems;obItems=function(items){_oi(items);if(!PLACE)return;const P=PLACE;items.push({y:P.y+1.6,f:()=>{
+ const x=SX(P.x+.6),y=SY(P.y+1.5),ok=!P.err;vctx.save();vctx.fillStyle=ok?'rgba(111,208,131,.28)':'rgba(232,103,95,.3)';vctx.strokeStyle=ok?'#6fd083':'#e8675f';vctx.lineWidth=2.5;vctx.setLineDash([7,5]);
+ vctx.beginPath();vctx.ellipse(x,y-TS*.25,TS*1.25,TS*.62,0,0,7);vctx.fill();vctx.stroke();vctx.setLineDash([]);vctx.globalAlpha=.78;
+ const k=HITSPR[P.type]||(ROLEOF[P.type]?P.type:P.type);if(drawSpr(k,x,y,ROLEOF[P.type]?1.1:1)===null){vctx.fillStyle=ok?'#6fd083':'#e8675f';rr(x-TS*.6,y-TS*1.2,TS*1.2,TS*1.1,8);vctx.fill()}
+ vctx.restore()}})}})();
+// "Construir" en la tienda ahora abre la colocación
+(function(){const sh=document.getElementById('sheetBuild');if(!sh)return;sh.addEventListener('click',e=>{const it=e.target.closest('[data-buy]');if(!it)return;const w=it.dataset.buy;const t=BTYPES[w];if(!t)return;
+ e.stopImmediatePropagation();e.preventDefault();ac();
+ if(typeof maxCount==='function'&&countType(w)+blds.filter(b=>b.type===w&&b.building).length>=maxCount(w)){toast('Llegaste al máximo de '+t.n,'Subí el nivel de la aldea para construir más');sBad();return}
+ if(typeof builderLimit==='function'&&w==='c_build'&&countType('c_build')>=builderLimit()){toast('Límite de constructores','Ampliá el límite en Tienda › Premium');sBad();return}
+ if(freeBuilders()<1){toast('Sin constructor libre','Esperá a que finalice una obra o sumá un Constructor');sBad();return}
+ const cost=costOf(w);if(!canPay(cost)){toast('Materiales insuficientes',t.n+' cuesta '+costStr(cost));sBad();return}
+ placeStart(w)},{capture:true})})();
+(function(){const _tm=toMenu;toMenu=function(){placeEnd();return _tm.apply(this,arguments)}})();
+
+// ---------- cancelar obras y tareas de constructor ----------
+(function(){const _rb=renderBldPanel;renderBldPanel=function(){_rb();const f=selBld;if(!f||f.ci==null)return;const b=blds[f.ci];if(!b)return;const now=Date.now();
+ if((b.building&&b.building>now)||(b.upg&&b.upg>now)){const a=$('#bldPanel .bld-act');if(!a||a.querySelector('[data-cancel]'))return;
+  const btn=document.createElement('button');btn.className='actbtn';btn.dataset.cancel='1';btn.style.cssText='background:rgba(232,103,95,.18);border-color:rgba(232,103,95,.5)';
+  btn.innerHTML=`<span>${b.building?'Cancelar construcción':'Cancelar mejora'}</span> <span class="cost">devuelve todo</span>`;a.appendChild(btn)}}})();
+function refund(o){if(o.coin)setCoins(coins+o.coin);res.wood+=o.wood||0;res.stone+=o.stone||0;res.sand+=o.sand||0;updRes()}
+$('#bldPanel').addEventListener('click',e=>{const c=e.target.closest('[data-cancel]');if(!c||!selBld||selBld.ci==null)return;const b=blds[selBld.ci];if(!b)return;ac();
+ if(b.building){refund(costOf(b.type));blds.splice(selBld.ci,1);toast('Construcción cancelada','Se devolvieron los materiales')}
+ else if(b.upg){refund(upgCost(b));b.upg=null;toast('Mejora cancelada','Se devolvieron los materiales')}
+ closeSheets();sBuy();syncBuildings();syncVmons();try{renderDist()}catch(e){}save()});
+(function(){const _op=openObPanel;openObPanel=function(o){_op(o);if(!(o.pend||o.clear))return;const a=$('#bldPanel .bld-act');if(!a)return;
+ const btn=document.createElement('button');btn.className='actbtn';btn.dataset.obcancel=o.id;btn.style.cssText='background:rgba(232,103,95,.18);border-color:rgba(232,103,95,.5)';
+ btn.innerHTML=`<span>Cancelar tarea</span> <span class="cost">devuelve ${svgIcon('coin','ci')}${(o.st&&o.st.cost)||0}</span>`;a.appendChild(btn)}})();
+$('#bldPanel').addEventListener('click',e=>{const c=e.target.closest('[data-obcancel]');if(!c)return;const o=OBST.find(x=>x.id===c.dataset.obcancel);if(!o)return;ac();
+ if(o.st&&o.st.cost)setCoins(coins+o.st.cost);o.pend=false;o.clear=null;o.pendAt=null;obSave();closeSheets();sBuy();toast('Tarea cancelada','El constructor vuelve a su casa')});
+
+// ---------- mejoras de muralla: cambian forma, tamaño y color ----------
+const WLV=[null,{n:'Madera',f:'none',s:1,def:1},{n:'Madera reforzada',f:'brightness(.78) saturate(1.25) contrast(1.1)',s:1.12,def:2},
+ {n:'Piedra',f:'grayscale(1) brightness(1.08) contrast(1.15)',s:1.25,def:3},{n:'Hierro',f:'grayscale(1) brightness(.62) contrast(1.5) sepia(.25) hue-rotate(175deg)',s:1.35,def:4.5},
+ {n:'Cristal',f:'hue-rotate(150deg) saturate(2.4) brightness(1.18)',s:1.45,def:6}];
+function wallLvl(){try{return Math.max(1,Math.min(5,+localStorage.getItem('mv-wl-'+curSlot)||1))}catch(e){return 1}}
+function wallUpCost(l){const n=Math.max(4,walls.length);return {coin:Math.round(n*18*Math.pow(1.9,l-1)*econMul('coin')),stone:Math.round(n*4*Math.pow(1.8,l-1)*econMul('stone'))}}
+let WL_BASE=null,WL_APPLIED=0;
+function applyWallLook(){const l=wallLvl();if(l===WL_APPLIED&&SPR.estaca)return;const base=WL_BASE||SPR.estaca;if(!base||!base.img||!(base.img.complete||base.img.width))return;WL_BASE=base;WL_APPLIED=l;
+ if(l===1){SPR.estaca=base;return}const L=WLV[l],cv=document.createElement('canvas');cv.width=base.img.naturalWidth||base.img.width;cv.height=base.img.naturalHeight||base.img.height;
+ const o=cv.getContext('2d');o.filter=L.f;o.drawImage(base.img,0,0);
+ if(l>=4){o.filter='none';o.globalCompositeOperation='source-atop';o.fillStyle=l===4?'rgba(160,190,210,.12)':'rgba(140,255,240,.18)';o.fillRect(0,0,cv.width,cv.height)}
+ try{Object.defineProperty(cv,'complete',{value:true});Object.defineProperty(cv,'naturalWidth',{value:cv.width});Object.defineProperty(cv,'naturalHeight',{value:cv.height})}catch(e){}
+ SPR.estaca={img:cv,w:base.w*L.s,h:base.h*L.s,ax:base.ax*L.s,ay:base.ay*L.s}}
+setInterval(()=>{if(curSlot)try{applyWallLook()}catch(e){}},500);
+(function(){const _dp=defensePower;defensePower=function(){return Math.round(_dp()+walls.length*(WLV[wallLvl()].def-1)*govMul('def'))}})();
+(function(){const bar=document.getElementById('wallbar');if(!bar)return;const b=document.createElement('button');b.id='wUp';bar.insertBefore(b,document.getElementById('wallDone'));
+ const lab=()=>{const l=wallLvl();b.innerHTML=l>=5?'Muralla al máximo':'⬆ '+WLV[l+1].n+' '+costStr(wallUpCost(l))};lab();setInterval(lab,1000);
+ b.addEventListener('click',()=>{const l=wallLvl();if(l>=5){toast('Muralla al máximo','Tus estacas ya son de '+WLV[5].n);return}if(walls.length<4){toast('Muralla muy chica','Colocá al menos 4 estacas antes de mejorarla');sBad();return}
+  const c=wallUpCost(l);if(!canPay(c)){toast('Materiales insuficientes','Mejorar a '+WLV[l+1].n+' cuesta '+costStr(c));sBad();return}pay(c);try{localStorage.setItem('mv-wl-'+curSlot,String(l+1))}catch(e){}
+  WL_APPLIED=0;applyWallLook();WKEY='';sLevel&&sLevel();buzz([10,30,10]);toast('Muralla mejorada','Ahora es de '+WLV[l+1].n+' · más defensa');lab();save()})})();
+
+// ---------- diablitos: siempre aparecen afuera de la aldea y de la muralla ----------
+function villageRadius(){let r=6;feat.forEach(f=>{r=Math.max(r,Math.hypot(f.x+.6,f.y+.7)+2.2)});walls.forEach(p=>{r=Math.max(r,Math.hypot(p.x,p.y)+1.5)});return r}
+(function(){const _br=buildRaid;buildRaid=function(){const R=_br.apply(this,arguments);const vr=villageRadius()+3.5;
+ R.enemies.forEach((e,i)=>{const a=(i/R.enemies.length)*6.283+Math.random()*.6;e.x=Math.cos(a)*vr;e.y=Math.sin(a)*vr*.92;e.ex=Math.cos(a)*(vr+6);e.ey=Math.sin(a)*(vr+6)*.92});return R}})();
+
+// ---------- ataques reales y simulación mientras no estás ----------
+const RAID_EVERY=60*60000;   // un ataque cada hora, más o menos
+function raidKey(){return 'mv-lastraid-'+curSlot}
+function lastRaid(){try{return +localStorage.getItem(raidKey())||0}catch(e){return 0}}
+function setLastRaid(t){try{localStorage.setItem(raidKey(),String(t))}catch(e){}}
+let REAL_RAID=false,REPLAY=false,LAST_REPORT=null;
+function doRealRaid(){if(raid||PLACE)return;if(Date.now()<shieldUntil)return;REAL_RAID=true;const sn=raidSnap;doRaid();raidSnap=null;
+ $('#raidBanner').textContent='¡Ataque de diablitos! Defendé tu aldea';}
+(function(){const _er=endRaid;endRaid=function(){const real=REAL_RAID,rep=REPLAY,R=raid;const _t=toast;
+ if(real||rep)toast=function(a,b){b=(b||'').replace(' · Simulacro: se restituyeron los recursos','');if(rep){a='Fin de la repetición';b='Así fue el ataque mientras no estabas'}_t(a,b)};
+ try{_er()}finally{toast=_t;REAL_RAID=false;REPLAY=false}if(real){setLastRaid(Date.now());save()}}})();
+setInterval(()=>{if(!curSlot||raid||PLACE||(typeof GAME_PAUSED!=='undefined'&&GAME_PAUSED)||$('#viewVillage').hidden||vlvl<3)return;
+ const lr=lastRaid();if(!lr){setLastRaid(Date.now());return}if(Date.now()-lr<RAID_EVERY)return;
+ if(Date.now()<shieldUntil){setLastRaid(Date.now());return}
+ setLastRaid(Date.now());toast('¡Se acercan diablitos!','Preparate: el ataque comienza en unos segundos');sBad&&sBad();buzz&&buzz([60,60,60]);setTimeout(doRealRaid,6000)},5000);
+// mientras no estás: producción, consumo con muertes por sed/hambre y ataques simulados
+function offlineCatchup(){const now=Date.now();if(!lastSeen){lastSeen=now;return}const away=(now-lastSeen)/1000;const from=lastSeen;lastSeen=now;if(away<120)return;
+ const el=Math.min(8*3600,away),per=Math.floor(el/90),bt=per;const got={coin:0,wood:0,stone:0,sand:0,water:0,food:0};
+ vmons.forEach(m=>{if(m.res)got[m.res]=(got[m.res]||0)+per});
+ got.coin=Math.round((got.coin+(sumLvl('granja')+sumLvl('mercado')*3)*bt)*govMul('coin'));got.wood=Math.round((got.wood+sumLvl('aserradero')*bt)*govMul('wood'));got.stone=Math.round((got.stone+sumLvl('cantera')*bt)*govMul('stone'));
+ if(sumLvl('molino'))got.food+=Math.round(sumLvl('molino')*(2+countType('granja'))*bt*.5);
+ const rep={t:away,got:Object.assign({},got),used:{water:0,food:0},dead:{sed:0,hambre:0},raids:[]};
+ const n0=vmons.length,cyc=el/120;let dead=0;
+ [['water','sed'],['food','hambre']].forEach(([rk,cause])=>{if(!roleUnlocked(rk))return;const need=Math.round(n0*cyc),have=res[rk]+got[rk];rep.used[rk]=Math.min(need,have);
+  if(have>=need){res[rk]=have-need}else{res[rk]=0;const short=need-have,k=Math.min(Math.ceil(short/Math.max(1,cyc)),Math.floor(n0*.5)-dead);if(k>0){rep.dead[cause]=k;dead+=k}}});
+ if(dead>0){for(let i=0;i<dead&&vmons.length;i++){const pool=vmons.filter(m=>m.job!=='build');const list=pool.length?pool:vmons;const m=list[Math.floor(Math.random()*list.length)];vmons.splice(vmons.indexOf(m),1);dist[m.job]=Math.max(0,(dist[m.job]||0)-1)}try{renderDist()}catch(e){}}
+ if(got.coin)setCoins(coins+got.coin);res.wood+=got.wood;res.stone+=got.stone;res.sand+=got.sand;
+ // ataques mientras no estabas
+ if(vlvl>=3){let lr=lastRaid()||from;let tk=lr+RAID_EVERY;const atk0=raidSize();
+  while(tk<now&&rep.raids.length<4){if(tk>shieldUntil){const def=defensePower(),atk=atk0+Math.floor(Math.random()*2),pWin=def/(def+atk*2.4),won=Math.random()<pWin;
+    const frac=won?.02:.08+Math.random()*.08,st={coin:Math.round(coins*frac),wood:Math.round(res.wood*frac),stone:Math.round(res.stone*frac),food:Math.round(res.food*frac)};
+    setCoins(coins-st.coin);res.wood-=st.wood;res.stone-=st.stone;res.food-=st.food;const killed=won?atk:Math.floor(atk*pWin);
+    rep.raids.push({at:tk,won,st,atk,killed})}lr=tk;tk+=RAID_EVERY}setLastRaid(lr)}
+ updRes();save();if(away>=300)setTimeout(()=>showOfflineReport(rep),1200);pendingOffline=null}
+function showOfflineReport(rep){if(!curSlot||$('#viewVillage').hidden)return;LAST_REPORT=rep;const h=Math.floor(rep.t/3600),mn=Math.round(rep.t%3600/60),g=rep.got;
+ const icon=(k,v)=>v?svgIcon(k==='food'?'fish':k,'ci')+v:'';
+ const prod=[icon('coin',g.coin),icon('wood',g.wood),icon('stone',g.stone),icon('sand',g.sand),icon('water',g.water),icon('food',g.food)].filter(Boolean).join('  ')||'Sin producción';
+ const deadT=(rep.dead.sed||rep.dead.hambre)?`<div class="bad">Murieron ${rep.dead.sed+rep.dead.hambre} monstruos${rep.dead.sed?' · '+rep.dead.sed+' por sed':''}${rep.dead.hambre?' · '+rep.dead.hambre+' por hambre':''}</div>`:'<div class="good">Todos tus monstruos están bien</div>';
+ const raidsT=rep.raids.length?rep.raids.map(r=>{const s=r.st,l=[icon('coin',s.coin),icon('wood',s.wood),icon('stone',s.stone),icon('food',s.food)].filter(Boolean).join(' ');const hh=new Date(r.at);
+   return `<div class="${r.won?'good':'bad'}">${String(hh.getHours()).padStart(2,'0')}:${String(hh.getMinutes()).padStart(2,'0')} · ${r.won?'Ataque rechazado':'Saquearon la aldea'} · ${r.killed}/${r.atk} diablitos derrotados${l?'<br><span style="color:#fff">Robaron: '+l+'</span>':''}</div>`}).join(''):'<div class="good">No hubo ataques</div>';
+ let el=document.getElementById('offrep');if(!el){el=document.createElement('div');el.id='offrep';document.body.appendChild(el)}
+ el.innerHTML=`<div class="box"><h2>Mientras no estabas</h2><div class="sub">Estuviste afuera ${h?h+' h ':''}${mn} min${rep.t>8*3600?' (se calculan hasta 8 h)':''}</div>
+ <div class="sec"><b>Producción</b><br>${prod}</div>
+ <div class="sec"><b>Consumo</b><br>${svgIcon('water','ci')}${rep.used.water||0} de agua · ${svgIcon('fish','ci')}${rep.used.food||0} de comida${deadT}</div>
+ <div class="sec"><b>Ataques</b>${raidsT}</div>
+ <div class="btns">${rep.raids.length?'<button class="rp">▶ Ver repetición</button>':''}<button class="ct">Continuar</button></div></div>`;
+ el.querySelector('.ct').onclick=()=>el.remove();const rp=el.querySelector('.rp');if(rp)rp.onclick=()=>{el.remove();playReplay()}}
+function playReplay(){if(raid)return;REPLAY=true;raidSnap={coins,res:Object.assign({},res)};raid=buildRaid();vmons.forEach(m=>{m.mode='walk';m.ko=0;m.hx0=m.hx;m.hy0=m.hy});
+ $('#raidBanner').hidden=false;$('#raidBanner').textContent='Repetición del ataque';try{sBoom();battleMusic(true)}catch(e){}}
+
+/* ===== v16: los diablitos no atraviesan la muralla: tienen que romper estacas para entrar; ataques más seguidos ===== */
+function wallBarrier(){const pts=walls.map(p=>({x:p.x,y:p.y,s:p}));wallPosts().forEach(p=>pts.push({x:p.x,y:p.y}));(WALL_WET||[]).forEach(p=>pts.push({x:p.x,y:p.y}));return pts}
+function stakeHP(){return 2+wallLvl()*2}
+(function(){const _ri=raidItems;raidItems=function(items,dt){const R=raid;if(!R||!walls.length)return _ri(items,dt);
+ R.enemies.forEach(e=>{if(!e.dead&&!e.gone){e._px=e.x;e._py=e.y}});
+ const out=_ri(items,dt);if(!raid)return out;
+ const B=wallBarrier(),near=(x,y)=>{let best=null,bd=.42;for(const p of B){const d=Math.hypot(p.x-x,p.y-y);if(d<bd){bd=d;best=p}}return best};
+ R.enemies.forEach(e=>{if(e.dead||e.gone||e._px===undefined)return;if(e.st==='run'&&R.phase==='flee')return;
+  const hit=near(e.x,e.y);if(!hit)return;
+  // choca con la valla: vuelve atrás y la golpea
+  e.x=e._px;e.y=e._py;e.brkT=(e.brkT||0)+dt;e.lunge=(e.brkT%.6)<.3?1:0;
+  if(e.brkT>=.6){e.brkT=0;let st=hit.s;if(!st){let bd=1e9;walls.forEach(w=>{const d=Math.hypot(w.x-hit.x,w.y-hit.y);if(d<bd){bd=d;st=w}})}if(!st)return;
+   st.hp=(st.hp==null?stakeHP():st.hp)-1;try{noise(.12,0,.25,900,.6);tone(180,.06,0,'square',.06)}catch(err){}
+   for(let k=0;k<4;k++)try{addFx('ember',st.x,st.y-.3,{vx:(Math.random()-.5)*2,vy:-1-Math.random()*1.5})}catch(err){}
+   if(st.hp<=0){const i=walls.indexOf(st);if(i>=0){walls.splice(i,1);(R.broken=R.broken||[]).push({x:st.x,y:st.y});WKEY='';REACH_K='';try{noise(.35,0,.5,500,.5)}catch(err){}}}}});
+ return out}})();
+// al terminar: en simulacros y repeticiones las estacas rotas vuelven; en ataques reales quedan rotas
+(function(){const _er=endRaid;endRaid=function(){const R=raid,real=REAL_RAID,br=(R&&R.broken)||[];_er();
+ if(br.length){if(!real){br.forEach(p=>walls.push({x:p.x,y:p.y}))}else setTimeout(()=>toast('Rompieron '+br.length+' estaca'+(br.length>1?'s':''),'Reparalas en el modo Muralla'),2200);
+  walls.forEach(w=>{delete w.hp});WKEY='';REACH_K='';save()}else walls.forEach(w=>{delete w.hp})}})();
+
 init();
 </script>
 </body>
