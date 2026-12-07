@@ -2148,6 +2148,14 @@ function devBaseHP(){return 3+Math.floor(vlvl/4)}
 // fuerza de los ataques mientras no estás: también crece con el nivel
 (function(){const _oc=offlineCatchup;offlineCatchup=function(){const _rs=raidSize;raidSize=function(){return Math.round(_rs()*(1+vlvl/8))};try{return _oc.apply(this,arguments)}finally{raidSize=_rs}}})();
 
+
+/* ===== v22: al cambiar de aldea, árboles/rocas/bioma de la aldea nueva desde el primer cuadro (sin parpadeo) ===== */
+(function(){const _ss=startSlot;startSlot=function(id){
+ try{curSlot=id;OBST=[];obLoad();if(typeof loadBiome==='function')loadBiome();if(typeof LASTSLOT!=='undefined')LASTSLOT=id;GL.feat=null}catch(e){}
+ const r=_ss.apply(this,arguments);
+ try{obTick();const now=Date.now();OBST.forEach(o=>{if(o.born&&now-o.born<3000)o.born=now-120000});obSave()}catch(e){}
+ return r}})();
+
 init();
 </script>
 </body>
