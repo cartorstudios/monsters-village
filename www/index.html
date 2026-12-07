@@ -1547,7 +1547,7 @@ html body .studio .logo,html body .studio .sname{display:none}
  const v=sp.querySelector('video');let done=false,clone=null,titled=false;
  const src=document.createElement('source');src.src='intro/intro.mp4';src.type='video/mp4';v.appendChild(src);
  function cleanup(){if(clone){clone.remove();clone=null}sp.remove()}
- function finish(fromEnd){if(done)return;done=true;try{v.pause()}catch(e){}
+ function finish(fromEnd){if(done)return;done=true;const at=(v&&v.currentTime)||0;try{v.pause()}catch(e){}try{startMenuMusic(Math.max(0,at))}catch(e){}
   if(fromEnd&&clone){sp.classList.add('soft','out');setTimeout(()=>{if(clone){clone.style.transition='opacity .3s';clone.style.opacity='0'}},1150);setTimeout(cleanup,1500)}
   else{if(clone)clone.remove(),clone=null;sp.classList.add('out');setTimeout(cleanup,600)}}
  function showTitle(){if(titled)return;titled=true;const sk=sp.querySelector('.skip');if(sk){sk.style.transition='opacity .4s';sk.style.opacity='0';sk.style.pointerEvents='none'}const real=document.querySelector('#menu .mtitle')||document.querySelector('.mtitle');if(!real)return;
@@ -1682,6 +1682,21 @@ function drawVmon(m){const x=SX(m.x),y=SY(m.y),r=TS*.34;
  const out=_ri(items,dt);
  if(raid&&raid.phase==='flee'&&!raid.allBurnt&&raid.T2<=300&&raid.enemies.some(e=>!e.dead&&!e.gone)){raid.phase='fight';raid.ft=0;raid.enemies.forEach(e=>{if(e.st==='run')e.st='go'})}
  return out}})();
+
+
+/* ===== v12: la música de la intro sigue en el menú (mismo tema, desde el mismo segundo) ===== */
+function startMenuMusic(offset){try{
+ if(fileMusic&&!fileMusic.paused)return;
+ ftIdx=0;fileMusic=new Audio();fileMusic.preload='auto';fileMusic.muted=muted;fileMusic.volume=.3;
+ fileMusic.addEventListener('ended',()=>{ftIdx=(ftIdx+1)%fileTracks.length;fileMusic.src=fileTracks[ftIdx];fileMusic.currentTime=0;if(!raid)fileMusic.play().catch(()=>{})});
+ fileMusic.addEventListener('playing',()=>{fileOK=true});
+ // archivo que ya empieza donde termina la intro: no depende de poder saltar dentro del mp3
+ fileMusic.src='music/1_cont.mp3';
+ // sube de a poco hasta el volumen normal
+ let v=.3;const up=setInterval(()=>{if(!fileMusic){clearInterval(up);return}v=Math.min(.85,v+.035);fileMusic.volume=v;if(v>=.85)clearInterval(up)},100);
+ const retry=()=>{if(fileMusic&&fileMusic.paused&&!raid)fileMusic.play().catch(()=>{})};
+ const pr=fileMusic.play();if(pr)pr.catch(()=>{document.addEventListener('pointerdown',retry,{once:true})})}catch(e){}}
+(function(){const _t=tryFileMusic;tryFileMusic=function(){if(fileMusic&&(!fileMusic.paused||fileOK))return;return _t.apply(this,arguments)}})();
 
 init();
 </script>
