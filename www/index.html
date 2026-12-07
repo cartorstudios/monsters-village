@@ -728,7 +728,7 @@ function startSlot(id){curSlot=id;ac();startAmbient();resetState();const had=loa
  else if(pendingOffline){toast('Producción durante tu ausencia ('+pendingOffline.t+')',pendingOffline.txt);pendingOffline=null}
  else if(!had)setTimeout(()=>toast('Nueva aldea','Fusioná monstruos en el Tablero para obtener monedas'),500)}
 function toMenu(){save();if(vRAF){cancelAnimationFrame(vRAF);vRAF=null}closeSheets();if(wallMode)toggleWall(false);$('#viewVillage').hidden=true;$('#viewGame').classList.remove('show');delPend=null;renderSlots();$('#menu').style.display='flex'}
-$('#zMenu').addEventListener('click',toMenu);
+$('#zMenu').addEventListener('click',()=>toMenu());
 function init(){rasterize();setupCanvasInput();migrate();renderSlots();$('#menu').style.display='flex'}
 /* ===================== v2: piso 3D, lagos con profundidad, ataque animado, audio, precios, back de Android ===================== */
 // ---------- texturas del piso (img/tex_*) ----------
@@ -1697,6 +1697,52 @@ function startMenuMusic(offset){try{
  const retry=()=>{if(fileMusic&&fileMusic.paused&&!raid)fileMusic.play().catch(()=>{})};
  const pr=fileMusic.play();if(pr)pr.catch(()=>{document.addEventListener('pointerdown',retry,{once:true})})}catch(e){}}
 (function(){const _t=tryFileMusic;tryFileMusic=function(){if(fileMusic&&(!fileMusic.paused||fileOK))return;return _t.apply(this,arguments)}})();
+
+/* ===== v13: constructores que van físicamente, toque real en árboles/rocas, tutorial solo en la aldea ===== */
+function activeJobs(){return blds.filter(b=>b.building||b.upg).length+OBST.filter(o=>o.clear||o.pend).length}
+function builderJobs(){const now=Date.now(),J=[];
+ blds.forEach(b=>{if((b.building&&b.building>now)||(b.upg&&b.upg>now))J.push({k:'b',ref:b,x:(b.px||0)+1.45,y:(b.py||0)+1.8})});
+ OBST.forEach(o=>{if(!o.done&&(o.pend||o.clear))J.push({k:'o',ref:o,x:o.x+.6,y:o.y+.5})});return J}
+function assignBuilders(){const bs=vmons.filter(m=>m.job==='build'&&!(m.ko>0));if(!bs.length)return;const J=builderJobs(),taken=new Set();
+ bs.forEach(m=>{if(m._jb&&J.some(j=>j.ref===m._jb.ref)){const j=J.find(j=>j.ref===m._jb.ref);m._jb=j;taken.add(j.ref)}else m._jb=null});
+ J.forEach(j=>{if(taken.has(j.ref))return;const free=bs.filter(m=>!m._jb).sort((a,b)=>Math.hypot(a.x-j.x,a.y-j.y)-Math.hypot(b.x-j.x,b.y-j.y))[0];if(free){free._jb=j;taken.add(j.ref)}});
+ const now=Date.now();
+ bs.forEach(m=>{if(m._hx0===undefined){m._hx0=m.hx;m._hy0=m.hy}
+  const tx=m._jb?m._jb.x:m._hx0,ty=m._jb?m._jb.y:m._hy0;
+  if(Math.abs(m.hx-tx)>.01||Math.abs(m.hy-ty)>.01){m.hx=tx;m.hy=ty;m.mode='walk'}
+  if(m._jb&&m._jb.k==='o'){const o=m._jb.ref;if(o.pend&&Math.hypot(m.x-tx,m.y-ty)<.45){o.pend=false;o.clear=now+(o.dur||10000);obSave()}}});
+ // por si el constructor no puede llegar (lo noquearon, etc.), la tarea arranca igual
+ OBST.forEach(o=>{if(o.pend&&o.pendAt&&now-o.pendAt>25000){o.pend=false;o.clear=now+(o.dur||10000);obSave()}})}
+setInterval(()=>{if(curSlot&&!raid&&!(typeof GAME_PAUSED!=='undefined'&&GAME_PAUSED)&&!$('#viewVillage').hidden)try{assignBuilders()}catch(e){}},200);
+// el botón ahora manda al constructor; el tiempo corre cuando llega
+(function(){const pnl=$('#bldPanel');pnl.addEventListener('click',e=>{const b=e.target.closest('[data-obx]');if(!b)return;e.stopImmediatePropagation();const o=OBST.find(x=>x.id===b.dataset.obx);if(!o||o.clear||o.pend)return;ac();
+ if(freeBuilders()<1){toast('Sin constructor libre','Esperá a que finalice una obra o sumá un Constructor');sBad();return}const S=obStats(o);if(coins<S.cost){toast('Monedas insuficientes','Cuesta '+S.cost);sBad();return}
+ setCoins(coins-S.cost);o.st=S;o.dur=S.secs*1000;o.pend=true;o.pendAt=Date.now();obSave();sBuy();closeSheets();try{assignBuilders()}catch(e){}toast('Constructor en camino','El trabajo comienza cuando llegue ('+S.secs+' s)')},{capture:true})})();
+(function(){const _op=openObPanel;openObPanel=function(o){_op(o);if(o.pend){const a=$('#bldPanel .bld-act');if(a){const btn=a.querySelector('[data-obx]');const d=document.createElement('div');d.className='actbtn';d.style.cssText='cursor:default;color:var(--gold)';d.textContent='Un constructor está en camino…';if(btn)btn.replaceWith(d);else a.appendChild(d)}}}})();
+(function(){const _d=drawOb;drawOb=function(o){_d(o);if(o.pend&&!o.clear){const x=SX(o.x),y=SY(o.y),s=obSize(o),by=y-TS*(o.t==='tree'?1.7*s:1.0);vctx.fillStyle='rgba(10,24,14,.82)';rr(x-16,by,32,18,9);vctx.fill();drawMini('hammer',x-1,by+9,12)}}})();
+// zona de toque de árboles, rocas y arbustos = su dibujo real (crecen), con mínimo para el dedo
+function obRect(o){const k=o.t==='bush'?'bush':o.t;let kk=k,mb=1;const mm=SPRB[BIOME]&&SPRB[BIOME][k];if(mm&&mm[0]&&sprOK(mm[0])){kk=mm[0];mb=mm[1]||1}
+ const v=bioKey(kk);if(v!==kk&&sprOK(v))kk=v;const S=SPR[kk],s=obSize(o),x=SX(o.x),base=SY(o.y)+(o.t==='tree'?TS*.62:TS*.3);
+ let x0,x1,y0,y1;if(S&&S.w){const q=TS*.8/SPR_PPM*(o.t==='tree'?s:o.t==='rock'?s*1.25:s*1.5)*mb;x0=x-S.ax*q-8;x1=x+(S.w-S.ax)*q+8;y0=base-S.ay*q-6;y1=base+Math.max(TS*.2,(S.h-S.ay)*q)+6}
+ else{x0=x-TS*.6;x1=x+TS*.6;y0=base-TS*1.4;y1=base+TS*.25}
+ const tx0=x0+8,tx1=x1-8,ty0=y0+6,ty1=y1-6;const cx=(x0+x1)/2,cy=(y0+y1)/2;if(x1-x0<48){x0=cx-24;x1=cx+24}if(y1-y0<48){y0=cy-24;y1=cy+24}return {x0,x1,y0,y1,base,tx0,tx1,ty0,ty1}}
+function hitBuilding(wx,wy){const px=(wx-cam.x)*TS,py=(wy-cam.y)*TS;let ob=null,oy=-1e9;
+ let tight=false;OBST.forEach(o=>{if(o.done)return;const r=obRect(o);if(px>=r.x0&&px<=r.x1&&py>=r.y0&&py<=r.y1&&r.base>oy){oy=r.base;ob=o;tight=px>=r.tx0&&px<=r.tx1&&py>=r.ty0&&py<=r.ty1}});
+ if(ob&&tight){ac();openObPanel(ob);return}
+ let best=null,by=-1e9;
+ feat.forEach(f=>{if(f.type==='plaza')return;const k=HITSPR[f.type]||(ROLEOF[f.type]?f.type:null),s=k&&SPR[k];
+  const anc={torre:[.5,1.5],cantera:[.6,1.4],mercado:[.6,1.45],estatua:[.4,1.3],farol:[0,0]}[f.type]||[.6,1.5];const sx=SX(f.x+anc[0]),sy=SY(f.y+anc[1]);let x0,x1,y0,y1;
+  if(s){const v=bioKey(k),S=(v!==k&&sprOK(v))?SPR[v]:s;const lv=f.lvl||1,gs=f.type==='home'?(1.12+Math.min(vlvl,14)*.04):(1+Math.min(lv-1,7)*.07)*(ROLEOF[f.type]?1.1:1),q=TS*.8/SPR_PPM*gs;
+   x0=sx-S.ax*q-10;x1=sx+(S.w-S.ax)*q+10;y0=sy-S.ay*q-6;y1=Math.max(sy+TS*.35,sy+(S.h-S.ay)*q)}
+  else{x0=sx-TS*.9;x1=sx+TS*.9;y0=sy-TS*1.8;y1=sy+TS*.35}
+  if(px>=x0&&px<=x1&&py>=y0&&py<=y1&&sy>by){by=sy;best=f}});
+ if(ob&&(!best||oy>=by-TS*.15)){ac();openObPanel(ob);return}
+ if(best){ac();if(best.type==='consejo')openGov();else openBldPanel(best);return}
+ hitBuildingCore(wx,wy)}
+// tutorial: solo visible dentro de la aldea; si salís al menú, se cierra
+(function(){const _tm=toMenu;toMenu=function(){try{tutoEnd()}catch(e){}return _tm.apply(this,arguments)};
+ setInterval(()=>{const el=document.getElementById('tuto');if(!el)return;const inV=!$('#viewVillage').hidden&&$('#menu').style.display==='none';
+  if($('#menu').style.display!=='none'){tutoEnd();return}el.style.display=inV?'':'none';if(!inV)tutoClear();else{const s=TUTO[TUTO_I];if(s&&s.hl){const h=document.querySelector(s.hl);if(h&&!h.classList.contains('tuto-hl'))h.classList.add('tuto-hl')}}},300)})();
 
 init();
 </script>
