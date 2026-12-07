@@ -1744,6 +1744,78 @@ function hitBuilding(wx,wy){const px=(wx-cam.x)*TS,py=(wy-cam.y)*TS;let ob=null,
  setInterval(()=>{const el=document.getElementById('tuto');if(!el)return;const inV=!$('#viewVillage').hidden&&$('#menu').style.display==='none';
   if($('#menu').style.display!=='none'){tutoEnd();return}el.style.display=inV?'':'none';if(!inV)tutoClear();else{const s=TUTO[TUTO_I];if(s&&s.hl){const h=document.querySelector(s.hl);if(h&&!h.classList.contains('tuto-hl'))h.classList.add('tuto-hl')}}},300)})();
 
+/* ===== v14: estacas (agua sí, naturaleza y casas no; esquinas bien), monstruos que esquivan lo sólido,
+   herramientas a escala, casa de regalo al desbloquear un rol, consumo 1 agua + 1 comida cada 2 min ===== */
+function wetAt(x,y){for(const n of nodes){if(n.type!=='water')continue;const L=lakeR(n),dx=(x-n.x)/(L.rx*1.05),dy=(y-n.y)/(L.ry*1.05);if(dx*dx+dy*dy<1)return true}return false}
+function natureAt(x,y){
+ if(OBST.some(o=>!o.done&&Math.hypot(o.x-x,o.y-y)<1.0))return true;
+ if(nodes.some(n=>(n.type==='tree'||n.type==='rock')&&Math.hypot(n.x-x,n.y-y)<1.1))return true;
+ if(deco.some(d=>(d.type==='tree2'||d.type==='bush')&&Math.hypot(d.x-x,d.y-y)<.8))return true;return false}
+(function(){const _ps=placeStake;placeStake=function(wx,wy){const x=Math.round(wx/GRIDSNAP)*GRIDSNAP,y=Math.round(wy/GRIDSNAP)*GRIDSNAP;
+ const h=blockedAt(x,y);if(h&&h.b){toast('No se puede colocar','Hay una construcción en ese lugar');sBad();return}
+ if(natureAt(x,y)){toast('No se puede colocar','Hay un árbol, una roca o un arbusto en ese lugar');sBad();return}
+ return _ps(wx,wy)}})();
+// empalizada: une vecinas en línea recta; en diagonal solo si no forman una esquina (así no se rellena la diagonal)
+function wallPosts(){const k=walls.map(p=>p.x+','+p.y).join(';')+'|'+nodes.length+'|'+blds.length;if(k===WKEY)return WPOSTS;WKEY=k;WPOSTS=[];
+ const has=(x,y)=>walls.some(p=>Math.abs(p.x-x)<.01&&Math.abs(p.y-y)<.01),G=GRIDSNAP;
+ for(let i=0;i<walls.length;i++)for(let j=i+1;j<walls.length;j++){const a=walls[i],b=walls[j],dx=Math.round((b.x-a.x)/G),dy=Math.round((b.y-a.y)/G);
+  if(Math.abs(dx)>1||Math.abs(dy)>1||(dx===0&&dy===0))continue;
+  if(dx!==0&&dy!==0&&(has(a.x+dx*G,a.y)||has(a.x,a.y+dy*G)))continue;
+  const d=Math.hypot(a.x-b.x,a.y-b.y),n=Math.max(1,Math.round(d/.3));
+  for(let s=1;s<n;s++){const t=s/n,x=a.x+(b.x-a.x)*t,y=a.y+(b.y-a.y)*t;WPOSTS.push({x,y,h:.82+((i*7+j*3+s)%4)*.05,wet:wetAt(x,y)})}}
+ WPOSTS.forEach(p=>{if(p.wet)p.dry=false});return WPOSTS}
+// estaca hundida: la parte de abajo se ve bajo el agua, con un anillo en la superficie
+function drawSunk(wx,wy,mul){const x=SX(wx),y=SY(wy)+5,sink=TS*.16*mul,wl=y-TS*.04;
+ vctx.save();vctx.beginPath();vctx.rect(x-TS,wl-TS*3,TS*2,TS*3);vctx.clip();drawSpr('estaca',x,y+sink,mul);vctx.restore();
+ vctx.save();vctx.beginPath();vctx.rect(x-TS,wl,TS*2,TS);vctx.clip();vctx.globalAlpha=.32;drawSpr('estaca',x,y+sink,mul);vctx.restore();vctx.globalAlpha=1;
+ const w=TS*.17*mul;vctx.strokeStyle='rgba(235,248,255,.6)';vctx.lineWidth=1.3;vctx.beginPath();vctx.ellipse(x,wl,w,w*.38,0,0,7);vctx.stroke();
+ vctx.strokeStyle='rgba(235,248,255,.25)';vctx.beginPath();vctx.ellipse(x,wl,w*1.6+Math.sin(animT*2+wx)*1.5,w*.6,0,0,7);vctx.stroke()}
+(function(){const _ds=drawStake;drawStake=function(p){if(wetAt(p.x,p.y))return drawSunk(p.x,p.y,1);return _ds(p)}})();
+// los postes mojados no los dibuja el paso normal: se dibujan hundidos
+(function(){const _wp=wallPosts;wallPosts=function(){const all=_wp();WALL_WET=all.filter(p=>p.wet);return all.filter(p=>!p.wet)}})();
+let WALL_WET=[];
+(function(){const _oi=obItems;obItems=function(items){_oi(items);WALL_WET.forEach(p=>{if(onScr(p.x,p.y,1.5))items.push({y:p.y,f:()=>drawSunk(p.x,p.y,.72*p.h)})})}})();
+
+// herramientas: mismo tamaño relativo al monstruo con cualquier zoom
+(function(){const _td=toolDraw;toolDraw=function(m,x,y){const k=TS/46;vctx.save();vctx.translate(x,y);vctx.scale(k,k);_td(m,0,0);vctx.restore()}})();
+
+// monstruos: rodean agua, casas, árboles, rocas, arbustos y obstáculos (las estacas se pueden cruzar)
+let SOLIDS=null,SOLIDS_K='';
+function solidsList(){const k=feat.length+'|'+OBST.length+'|'+nodes.length+'|'+deco.length+'|'+blds.length;if(k===SOLIDS_K&&SOLIDS)return SOLIDS;SOLIDS_K=k;
+ SOLIDS=[].concat(nodes.filter(n=>n.type==='water'),
+  feat.filter(f=>f.type!=='plaza'&&f.type!=='farol').map(f=>({x:f.x+.6,y:f.y+.7})),
+  OBST.filter(o=>!o.done).map(o=>({x:o.x,y:o.y})),
+  nodes.filter(n=>n.type==='tree'||n.type==='rock').map(n=>({x:n.x,y:n.y})),
+  deco.filter(d=>d.type==='tree2'||d.type==='bush').map(d=>({x:d.x,y:d.y})));return SOLIDS}
+function routeMon(m){const g={x:m.hx,y:m.hy};let r=null;try{r=routeFromTo({x:m.x,y:m.y},g,solidsList())}catch(e){}
+ m._goal=[g.x,g.y];m._rt=(r&&r.length>1?r.slice(1):[[g.x,g.y]]);m._rt[m._rt.length-1]=[g.x,g.y];m._wp=m._rt.shift();m.hx=m._wp[0];m.hy=m._wp[1]}
+(function(){const _vd=vdraw;vdraw=function(ts){try{if(!raid&&curSlot){let budget=3;
+ for(const m of vmons){if(m.ko>0)continue;
+  const ext=!m._wp||Math.abs(m.hx-m._wp[0])>1e-6||Math.abs(m.hy-m._wp[1])>1e-6;
+  if(ext){if(m.mode==='walk'&&budget>0){budget--;routeMon(m)}else if(m.mode!=='walk'){m._wp=[m.hx,m.hy];m._rt=[];m._goal=[m.hx,m.hy]}continue}
+  if(m._rt&&m._rt.length&&Math.hypot(m.x-m._wp[0],m.y-m._wp[1])<.35){m._wp=m._rt.shift();m.hx=m._wp[0];m.hy=m._wp[1];m.mode='walk'}}}}catch(e){}
+ return _vd(ts)}})();
+// el reparto de constructores compara contra el destino final (no contra el punto intermedio del camino)
+(function(){const _ab=assignBuilders;assignBuilders=function(){vmons.forEach(m=>{if(m.job==='build'&&m._goal){m._hxs=m.hx;m._hys=m.hy;m.hx=m._goal[0];m.hy=m._goal[1]}});
+ _ab();vmons.forEach(m=>{if(m.job==='build'&&m._hxs!==undefined){if(m._goal&&Math.abs(m.hx-m._goal[0])<1e-6&&Math.abs(m.hy-m._goal[1])<1e-6){m.hx=m._hxs;m.hy=m._hys}delete m._hxs;delete m._hys}})}})();
+
+// al desbloquear un rol por primera vez: su casa aparece construida, con un monstruo trabajando
+(function(){const _cu=checkUnlocks;checkUnlocks=function(prevBest){_cu(prevBest);try{let added=[];
+ DROLES.forEach(r=>{if(!(r.unlock>prevBest&&r.unlock<=best))return;const house=ROLEHOUSE[r.k];if(!house||!BTYPES[house])return;
+  const key='mv-rolegift-'+curSlot+'-'+r.k;let given=false;try{given=!!localStorage.getItem(key)}catch(e){}if(given)return;try{localStorage.setItem(key,'1')}catch(e){}
+  if(countType(house)===0)blds.push({type:house,lvl:1});dist[r.k]=Math.max(dist[r.k]||0,1);added.push(BTYPES[house].n)});
+ if(added.length){syncBuildings();clampDist();syncVmons();if($('#sheetRoles')&&typeof renderDist==='function')renderDist();save();
+  setTimeout(()=>toast('¡Nueva construcción!',added.join(' y ')+' lista, con su monstruo trabajando'),1600)}}catch(e){}}})();
+
+// consumo: cada monstruo toma 1 de agua y come 1 de comida cada 2 minutos
+function needs(){if(!vmons.length)return;const n=vmons.length;
+ [['water','water','sed',n/6],['food','food','hambre',n/6]].forEach(([rk,role,cause,per])=>{if(!roleUnlocked(role))return;
+  NEEDACC[rk]+=per;const use=Math.floor(NEEDACC[rk]);if(use<1)return;NEEDACC[rk]-=use;
+  if(res[rk]>=use){res[rk]-=use;NEEDW[rk]=0}
+  else{res[rk]=0;NEEDW[rk]++;
+   if(NEEDW[rk]===1){toast(cause==='sed'?'¡Tus monstruos tienen sed!':'¡Tus monstruos tienen hambre!',(cause==='sed'?'Sin agua: asigná más Aguadores':'Sin comida: asigná más Pescadores')+' o empezarán a morir');sBad();buzz([40,40,40])}
+   else killMonsters(Math.max(1,Math.ceil(vmons.length*.08)),cause)}});updRes()}
+
 init();
 </script>
 </body>
