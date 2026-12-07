@@ -1540,7 +1540,7 @@ html body .studio .logo,html body .studio .sname{display:none}
 // al final la cámara sube y el título aparece desde el horizonte justo donde queda en el menú; después el paisaje
 // se funde con el menú y el título no se mueve.
 (function(){
- const TITLE_AT=8.65;   // segundo del video en que empieza a subir el título
+ const TITLE_AT=9.08;   // segundo del video en que empieza a subir el título
  const sp=document.createElement('div');sp.id='splash';
  sp.innerHTML='<img class="cl" src="img/cartor_logo.webp" alt="Cartor Studios"><div class="ibg" style="background-image:url(intro/poster.jpg)"></div><video playsinline preload="auto" poster="intro/poster.jpg"></video><button class="skip">Saltar ›</button>';
  document.body.appendChild(sp);
@@ -1746,7 +1746,8 @@ function hitBuilding(wx,wy){const px=(wx-cam.x)*TS,py=(wy-cam.y)*TS;let ob=null,
 
 /* ===== v14: estacas (agua sí, naturaleza y casas no; esquinas bien), monstruos que esquivan lo sólido,
    herramientas a escala, casa de regalo al desbloquear un rol, consumo 1 agua + 1 comida cada 2 min ===== */
-function wetAt(x,y){for(const n of nodes){if(n.type!=='water')continue;const L=lakeR(n),dx=(x-n.x)/(L.rx*1.05),dy=(y-n.y)/(L.ry*1.05);if(dx*dx+dy*dy<1)return true}return false}
+function wetAt(x,y){for(const n of nodes){if(n.type!=='water')continue;const L=lakeR(n),dx=(x-n.x)/(L.rx*1.18),dy=(y-n.y)/(L.ry*1.18);if(dx*dx+dy*dy<1)return true}
+ {const dx=(x+13.5)/2.2,dy=(y-12)/1.35;if(dx*dx+dy*dy<1)return true}return false}
 function natureAt(x,y){
  if(OBST.some(o=>!o.done&&Math.hypot(o.x-x,o.y-y)<1.0))return true;
  if(nodes.some(n=>(n.type==='tree'||n.type==='rock')&&Math.hypot(n.x-x,n.y-y)<1.1))return true;
@@ -2019,6 +2020,33 @@ function stakeHP(){return 2+wallLvl()*2}
 (function(){const _er=endRaid;endRaid=function(){const R=raid,real=REAL_RAID,br=(R&&R.broken)||[];_er();
  if(br.length){if(!real){br.forEach(p=>walls.push({x:p.x,y:p.y}))}else setTimeout(()=>toast('Rompieron '+br.length+' estaca'+(br.length>1?'s':''),'Reparalas en el modo Muralla'),2200);
   walls.forEach(w=>{delete w.hp});WKEY='';REACH_K='';save()}else walls.forEach(w=>{delete w.hp})}})();
+
+/* ===== v17: árboles y rocas de recursos y decorativos también responden al toque ===== */
+function decoRemoved(){try{return new Set(JSON.parse(localStorage.getItem('mv-decorm-'+curSlot))||[])}catch(e){return new Set()}}
+function decoKey(d){return Math.round(d.x*10)+','+Math.round(d.y*10)}
+(function(){const _sb=syncBuildings;syncBuildings=function(){const r=_sb.apply(this,arguments);try{const rm=decoRemoved();if(rm.size)deco=deco.filter(d=>!rm.has(decoKey(d)))}catch(e){}return r}})();
+function sprRect(key,x,base,mul){const S=SPR[bioKey?bioKey(key):key]||SPR[key];let x0,x1,y0,y1;
+ if(S&&S.w){const q=TS*.8/SPR_PPM*mul;x0=x-S.ax*q-6;x1=x+(S.w-S.ax)*q+6;y0=base-S.ay*q-4;y1=base+Math.max(TS*.15,(S.h-S.ay)*q)+4}else{x0=x-TS*.5;x1=x+TS*.5;y0=base-TS*1.4;y1=base+TS*.2}
+ const cx=(x0+x1)/2,cy=(y0+y1)/2;if(x1-x0<44){x0=cx-22;x1=cx+22}if(y1-y0<44){y0=cy-22;y1=cy+22}return {x0,x1,y0,y1,base}}
+function natureHit(px,py){let hit=null,hb=-1e9;
+ nodes.forEach(n=>{if(n.type!=='tree'&&n.type!=='rock')return;const x=SX(n.x),y=SY(n.y);const r=n.type==='tree'?sprRect('tree',x,y+TS*.7,.9):sprRect('rock',x,y+TS*.9*.35,1);
+  if(px>=r.x0&&px<=r.x1&&py>=r.y0&&py<=r.y1&&r.base>hb){hb=r.base;hit={kind:'node',n}}});
+ deco.forEach(d=>{if(d.type!=='tree2'&&d.type!=='bush')return;const x=SX(d.x),y=SY(d.y);const r=d.type==='tree2'?sprRect('tree',x,y+TS*.7,.7):sprRect('bush',x,y+TS*.25,1);
+  if(px>=r.x0&&px<=r.x1&&py>=r.y0&&py<=r.y1&&r.base>hb){hb=r.base;hit={kind:'deco',d}}});
+ if(hit)hit.base=hb;return hit}
+function bldFrontAt(px,py){let best=null,by=-1e9;feat.forEach(f=>{if(f.type==='plaza')return;const k=HITSPR[f.type]||(ROLEOF[f.type]?f.type:null),s=k&&SPR[k];if(!s)return;
+ const anc={torre:[.5,1.5],cantera:[.6,1.4],mercado:[.6,1.45],estatua:[.4,1.3],farol:[0,0]}[f.type]||[.6,1.5];const sx=SX(f.x+anc[0]),sy=SY(f.y+anc[1]);const v=bioKey(k),S=(v!==k&&sprOK(v))?SPR[v]:s;
+ const lv=f.lvl||1,gs=f.type==='home'?(1.12+Math.min(vlvl,14)*.04):(1+Math.min(lv-1,7)*.07)*(ROLEOF[f.type]?1.1:1),q=TS*.8/SPR_PPM*gs;
+ if(px>=sx-S.ax*q&&px<=sx+(S.w-S.ax)*q&&py>=sy-S.ay*q&&py<=sy+(S.h-S.ay)*q&&sy>by){by=sy;best=f}});return best?{f:best,by}:null}
+function openNodePanel(n){selBld=null;const tree=n.type==='tree',img=(SPRB[BIOME]&&SPRB[BIOME][n.type]&&SPRB[BIOME][n.type][0])||n.type;
+ $('#bldPanel').innerHTML=`<div class="bld-head"><img class="bi" src="img/${img}.webp" alt="" style="object-fit:contain"><div><h2>${tree?'Árbol de madera':'Roca de piedra'}</h2></div></div><div class="bld-desc">${tree?'Fuente de madera de la aldea. Tus Leñadores trabajan aquí.':'Fuente de piedra de la aldea. Tus Mineros trabajan aquí.'} No se puede quitar.</div><div class="bld-act"><div class="actbtn" style="cursor:default">Trabajando aquí: <b>${vmons.filter(m=>m.node===n).length}</b></div></div>`;openSheet('sheetBld')}
+function decoToObstacle(d){const rm=decoRemoved();rm.add(decoKey(d));try{localStorage.setItem('mv-decorm-'+curSlot,JSON.stringify([...rm]))}catch(e){}
+ deco=deco.filter(x=>x!==d);try{GL.feat=null}catch(e){}const o={id:obNewId(),x:d.x,y:d.y-(d.type==='tree2'?.0:0),t:d.type==='tree2'?'tree':'bush',born:Date.now()-(d.type==='tree2'?25:5)*60000,s0:d.type==='tree2'?.7:.6};OBST.push(o);obSave();SOLIDS_K='';return o}
+(function(){const _hb=hitBuilding;hitBuilding=function(wx,wy){if(PLACE)return _hb(wx,wy);const px=(wx-cam.x)*TS,py=(wy-cam.y)*TS;
+ // los obstáculos tienen prioridad (ya los maneja el toque normal)
+ if(OBST.some(o=>{if(o.done)return false;const r=obRect(o);return px>=r.tx0&&px<=r.tx1&&py>=r.ty0&&py<=r.ty1}))return _hb(wx,wy);
+ const nh=natureHit(px,py);if(nh){const bf=bldFrontAt(px,py);if(!bf||nh.base>=bf.by){ac();if(nh.kind==='node')openNodePanel(nh.n);else openObPanel(decoToObstacle(nh.d));return}}
+ return _hb(wx,wy)}})();
 
 init();
 </script>
