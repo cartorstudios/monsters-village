@@ -28,6 +28,9 @@ jobs:
       - name: Install dependencies
         run: npm install
 
+      - name: Fecha de compilación (para el aviso de actualización)
+        run: sed -i "s/__BUILD_TIME__/$(date +%s)000/" www/index.html
+
       - name: Add / sync Android platform
         run: |
           npx cap add android || true

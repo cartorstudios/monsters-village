@@ -25,6 +25,7 @@ jobs:
           rm -rf desktop/app
           cp -r www desktop/app
           cp desktop/build/icon.png desktop/app/icon.png
+          sed -i "s/__BUILD_TIME__/$(date +%s)000/" desktop/app/index.html
 
       - name: Instalar y compilar .exe
         working-directory: desktop

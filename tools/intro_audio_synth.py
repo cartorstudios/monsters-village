@@ -33,7 +33,7 @@ while tcur<D-0.6:
 m=read('music.wav')[:N]
 if len(m)<N: m=np.vstack([m,np.zeros((N-len(m),2),np.float32)])
 fade=np.clip(t/2.5,0,1)**1.5; swell=1+0.4*np.clip((t-8.70)/1.0,0,1)
-out+=m*(0.24*fade*swell)[:,None]
+# (sin música: la canción la reproduce el juego, una sola y continua hasta el menú)
 # campanitas del título (8.67 s)
 for k,(f,dt) in enumerate([(1046.5,0),(1318.5,.09),(1568,.18),(2093,.30)]):
     i=int((9.10+dt)*SR); n=min(int(2.2*SR),N-i); tt=np.arange(n)/SR
