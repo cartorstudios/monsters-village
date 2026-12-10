@@ -341,7 +341,7 @@ let BASE_TS=46,zoom=1,TS=46,VIEW_W=8,VIEW_H=10;let cam={x:-4,y:-5},camInit=false
 function countType(t){return blds.filter(b=>b.type===t&&!b.building).length}
 function sumLvl(t){return blds.filter(b=>b.type===t&&!b.building).reduce((a,b)=>a+(b.lvl||1),0)}
 function roleCap(k){return countType(ROLEHOUSE[k])}
-function builders(){return vmons.filter(m=>m.job==='build'&&!m.ko).length}
+function builders(){return vmons.filter(m=>m.job==='build'&&!(m.ko>0)).length}
 function activeJobs(){return blds.filter(b=>b.building||b.upg).length}
 function freeBuilders(){return builders()-activeJobs()}
 function capOf(k){const n=blds.length,l=vlvl;if(k==='coin')return 6000+n*700+l*1200;if(k==='water'||k==='food')return 2000+n*180+l*300;return 2500+n*260+l*450}
@@ -2201,7 +2201,8 @@ function activeJobs(){const now=Date.now();return blds.filter(b=>b.building||b.u
 function builderJobs(){const now=Date.now(),J=[];
  blds.forEach(b=>{if((b.building&&b.building>now)||(b.upg&&b.upg>now)||(b.repair&&b.repair>now))J.push({k:'b',ref:b,x:(b.px||0)+1.45,y:(b.py||0)+1.8})});
  OBST.forEach(o=>{if(!o.done&&(o.pend||o.clear))J.push({k:'o',ref:o,x:o.x+.6,y:o.y+.5})});return J}
-setInterval(()=>{if(!curSlot)return;const now=Date.now();let done=[];blds.forEach(b=>{if(b.ruin&&b.repair&&b.repair<=now){b.ruin=false;b.repair=null;done.push(BTYPES[b.type].n)}});
+setInterval(()=>{if(!curSlot)return;const now=Date.now();let done=[];blds.forEach(b=>{if(!b.ruin&&b.repair)b.repair=null;if(b.ruin&&b.repair&&b.repair<=now){b.ruin=false;b.repair=null;done.push(BTYPES[b.type].n)}});
+ feat.forEach(f=>{const b=f.ci!=null?blds[f.ci]:null;if(f.ruin&&b&&!b.ruin){f.ruin=false;f.repair=null}});
  if(done.length){syncBuildings();syncVmons();try{renderDist()}catch(e){}save();sLevel&&sLevel();toast(done.length===1?done[0]+' reparada':'Construcciones reparadas','Ya funciona de nuevo · asigná sus monstruos en Roles')}},1000);
 
 // ---------- roles: asignar cuesta monedas; sacar a uno da un crédito para reasignarlo gratis ----------
@@ -2307,8 +2308,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('#sheetBuild [dat
 // y si te quedás sin constructores en medio de una obra, la obra se frena
 (function(){let last=Date.now();setInterval(()=>{const now=Date.now(),dt=now-last;last=now;if(dt<=0||dt>5000||!blds||!curSlot)return;
  const jobs=[];blds.forEach(b=>{['building','upg','repair'].forEach(k=>{if(b[k]&&b[k]>now)jobs.push({o:b,k})})});(typeof OBST!=='undefined'?OBST:[]).forEach(o=>{if(o.clear&&o.clear>now)jobs.push({o,k:'clear'});if(o.pend&&o.pendAt)jobs.push({o,k:'pendAt'})});
- if(!jobs.length)return;jobs.sort((a,b)=>a.o[a.k]-b.o[b.k]);const n=builders();let moved=false;
- jobs.forEach((j,i)=>{if(i>=n){j.o[j.k]+=dt;moved=true}});if(moved&&Math.random()<.02){try{save();obSave()}catch(e){}}},1000)})();
+ if(!jobs.length)return;if(vmons.some(m=>m.job==='build'))return;let moved=false;
+ jobs.forEach(j=>{j.o[j.k]+=dt;moved=true});if(moved&&Math.random()<.02){try{save();obSave()}catch(e){}}},1000)})();
 
 // mover construcciones pagando oro
 function moveCost(b){return Math.round((20+8*vlvl+6*((b.lvl||1)-1))*econMul('coin'))}
