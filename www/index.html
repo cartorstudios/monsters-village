@@ -28,6 +28,9 @@ h1,h2{font-family:var(--disp);margin:0;line-height:1.05}
 .shop-item.rec:hover .recb::after{opacity:1;transform:none}
 @keyframes recbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 .shop-item.bought{opacity:.55}
+
+#raidCancel{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 116px);z-index:80;background:rgba(20,10,10,.82);color:#fff;border:2px solid #e8675f;border-radius:999px;padding:8px 16px;font-family:var(--disp);font-weight:800;font-size:14px;box-shadow:0 3px 0 rgba(0,0,0,.35)}
+#tuto .bk{background:transparent;color:#6b5d42;border:2px solid #d9ccb0}
 </style>
 </head>
 <body>
@@ -824,7 +827,7 @@ function buildRaid(){const atk=raidSize()+1+Math.floor(Math.random()*2);const cx
  return {t:0,phase:'fight',ft:0,enemies,shots:[],fx:[],floats:[],burn:new Map(),killed:0,stolen:{coin:0,wood:0,stone:0,food:0},ko:0,fireT:.4,atk}}
 function doRaid(){if(raid)return;if(Date.now()<shieldUntil){toast('Escudo activo','El ataque fue bloqueado');sLevel();return}
  raidSnap={coins,res:Object.assign({},res)};raid=buildRaid();vmons.forEach(m=>{m.mode='walk';m.ko=0;m.hx0=m.hx;m.hy0=m.hy});
- $('#raidBanner').hidden=false;$('#raidBanner').textContent='¡Ataque de diablitos! (simulacro: los recursos se restituyen al finalizar)';sBoom();noise(.7,0,.6,260,.6);buzz([30,60,30]);battleMusic(true)}
+ $('#raidBanner').hidden=false;$('#raidBanner').textContent='¡Ataque de diablitos! (simulacro: lo que roben se devuelve al terminar)';sBoom();noise(.7,0,.6,260,.6);buzz([30,60,30]);battleMusic(true)}
 function hurt(e,dmg,fx,fy){if(e.dead||e.gone)return;e.hp-=dmg;e.flash=.16;const a=Math.atan2(e.y-fy,e.x-fx);e.x+=Math.cos(a)*.25;e.y+=Math.sin(a)*.25;tone(320,.07,0,'square',.1);noise(.08,0,.3,1200,1);
  if(e.hp<=0){e.dead=true;raid.killed++;for(let k=0;k<10;k++)addFx('poof',e.x,e.y-.4,{vx:(Math.random()-.5)*3,vy:(Math.random()-.5)*2-1,r:.12+Math.random()*.12});tone(520,.1,0,'triangle',.14);tone(260,.25,.06,'sawtooth',.08);
   if(e.carry){const c=e.carry;if(c.k==='coin')setCoins(coins+c.amt);else{res[c.k]+=c.amt;updRes()}raid.stolen[c.k]-=c.amt;raid.floats.push({x:e.x,y:e.y-1,t:0,txt:'+'+c.amt,k:c.k,good:true});e.carry=null}}}
@@ -2519,6 +2522,51 @@ setInterval(()=>{if(!PLACE_DRAG||!PLACE||!PLACE_DRAG.edge)return;const [ex,ey]=P
 
 (function(){const _st=placeStart;placeStart=function(){const r=_st.apply(this,arguments);if(PLACE){const h=document.getElementById('camHint');if(h)h.style.visibility='hidden'}return r}})();
 (function(){const _pe=placeEnd;placeEnd=function(){const r=_pe.apply(this,arguments);const h=document.getElementById('camHint');if(h)h.style.visibility='';return r}})();
+
+
+/* ===== v30: en los ataques los monstruos corren a esconderse, simulacro justo y cancelable, tutorial con "Atrás" ===== */
+// refugio: la casa de su rol más cercana que no se esté quemando (si no hay, cualquier construcción en pie)
+function burntNow(f){if(!raid||!raid.burn)return false;const b=raid.burn.get(f);return !!(b&&b.i>=1)}
+function shelterFor(m){const own=ROLEHOUSE[m.job],ok=f=>f.type!=='plaza'&&f.type!=='farol'&&!f.ruin&&!f.building&&!burntNow(f);
+ let best=null,bd=1e9;const pick=L=>{L.forEach(f=>{const d=Math.hypot(f.x+.6-m.x,f.y+1.6-m.y);if(d<bd){bd=d;best=f}})};
+ pick(feat.filter(f=>f.type===own&&ok(f)));if(!best)pick(feat.filter(ok));return best}
+function hideable(m){return m.job!=='guard'}
+(function(){const _dv=drawVmon;drawVmon=function(m){if(raid&&m.hidden)return;return _dv.apply(this,arguments)}})();
+(function(){const _ri=raidItems;raidItems=function(items,dt){const R=raid;if(!R)return _ri(items,dt);const real=REAL_RAID&&!REPLAY;
+ // los que están escondidos: si se quema su casa, salen corriendo a otro refugio
+ vmons.forEach(m=>{if(!hideable(m))return;if(m.hidden&&m.shel&&burntNow(m.shel)){m.hidden=false;m.x=m.shel.x+.6;m.y=m.shel.y+1.7;m.shel=null;m.panic=1.2;
+  for(let k=0;k<5;k++)addFx('poof',m.x,m.y-.3,{vx:(Math.random()-.5)*2,vy:-1-Math.random(),r:.12})}
+  if(!m.hidden&&(!m.shel||burntNow(m.shel)||m.shel.ruin))m.shel=shelterFor(m)});
+ const hid=vmons.filter(m=>m.hidden),all=vmons;vmons=all.filter(m=>!m.hidden);
+ const before=new Map();vmons.forEach(m=>{if(hideable(m))before.set(m,[m.x,m.y,m.ko>0])});
+ let out;try{out=_ri(items,dt)}finally{const now=vmons;vmons=all.filter(m=>now.includes(m)||hid.includes(m))}
+ // los que corren: van a su refugio; si un diablito los agarra antes de llegar, mueren (en el simulacro solo quedan noqueados)
+ before.forEach(([x,y,wasKo],m)=>{if(!vmons.includes(m))return;
+  if(m.ko>0&&!wasKo){if(real&&m.job!=='build'){ghosts.push({x:m.x,y:m.y,t:0,cause:'ataque'});dist[m.job]=Math.max(0,(dist[m.job]||0)-1);vmons.splice(vmons.indexOf(m),1);R.monDead=(R.monDead||0)+1;try{sBad()}catch(e){}return}
+   return}
+  if(m.ko>0)return;m.x=x;m.y=y;const f=m.shel;if(!f){m.ph+=dt*8;return}
+  const tx=f.x+.6,ty=f.y+1.6,dx=tx-m.x,dy=ty-m.y,d=Math.hypot(dx,dy),sp=(m.panic>0?3.6:3.0)*dt;m.panic=Math.max(0,(m.panic||0)-dt);
+  if(d<.35){m.hidden=true;m.x=tx;m.y=ty}else{m.x+=dx/d*Math.min(sp,d);m.y+=dy/d*Math.min(sp,d);m.face=dx<0?-1:1;m.ph+=dt*16}});
+ // si todos los diablitos quedan trabados (por ejemplo contra la muralla), el ataque no se estira para siempre
+ if(raid){const live=raid.enemies.filter(e=>!e.dead&&!e.gone);const sum=live.reduce((a,e)=>a+e.x+e.y,0);raid._stT=(raid._stT||0)+dt;
+  if(raid._stT>12){if(Math.abs(sum-(raid._stS||0))<.4*Math.max(1,live.length)&&raid.phase==='fight'){raid.phase='flee';raid.allBurnt=true;live.forEach(e=>e.st='run')}raid._stT=0;raid._stS=sum}
+  if((raid.T2||0)>150&&raid.phase==='fight'){raid.phase='flee';raid.allBurnt=true;live.forEach(e=>e.st='run')}}
+ return out}})();
+// al terminar: todos salen de su refugio; en un ataque real avisa cuántos atraparon
+(function(){const _er=endRaid;endRaid=function(){const R=raid,real=REAL_RAID&&!REPLAY;
+ // simulacro: se devuelve solo lo que robaron; lo que gastaste durante el simulacro (por ejemplo, estacas nuevas) no se reintegra
+ if(R&&REPLAY&&raidSnap)raidSnap={coins,res:Object.assign({},res)};
+ else if(R&&!real&&raidSnap){const st=R.stolen||{};raidSnap={coins:coins+Math.max(0,st.coin||0),res:Object.assign({},res,{wood:res.wood+Math.max(0,st.wood||0),stone:res.stone+Math.max(0,st.stone||0),food:res.food+Math.max(0,st.food||0)})}}
+ if(R&&R.broken&&!real)R.broken=R.broken.filter(p=>!walls.some(w=>w.x===p.x&&w.y===p.y));
+ const md=R&&R.monDead||0;let r;try{r=_er.apply(this,arguments)}finally{vmons.forEach(m=>{m.hidden=false;m.shel=null;m.panic=0})}
+ if(real&&md>0){setTimeout(()=>toast('Atraparon a '+md+(md>1?' monstruos':' monstruo'),'No llegaron a esconderse a tiempo'),2600);try{renderDist()}catch(e){}save()}return r}})();
+// botón para cancelar un simulacro o saltar una repetición
+(function(){const b=document.createElement('button');b.id='raidCancel';b.hidden=true;b.textContent='✕ Cancelar simulacro';document.body.appendChild(b);
+ b.addEventListener('click',e=>{e.stopPropagation();if(!raid||(REAL_RAID&&!REPLAY))return;try{ac()}catch(_){}endRaid();toast(REPLAY?'Repetición terminada':'Simulacro cancelado','')});
+ setInterval(()=>{const show=!!raid&&!(REAL_RAID&&!REPLAY)&&!$('#viewVillage').hidden;if(b.hidden===show){b.hidden=!show}if(show)b.textContent=REPLAY?'✕ Saltar repetición':'✕ Cancelar simulacro'},250)})();
+// tutorial: botón para volver al paso anterior
+(function(){const _tr=tutoRender;tutoRender=function(){_tr.apply(this,arguments);const el=document.getElementById('tuto');if(!el||TUTO_I<1)return;const nx=el.querySelector('.nx');if(!nx||el.querySelector('.bk'))return;
+ const bk=document.createElement('button');bk.className='bk';bk.textContent='‹ Atrás';nx.parentNode.insertBefore(bk,nx);bk.onclick=()=>{try{ac();tone(520,.05,0,'triangle',.07)}catch(e){}TUTO_I=Math.max(0,TUTO_I-1);tutoRender()}}})();
 
 init();
 </script>
