@@ -1874,7 +1874,7 @@ function spotOK(x,y,ignoreIdx,futureCount){const water=genWaterFor(futureCount),
  if([[.6,.7],[.1,.2],[1.2,.2],[.1,1.3],[1.2,1.3]].some(([a,c])=>natureAt(x+a,y+c)))return 'Hay árboles, rocas o arbustos en ese lugar: solo se construye sobre pasto';
  if(OBST.some(o=>!o.done&&Math.hypot(o.x-(x+.6),o.y-(y+.7))<1.7))return 'Hay árboles o rocas en ese lugar';
  if(walls.some(p=>Math.hypot(p.x-(x+.6),p.y-(y+.7))<1.7))return 'Hay estacas en ese lugar';
- if(Math.hypot(x,y)>30)return 'Demasiado lejos de la aldea';
+ if(Math.hypot(x,y)>60||(Math.hypot(x,y)>30&&!feat.some(f=>f.type!=='plaza'&&(f.ci==null||f.ci!==ignoreIdx)&&Math.hypot(f.x-x,f.y-y)<9)))return 'Demasiado lejos de la aldea';
  if(!reachable(x+.6,y+.7)||!reachable(x+.6,y+1.5))return 'Queda fuera de la muralla';
  return ''}
 function genWaterFor(n){const save=blds.length;if(n==null)return genWater();const fake=blds.slice();while(fake.length<n)fake.push({});const keep=blds;blds=fake;try{return genWater()}finally{blds=keep}}
@@ -2506,12 +2506,12 @@ let PLACE_DRAG=null;
   if(PLACE_DRAG&&PLACE){e.stopImmediatePropagation();const nx=Math.round((wx+PLACE_DRAG.ox)*2)/2,ny=Math.round((wy+PLACE_DRAG.oy)*2)/2,now=performance.now();
    const v=(p.x-PLACE_DRAG.lx)/Math.max(8,now-PLACE_DRAG.lt)*1000;PLACE.vx=(PLACE.vx||0)*.6+v*.4;PLACE_DRAG.lx=p.x;PLACE_DRAG.lt=now;PLACE_DRAG.moved=true;
    if(nx!==PLACE.x||ny!==PLACE.y){PLACE.x=nx;PLACE.y=ny;placeUpd();try{tone(PLACE.err?240:560,.025,0,'triangle',.035)}catch(_){}}
-   PLACE_DRAG.edge=[p.x<vW*.12?-1:p.x>vW*.88?1:0,p.y<vH*.15?-1:p.y>vH*.75?1:0]}},{capture:true});
+   PLACE_DRAG.edge=[p.x<vW*.16?-(1-p.x/(vW*.16)):p.x>vW*.84?(p.x-vW*.84)/(vW*.16):0,p.y<vH*.18?-(1-p.y/(vH*.18)):p.y>vH*.72?(p.y-vH*.72)/(vH*.18):0]}},{capture:true});
  const up=e=>{pts=Math.max(0,pts-1);if(STK){if(STK.moved)STK_T=performance.now();STK=null}
-  if(PLACE_DRAG){const moved=PLACE_DRAG.moved;PLACE_DRAG=null;if(moved){e.stopImmediatePropagation();if(PLACE){PLACE.vx=0;PLACE.drop=performance.now();camAnim={fx:cam.x,fy:cam.y,tx:PLACE.x+.6-VIEW_W/2,ty:PLACE.y+1-VIEW_H/2,t:0,dur:.5}}}}};
+  if(PLACE_DRAG){const moved=PLACE_DRAG.moved;PLACE_DRAG=null;if(moved){e.stopImmediatePropagation();if(PLACE){PLACE.vx=0;PLACE.drop=performance.now()}}}};
  c.addEventListener('pointerup',up,{capture:true});c.addEventListener('pointercancel',up,{capture:true})})();
 // borde de pantalla: mientras arrastrás la construcción, la cámara avanza con ella
-setInterval(()=>{if(!PLACE_DRAG||!PLACE||!PLACE_DRAG.edge)return;const [ex,ey]=PLACE_DRAG.edge;if(!ex&&!ey)return;cam.x+=ex*.18;cam.y+=ey*.18;PLACE.x=Math.round((PLACE.x+ex*.18)*2)/2;PLACE.y=Math.round((PLACE.y+ey*.18)*2)/2;placeUpd()},30);
+setInterval(()=>{if(!PLACE_DRAG||!PLACE||!PLACE_DRAG.edge)return;const [ex,ey]=PLACE_DRAG.edge;if(!ex&&!ey)return;const k=e=>Math.sign(e)*(.12+.5*Math.min(1,Math.abs(e)));const dx=ex?k(ex):0,dy=ey?k(ey):0;cam.x+=dx;cam.y+=dy;camAnim=null;PLACE_DRAG.ox+=0;PLACE.x=Math.round((PLACE.x+dx)*2)/2;PLACE.y=Math.round((PLACE.y+dy)*2)/2;placeUpd()},30);
 // dibujo: grilla suave alrededor y efecto de papel que se dobla
 (function(){const _oi=obItems;obItems=function(items){const n0=items.length;_oi(items);if(!PLACE||items.length<=n0)return;const P=PLACE;let it=null;for(let q=items.length-1;q>=n0;q--){if(Math.abs(items[q].y-(P.y+1.6))<1e-9){it=items[q];break}}if(!it)return;const g=it.f;
  P.bend=P.bend||0;P.bv=P.bv||0;
@@ -2578,6 +2578,59 @@ function wetNear(x,y){return wetAt(x,y)||wetAt(x+.45,y)||wetAt(x-.45,y)||wetAt(x
  try{GL.feat=null}catch(e){}}catch(e){console.error(e)}return r}})();
 
 setInterval(()=>{if(!curSlot||typeof OBST==='undefined')return;const n0=OBST.length;OBST=OBST.filter(o=>o.clear||o.pend||(!wetNear(o.x,o.y)&&!blockedAt(o.x,o.y)));if(OBST.length!==n0){try{obSave()}catch(e){}}},3000);
+
+
+/* ===== v32: construcciones que nunca quedan invisibles, agarrar monstruos por el aire, recolección automática (premium),
+   más estacas, mover sin que la cámara se escape, límite de distancia según tus construcciones ===== */
+// 1) copias escaladas de los sprites: si salieron en blanco (imagen sin decodificar o memoria liberada) no se guardan
+sprCanvas=function(s,dw,dh){const tr=vctx.getTransform(),sc=Math.hypot(tr.a,tr.b),pw=Math.max(1,Math.round(dw*sc)),ph=Math.max(1,Math.round(dh*sc));
+ if(ZOOMING()||pw>2600||ph>2600)return s.img;if(!s.cache)s.cache=new Map();const key=pw+'x'+ph;let c=s.cache.get(key);if(c)return c;
+ if(s.cache.size>6)s.cache.clear();c=document.createElement('canvas');c.width=pw;c.height=ph;const o=c.getContext('2d');o.imageSmoothingEnabled=true;o.imageSmoothingQuality='high';o.drawImage(s.img,0,0,pw,ph);
+ let ok=false;try{const row=o.getImageData(0,ph>>1,pw,1).data;for(let i=3;i<row.length;i+=4)if(row[i]>0){ok=true;break}}catch(e){ok=true}
+ if(!ok)return s.img;s.cache.set(key,c);return c};
+function clearSprCaches(){try{for(const k in SPR){const s=SPR[k];if(s&&s.cache)s.cache.clear()}}catch(e){}}
+(function(){const _ss=startSlot;startSlot=function(){clearSprCaches();return _ss.apply(this,arguments)}})();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)clearSprCaches()});
+(function(){const _gr=gameResume;gameResume=function(){clearSprCaches();return _gr.apply(this,arguments)}})();
+
+// 2) agarrar a cualquier monstruo, llevarlo por el aire (se dobla como papel) y soltarlo: cae, rebota y vuelve a su trabajo
+let GRAB=null;
+function monAt(sx,sy){let best=null,bd=TS*.75;vmons.forEach(m=>{if(m.ko>0||m.hidden)return;const d=Math.hypot(SX(m.x)-sx,SY(m.y)-TS*.35-sy);if(d<bd){bd=d;best=m}});return best}
+(function(){const c=$('#vcanvas');if(!c)return;let cand=null,pts=0;
+ c.addEventListener('pointerdown',e=>{pts++;if(pts>1){cand=null;if(GRAB)dropMon();return}if(raid||PLACE||wallMode)return;const p=vxy(e),m=monAt(p.x,p.y);cand=m?{m,sx:p.x,sy:p.y}:null},{capture:true});
+ c.addEventListener('pointermove',e=>{const p=vxy(e);if(cand&&!GRAB&&Math.hypot(p.x-cand.sx,p.y-cand.sy)>8){const m=cand.m;GRAB={m,lx:p.x,ly:p.y,lt:performance.now()};m.air={z:0,vz:0,vx:0,vy:0,bend:0,bv:0,held:true,land:0,px:m.x,py:m.y};try{tone(700,.06,0,'triangle',.08);buzz(8)}catch(_){}}
+  if(!GRAB)return;e.stopImmediatePropagation();const m=GRAB.m,A=m.air,now=performance.now(),dt=Math.max(8,now-GRAB.lt)/1000;
+  const wx=cam.x+p.x/TS,wy=cam.y+p.y/TS;A.vx=A.vx*.5+((p.x-GRAB.lx)/TS/dt)*.5;A.vy=A.vy*.5+((p.y-GRAB.ly)/TS/dt)*.5;GRAB.lx=p.x;GRAB.ly=p.y;GRAB.lt=now;
+  A.z=1.1;A.px=wx;A.py=wy+1.1},{capture:true});
+ const up=e=>{pts=Math.max(0,pts-1);cand=null;if(GRAB){e.stopImmediatePropagation();dropMon()}};
+ c.addEventListener('pointerup',up,{capture:true});c.addEventListener('pointercancel',up,{capture:true})})();
+function dropMon(){if(!GRAB)return;const A=GRAB.m.air;A.held=false;A.vz=0;A.vx=Math.max(-9,Math.min(9,A.vx))*.6;A.vy=Math.max(-9,Math.min(9,A.vy))*.6;GRAB=null}
+(function(){const _dv=drawVmon;drawVmon=function(m){const A=m.air;if(!A)return _dv.apply(this,arguments);const dt=1/60;m.x=A.px;m.y=A.py;
+ if(!A.held&&A.z>0){A.vz-=22*dt;A.z+=A.vz*dt;A.px+=A.vx*dt;A.py+=A.vy*dt;A.vx*=.985;A.vy*=.985;
+  if(A.z<=0){A.z=0;A.land=performance.now();if(wetAt(A.px,A.py)){const h=shelterFor(m);if(h){A.px=h.x+.6;A.py=h.y+1.9}}const imp=Math.min(1,-A.vz/14);for(let k=0;k<8;k++)addFx('poof',A.px+(Math.random()-.5)*.6,A.py,{vx:(Math.random()-.5)*2.4,vy:-.4-Math.random()*.6,r:.14+Math.random()*.1});
+   try{noise(.18,0,.35*imp+.1,420,1);tone(140,.12,0,'sine',.14);buzz([18])}catch(e){}}}
+ if(A.held){m.wt=0;m.mode='walk'}
+ const tgt=Math.max(-.5,Math.min(.5,-A.vx*.05));A.bv+=(tgt-A.bend)*.25;A.bv*=.8;A.bend+=A.bv;if(!A.held)A.vx*=A.z>0?1:.8;
+ m.x=A.px;m.y=A.py;const sq=A.land?Math.max(0,1-(performance.now()-A.land)/420):0,x=SX(m.x),y=SY(m.y),zp=A.z*TS;
+ if(zp>0){vctx.save();vctx.fillStyle=`rgba(0,0,0,${.22-Math.min(.14,A.z*.05)})`;vctx.beginPath();vctx.ellipse(x,y,TS*.3*(1-Math.min(.5,A.z*.15)),TS*.1,0,0,7);vctx.fill();vctx.restore()}
+ const sy=1+Math.sin(sq*Math.PI*2.5)*sq*-.28,sx=1-Math.sin(sq*Math.PI*2.5)*sq*-.2;
+ vctx.save();vctx.translate(x,y-zp);vctx.transform(sx,0,A.bend,sy,0,0);vctx.translate(-x,-y);const r=_dv.apply(this,arguments);vctx.restore();
+ if(!A.held&&A.z<=0&&sq<=0){m.air=null;m.mode='walk'}return r}})();
+
+// 3) recolección automática (premium, 0,99): los globitos llenos se recolectan solos
+PREMIUM.push({id:'autocollect',n:'Recolección automática',price:'US$ 0,99',ico:'hammer',desc:()=>'Cuando un globito se llena, se recolecta solo (también mientras no estás)'});
+setInterval(()=>{if(!curSlot||raid||inMenu()||!isBought('autocollect'))return;feat.forEach(f=>{const b=f.ci!=null?blds[f.ci]:null;if(b&&PROD[b.type]&&!b.ruin&&!b.building&&(b.store||0)>=prodCap(b)-.5)collectBubble(f,true)})},2000);
+(function(){const _og=offlineGot;offlineGot=function(el){const g=_og(el);if(isBought('autocollect'))blds.forEach(b=>{const P=PROD[b.type];if(!P||b.ruin||b.building)return;const k=P.k,mins=el/60,made=Math.round(P.r*(b.lvl||1)*govMul(k)*mins);g[k]=(g[k]||0)+Math.max(0,made-prodCap(b))});return g}})();
+
+// 4) estacas: más por nivel y el contador se actualiza al poner o quitar
+maxStakes=function(){return 30+vlvl*10};
+function stakeHint(){const h=$('#camHint');if(h&&wallMode&&!WALL_UP)h.textContent=(wallDel?'Tocá o arrastrá para quitar estacas':'Tocá o arrastrá para clavar estacas')+' · '+walls.length+'/'+maxStakes()}
+(function(){const _p=placeStake;placeStake=function(){const r=_p.apply(this,arguments);stakeHint();return r}})();
+(function(){const _d=deleteStake;deleteStake=function(){const r=_d.apply(this,arguments);stakeHint();return r}})();
+(function(){const _t=toggleWall;toggleWall=function(){const r=_t.apply(this,arguments);setTimeout(stakeHint,80);return r}})();
+
+// 5) mover/arrastrar: la cámara no se va a otro lado; en el borde avanza más rápido cuanto más cerca del borde
+(function(){const _mv=$('#bldPanel');_mv.addEventListener('click',e=>{if(e.target.closest('[data-move]'))setTimeout(()=>{if(PLACE&&PLACE.move!=null)camAnim=null},0)},{capture:false})})();
 
 init();
 </script>
