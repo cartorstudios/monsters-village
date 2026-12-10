@@ -2024,7 +2024,7 @@ function showOfflineReport(rep){if(!curSlot||$('#viewVillage').hidden)return;LAS
  let el=document.getElementById('offrep');if(!el){el=document.createElement('div');el.id='offrep';document.body.appendChild(el)}
  el.innerHTML=`<div class="box"><h2>Resumen de la aldea</h2><div class="sub">Tiempo transcurrido: ${h?h+' h ':''}${mn} min${rep.t>8*3600?' (se calculan hasta 8 h)':''}</div>
  <div class="sec"><b>Producción</b><br>${prod}</div>
- <div class="sec"><b>Consumo</b><br>${svgIcon('water','ci')}${rep.used.water||0} de agua · ${svgIcon('fish','ci')}${rep.used.food||0} de comida${deadT}</div>
+ <div class="sec"><b>Consumo</b><br>${svgIcon('water','ci')}${rep.used.water||0} de agua · ${svgIcon('fish','ci')}${rep.used.food||0} de comida${deadT}<br><small style="opacity:.8">Balance: agua ${((rep.got.water||0)-(rep.used.water||0))>=0?'+':''}${(rep.got.water||0)-(rep.used.water||0)} · comida ${((rep.got.food||0)-(rep.used.food||0))>=0?'+':''}${(rep.got.food||0)-(rep.used.food||0)}</small></div>
  <div class="sec"><b>Ataques</b>${raidsT}${rep.ruins&&rep.ruins.length?'<div class="bad">Quedaron en ruinas: '+rep.ruins.join(', ')+(rep.ruinDead?' · murieron '+rep.ruinDead+' monstruos que vivían ahí':'')+'</div>':''}</div>
  <div class="btns">${rep.raids.length?'<button class="rp">▶ Ver repetición</button>':''}<button class="ct">Continuar</button></div></div>`;
  el.querySelector('.ct').onclick=()=>el.remove();const rp=el.querySelector('.rp');if(rp)rp.onclick=()=>{el.remove();playReplay()}}
@@ -2697,6 +2697,10 @@ followCam=function(){};
  c.addEventListener('pointerdown',e=>{const p=vxy(e);P.set(e.pointerId,p);if(P.size===2){const a=[...P.values()];mid={x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2}}},{capture:true});
  c.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;P.set(e.pointerId,vxy(e));if(P.size===2&&mid){const a=[...P.values()],m={x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2};cam.x-=(m.x-mid.x)/TS;cam.y-=(m.y-mid.y)/TS;camAnim=null;mid=m}},{capture:true});
  const up=e=>{P.delete(e.pointerId);if(P.size<2)mid=null};c.addEventListener('pointerup',up,{capture:true});c.addEventListener('pointercancel',up,{capture:true})})();
+
+/* ===== v34: si la PC o el celular se suspenden sin aviso (tapa cerrada, pantalla bloqueada), el tiempo perdido se calcula igual ===== */
+(function(){let tick=Date.now();setInterval(()=>{const now=Date.now();if(GAME_PAUSED||!curSlot||inMenu()){tick=now;return}
+ if(now-tick>120000){try{lastSeen=tick;offlineCatchup();syncVmons();try{renderDist()}catch(e){}updRes();save()}catch(e){console.error(e)}}tick=now},5000)})();
 
 init();
 </script>
