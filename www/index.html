@@ -31,6 +31,13 @@ h1,h2{font-family:var(--disp);margin:0;line-height:1.05}
 
 #raidCancel{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 116px);z-index:80;background:rgba(20,10,10,.82);color:#fff;border:2px solid #e8675f;border-radius:999px;padding:8px 16px;font-family:var(--disp);font-weight:800;font-size:14px;box-shadow:0 3px 0 rgba(0,0,0,.35)}
 #tuto .bk{background:transparent;color:#6b5d42;border:2px solid #d9ccb0}
+
+.offerpop{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 108px);transform:translate(-50%,140%);opacity:0;z-index:90;display:flex;align-items:center;gap:10px;background:#fffaf0;color:#3a2b14;border:3px solid #86c96b;border-radius:18px;padding:8px 10px 8px 8px;box-shadow:0 6px 18px rgba(0,0,0,.35);transition:transform .35s cubic-bezier(.2,1.3,.4,1),opacity .25s;width:min(380px,calc(100vw - 24px));box-sizing:border-box}
+.offerpop.in{transform:translate(-50%,0);opacity:1}
+.offerpop img{width:42px;height:42px;object-fit:contain;animation:recbob 1.6s ease-in-out infinite}
+.offerpop .op-t{display:flex;flex-direction:column;font-size:12px;line-height:1.25;min-width:0;flex:1}.offerpop .op-t b{font-family:var(--disp);font-size:15px}
+.offerpop .op-b{background:#6fd083;color:#123a1d;border:0;border-radius:12px;padding:9px 12px;font-family:var(--disp);font-weight:800;box-shadow:0 3px 0 #3f9256;white-space:nowrap}
+.offerpop .op-x{background:transparent;border:0;color:#8b7d62;font-size:16px;padding:4px}
 </style>
 </head>
 <body>
@@ -1262,7 +1269,7 @@ const PREMIUM=[{id:'coins_s',n:'Bolsa de monedas',price:'US$ 0,99',ico:'coin',de
  {id:'coins_l',n:'Cofre del tesoro',price:'US$ 1,99',ico:'coin',best:1,desc:()=>'Llena tus monedas y +25% de capacidad de guardado para siempre'},
  {id:'mats',n:'Carreta de materiales',price:'US$ 1,99',ico:'wood',desc:()=>'Llena madera, piedra y arena'},
  {id:'food',n:'Banquete',price:'US$ 0,99',ico:'fish',desc:()=>'Llena agua y comida'},
- {id:'builder',n:'Constructor extra',price:'US$ 1,99',ico:'hammer',desc:()=>'Casa de Constructor instantánea con su constructor'},
+ {id:'builder',n:'Constructor extra',price:'US$ 0,99',ico:'hammer',desc:()=>'Casa de Constructor instantánea con su constructor'},
  {id:'shield7',n:'Escudo legendario',price:'US$ 2,99',ico:'shield',desc:()=>'7 días seguidos sin ataques'}];
 function buyIAP(name,price,cb){const ov=document.createElement('div');ov.className='admodal';
  ov.innerHTML=`<div class="adbox"><div class="adtag">GOOGLE PLAY</div><div class="adtxt">${name}</div><div class="adcount" style="font-size:26px">${price}</div><div class="adsub" style="margin:10px 0 14px">Versión de prueba: la compra es simulada.<br>El cobro se realiza a través de Google Play.</div><div style="display:flex;gap:8px;justify-content:center"><button class="shb" data-x="0" style="background:#333;color:#fff;font-size:14px;padding:10px 16px">Cancelar</button><button class="shb coin" data-x="1" style="font-size:14px;padding:10px 16px">Pagar</button></div></div>`;
@@ -1326,7 +1333,7 @@ function renderStore(){const s=DS(),g=freeGift();let h=`<div class="store-free $
  else{const act=Date.now()<shieldUntil;h+=`<div class="sub">${act?'Escudo activo: '+Math.ceil((shieldUntil-Date.now())/3600000)+' h restantes. Comprar suma tiempo (máximo 72 h).':'Sin escudo: los diablitos pueden atacar.'}</div><div class="shields">`;
   SHIELDS.forEach(sh=>{const p=s.ads[sh.id]||0,price=Math.round(sh.coin*econMul('coin'));h+=`<div class="shield-row">${shieldIco(sh.col,'sh-ico')}<div class="sh-info"><div class="sh-n">${sh.n}</div><div class="sh-d">${sh.h} horas de protección</div></div><div class="sh-btns"><button class="shb ad" data-shad="${sh.id}">Ver anuncio ${p}/${sh.ads}</button><button class="shb coin" data-shcoin="${sh.id}">${svgIcon('coin','ci')}${price}</button></div></div>`});h+='</div>'}
  $('#storeBody').innerHTML=h;$('#storeDot').hidden=s.free}
-$('#sheetStore').addEventListener('click',e=>{const bb=e.target.closest('[data-biome]');if(bb){ac();const b=bb.dataset.biome;if(biomeOwned(b)){setBiome(b);toast('Mundo: '+BIOMES[b].n,'');renderStore()}else buyIAP(BIOMES[b].n,BIOMES[b].price,()=>{setOwned(BIOMES[b].sku);setBiome(b);sLevel();toast('¡'+BIOMES[b].n+' desbloqueado!','Tu aldea se trasladó al nuevo mundo');renderStore()});return}
+$('#sheetStore').addEventListener('click',e=>{const bb=e.target.closest('.biome-card [data-biome]');if(bb){ac();const b=bb.dataset.biome;if(biomeOwned(b)){setBiome(b);toast('Mundo: '+BIOMES[b].n,'');renderStore()}else buyIAP(BIOMES[b].n,BIOMES[b].price,()=>{setOwned(BIOMES[b].sku);setBiome(b);sLevel();toast('¡'+BIOMES[b].n+' desbloqueado!','Tu aldea se trasladó al nuevo mundo');renderStore()});return}
  const pp=e.target.closest('[data-prem]');if(pp){ac();const p=PREMIUM.find(x=>x.id===pp.dataset.prem);buyIAP(p.n,p.price,()=>{grantPremium(p.id);toast('¡Gracias por tu compra!',p.n);renderStore()})}});
 document.head.insertAdjacentHTML('beforeend',`<style>.biomes{display:flex;flex-direction:column;gap:9px}.biome-card{position:relative;border-radius:15px;padding:14px 14px 14px;min-height:88px;color:#fff;border:2px solid transparent;background-size:cover;background-position:center}
 .biome-card.on{border-color:#ffd772}.bio-pradera{background:linear-gradient(90deg,rgba(20,50,25,.85),rgba(20,50,25,.15)),url(img/tex_grass.jpg)}
@@ -1983,7 +1990,7 @@ let REAL_RAID=false,REPLAY=false,LAST_REPORT=null;
 function doRealRaid(){if(raid||PLACE)return;if(Date.now()<shieldUntil)return;REAL_RAID=true;const sn=raidSnap;doRaid();raidSnap=null;
  $('#raidBanner').textContent='¡Ataque de diablitos! Defendé tu aldea';}
 (function(){const _er=endRaid;endRaid=function(){const real=REAL_RAID,rep=REPLAY,R=raid;const _t=toast;
- if(real||rep)toast=function(a,b){b=(b||'').replace(' · Simulacro: se restituyeron los recursos','');if(rep){a='Fin de la repetición';b='Así fue el ataque mientras no estabas'}_t(a,b)};
+ if(real||rep)toast=function(a,b){b=(b||'').replace(' · Simulacro: se restituyeron los recursos','');if(rep){a='Fin de la repetición';b='Así fue el ataque a la aldea'}_t(a,b)};
  try{_er()}finally{toast=_t;REAL_RAID=false;REPLAY=false}if(real){setLastRaid(Date.now());save()}}})();
 setInterval(()=>{if(!curSlot||raid||PLACE||(typeof GAME_PAUSED!=='undefined'&&GAME_PAUSED)||$('#viewVillage').hidden||vlvl<3)return;
  const lr=lastRaid();if(!lr){setLastRaid(Date.now());return}if(Date.now()-lr<RAID_EVERY)return;
@@ -2015,7 +2022,7 @@ function showOfflineReport(rep){if(!curSlot||$('#viewVillage').hidden)return;LAS
  const raidsT=rep.raids.length?rep.raids.map(r=>{const s=r.st,l=[icon('coin',s.coin),icon('wood',s.wood),icon('stone',s.stone),icon('food',s.food)].filter(Boolean).join(' ');const hh=new Date(r.at);
    return `<div class="${r.won?'good':'bad'}">${String(hh.getHours()).padStart(2,'0')}:${String(hh.getMinutes()).padStart(2,'0')} · ${r.won?'Ataque rechazado':'Saquearon la aldea'} · ${r.killed}/${r.atk} diablitos derrotados${l?'<br><span style="color:#fff">Robaron: '+l+'</span>':''}</div>`}).join(''):'<div class="good">No hubo ataques</div>';
  let el=document.getElementById('offrep');if(!el){el=document.createElement('div');el.id='offrep';document.body.appendChild(el)}
- el.innerHTML=`<div class="box"><h2>Mientras no estabas</h2><div class="sub">Estuviste afuera ${h?h+' h ':''}${mn} min${rep.t>8*3600?' (se calculan hasta 8 h)':''}</div>
+ el.innerHTML=`<div class="box"><h2>Resumen de la aldea</h2><div class="sub">Tiempo transcurrido: ${h?h+' h ':''}${mn} min${rep.t>8*3600?' (se calculan hasta 8 h)':''}</div>
  <div class="sec"><b>Producción</b><br>${prod}</div>
  <div class="sec"><b>Consumo</b><br>${svgIcon('water','ci')}${rep.used.water||0} de agua · ${svgIcon('fish','ci')}${rep.used.food||0} de comida${deadT}</div>
  <div class="sec"><b>Ataques</b>${raidsT}${rep.ruins&&rep.ruins.length?'<div class="bad">Quedaron en ruinas: '+rep.ruins.join(', ')+(rep.ruinDead?' · murieron '+rep.ruinDead+' monstruos que vivían ahí':'')+'</div>':''}</div>
@@ -2618,7 +2625,7 @@ function dropMon(){if(!GRAB)return;const A=GRAB.m.air;A.held=false;A.vz=0;A.vx=M
  if(!A.held&&A.z<=0&&sq<=0){m.air=null;m.mode='walk'}return r}})();
 
 // 3) recolección automática (premium, 0,99): los globitos llenos se recolectan solos
-PREMIUM.push({id:'autocollect',n:'Recolección automática',price:'US$ 0,99',ico:'hammer',desc:()=>'Cuando un globito se llena, se recolecta solo (también mientras no estás)'});
+PREMIUM.push({id:'autocollect',n:'Recolección automática',price:'US$ 0,99',ico:'hammer',desc:()=>'Cuando un globito se llena, se recolecta solo (también sin conexión)'});
 setInterval(()=>{if(!curSlot||raid||inMenu()||!isBought('autocollect'))return;feat.forEach(f=>{const b=f.ci!=null?blds[f.ci]:null;if(b&&PROD[b.type]&&!b.ruin&&!b.building&&(b.store||0)>=prodCap(b)-.5)collectBubble(f,true)})},2000);
 (function(){const _og=offlineGot;offlineGot=function(el){const g=_og(el);if(isBought('autocollect'))blds.forEach(b=>{const P=PROD[b.type];if(!P||b.ruin||b.building)return;const k=P.k,mins=el/60,made=Math.round(P.r*(b.lvl||1)*govMul(k)*mins);g[k]=(g[k]||0)+Math.max(0,made-prodCap(b))});return g}})();
 
@@ -2631,6 +2638,65 @@ function stakeHint(){const h=$('#camHint');if(h&&wallMode&&!WALL_UP)h.textConten
 
 // 5) mover/arrastrar: la cámara no se va a otro lado; en el borde avanza más rápido cuanto más cerca del borde
 (function(){const _mv=$('#bldPanel');_mv.addEventListener('click',e=>{if(e.target.closest('[data-move]'))setTimeout(()=>{if(PLACE&&PLACE.move!=null)camAnim=null},0)},{capture:false})})();
+
+
+/* ===== v33: compras reales con Google Play (sin regalos en PC), ofertas ocasionales, muralla sin mover la cámara,
+   copias de sprites a prueba de pérdida de memoria ===== */
+// ---------- sprites: si el sistema liberó una copia escalada, se rehace; tope de memoria total ----------
+(function(){const _sc=sprCanvas;let total=0;sprCanvas=function(s,dw,dh){if(s.cache){for(const [k,c] of s.cache){try{const o=c._o||(c._o=c.getContext('2d'));if(o.isContextLost&&o.isContextLost()){s.cache.delete(k);total-=c.width*c.height}}catch(e){s.cache.delete(k)}}}
+ const n0=s.cache?s.cache.size:0,c=_sc(s,dw,dh);if(s.cache&&s.cache.size>n0&&c!==s.img){total+=c.width*c.height;if(total>24e6){clearSprCaches();total=0}}return c}})();
+
+// ---------- compras ----------
+const IS_NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+const IS_PC=/Electron/i.test(navigator.userAgent);
+const IAP_IDS=()=>PREMIUM.map(p=>p.id).concat(Object.values(BIOMES).map(b=>b.sku).filter(Boolean));
+let IAP_READY=false,IAP_PENDING=null;
+function grantedList(){try{return JSON.parse(localStorage.getItem('mv-granted')||'[]')}catch(e){return[]}}
+function grantOnce(id){const g=grantedList();if(g.includes(id))return;if(!curSlot||inMenu()){try{const q=JSON.parse(localStorage.getItem('mv-grantq')||'[]');if(!q.includes(id)){q.push(id);localStorage.setItem('mv-grantq',JSON.stringify(q))}}catch(e){}return}
+ g.push(id);localStorage.setItem('mv-granted',JSON.stringify(g));
+ const bio=Object.keys(BIOMES).find(k=>BIOMES[k].sku===id);
+ if(bio){setOwned(id);setBiome(bio);try{sLevel()}catch(e){}toast('¡'+BIOMES[bio].n+' desbloqueado!','La aldea se trasladó al nuevo mundo')}
+ else{const p=PREMIUM.find(x=>x.id===id);if(p){grantPremium(id);toast('¡Compra confirmada!',p.n);try{const [x,y]=[innerWidth/2,innerHeight*.4];confetti(x,y,30,140)}catch(e){}}}
+ try{renderStore()}catch(e){}save()}
+setInterval(()=>{if(!curSlot||inMenu())return;let q=[];try{q=JSON.parse(localStorage.getItem('mv-grantq')||'[]')}catch(e){}if(!q.length)return;localStorage.setItem('mv-grantq','[]');q.forEach(grantOnce)},1500);
+function iapInit(){if(!IS_NATIVE||IAP_READY)return;const C=window.CdvPurchase;if(!C||!C.store)return;const {store,ProductType,Platform}=C;
+ try{store.register(IAP_IDS().map(id=>({id,type:ProductType.NON_CONSUMABLE,platform:Platform.GOOGLE_PLAY})));
+  store.when().approved(t=>t.verify()).verified(r=>r.finish()).finished(t=>{(t.products||[]).forEach(p=>grantOnce(p.id))})
+   .productUpdated(p=>{if(p.owned)grantOnce(p.id);const pr=p.pricing&&p.pricing.price;if(pr){const P=PREMIUM.find(x=>x.id===p.id);if(P)P.price=pr;const B=Object.values(BIOMES).find(b=>b.sku===p.id);if(B)B.price=pr}});
+  store.error(e=>{if(e&&e.code!==C.ErrorCode.PAYMENT_CANCELLED)toast('No se pudo completar la compra',e.message||'Probá de nuevo en un rato')});
+  store.initialize([Platform.GOOGLE_PLAY]).then(()=>{IAP_READY=true}).catch(()=>{})}catch(e){console.error(e)}}
+document.addEventListener('deviceready',iapInit);setTimeout(iapInit,1500);setTimeout(iapInit,6000);
+function idForName(name){const p=PREMIUM.find(x=>x.n===name);if(p)return p.id;const b=Object.values(BIOMES).find(x=>x.n===name);return b?b.sku:null}
+(function(){const _buy=buyIAP;buyIAP=function(name,price,cb){const id=idForName(name);
+ if(id&&grantedList().includes(id)&&!Object.values(BIOMES).some(b=>b.sku===id)){toast('Ya lo compraste','Cada artículo se compra una sola vez');return}
+ if(IS_NATIVE){const C=window.CdvPurchase;if(!C||!IAP_READY||!id){toast('La tienda no está disponible','Revisá la conexión e intentá de nuevo');iapInit();return}
+  const pr=C.store.get(id,C.Platform.GOOGLE_PLAY),of=pr&&pr.getOffer();if(!of){toast('Producto no disponible','Intentá de nuevo en un rato');return}
+  of.order().then(r=>{if(r&&r.isError&&r.code!==C.ErrorCode.PAYMENT_CANCELLED)toast('No se pudo completar la compra',r.message||'')});return}
+ if(IS_PC){const ov=document.createElement('div');ov.className='admodal';ov.innerHTML=`<div class="adbox"><div class="adtxt">${name}</div><div class="adsub" style="margin:10px 0 14px">Las compras están disponibles en la versión de Android (Google Play).</div><button class="shb" data-x="0">Entendido</button></div>`;
+  document.body.appendChild(ov);ov.addEventListener('click',e=>{if(e.target.closest('[data-x]'))ov.remove()});return}
+ // navegador de pruebas: compra simulada
+ return _buy(name,price,()=>{if(id&&!Object.values(BIOMES).some(b=>b.sku===id)){const g=grantedList();if(!g.includes(id)){g.push(id);localStorage.setItem('mv-granted',JSON.stringify(g))}}cb()})}})();
+// "ya comprado": lo que figura entregado también cuenta
+(function(){const _ib=isBought;isBought=function(id){return _ib(id)||grantedList().includes(id)}})();
+function startPurchase(id){const p=PREMIUM.find(x=>x.id===id);if(!p)return;buyIAP(p.n,p.price,()=>{grantPremium(p.id);toast('¡Gracias por tu compra!',p.n);try{renderStore()}catch(e){}})}
+
+// ---------- ofertas ocasionales: cada tanto, sin molestar, alternando 3 artículos ----------
+const OFFERS=[{id:'autocollect',t:'Recolección automática',d:'Los globitos llenos se recolectan solos'},{id:'builder',t:'Constructor extra',d:'Más obras al mismo tiempo'},{id:'shield7',t:'Escudo legendario',d:'7 días seguidos sin ataques'}];
+let OFFER_I=0,OFFER_T=0,OFFER_N=0;
+function offerFree(){return !raid&&!PLACE&&!wallMode&&!GRAB&&!document.querySelector('.sheet.open,.admodal,#tuto,#offrep,.offline-rep')&&!$('#viewVillage').hidden&&!inMenu()}
+setInterval(()=>{if(!curSlot||GAME_PAUSED||!offerFree())return;OFFER_T+=5;const wait=OFFER_N===0?240:600;if(OFFER_T<wait||OFFER_N>=3)return;
+ const list=OFFERS.filter(o=>!isBought(o.id));if(!list.length)return;const o=list[OFFER_I++%list.length];OFFER_T=0;OFFER_N++;showOffer(o)},5000);
+function showOffer(o){const p=PREMIUM.find(x=>x.id===o.id);if(!p)return;const el=document.createElement('div');el.className='offerpop';
+ el.innerHTML=`<img src="img/mon0.webp" alt=""><div class="op-t"><b>${o.t}</b><span>${o.d}</span></div><button class="op-b">${p.price}</button><button class="op-x" aria-label="Cerrar">✕</button>`;
+ document.body.appendChild(el);requestAnimationFrame(()=>el.classList.add('in'));const close=()=>{el.classList.remove('in');setTimeout(()=>el.remove(),350)};
+ el.querySelector('.op-x').onclick=close;el.querySelector('.op-b').onclick=()=>{close();startPurchase(o.id)};setTimeout(close,12000)}
+
+// ---------- muralla: la cámara no se mueve sola; con dos dedos se arrastra y se hace zoom ----------
+followCam=function(){};
+(function(){const c=$('#vcanvas');if(!c)return;const P=new Map();let mid=null;
+ c.addEventListener('pointerdown',e=>{const p=vxy(e);P.set(e.pointerId,p);if(P.size===2){const a=[...P.values()];mid={x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2}}},{capture:true});
+ c.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;P.set(e.pointerId,vxy(e));if(P.size===2&&mid){const a=[...P.values()],m={x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2};cam.x-=(m.x-mid.x)/TS;cam.y-=(m.y-mid.y)/TS;camAnim=null;mid=m}},{capture:true});
+ const up=e=>{P.delete(e.pointerId);if(P.size<2)mid=null};c.addEventListener('pointerup',up,{capture:true});c.addEventListener('pointercancel',up,{capture:true})})();
 
 init();
 </script>
