@@ -1285,7 +1285,7 @@ function obKey(){return 'mv-obst-'+curSlot}
 function obLoad(){try{OBST=JSON.parse(localStorage.getItem(obKey()))||[]}catch(e){OBST=[]}}
 function obSave(){try{localStorage.setItem(obKey(),JSON.stringify(OBST))}catch(e){}}
 function obSpawn(){if(OBST.length>=12)return false;for(let k=0;k<40;k++){const a=Math.random()*6.283,r=3.6+Math.random()*(5+blds.length*.45),x=Math.cos(a)*r,y=Math.sin(a)*r*.9;
- if(blockedAt(x,y)||onPath(x,y,1)||nodes.some(n=>Math.hypot(n.x-x,n.y-y)<1.6)||OBST.some(o=>Math.hypot(o.x-x,o.y-y)<1.5))continue;
+ if(blockedAt(x,y)||wetNear(x,y)||onPath(x,y,1)||nodes.some(n=>Math.hypot(n.x-x,n.y-y)<1.6)||OBST.some(o=>Math.hypot(o.x-x,o.y-y)<1.5))continue;
  OBST.push({id:Date.now().toString(36)+k,x,y,t:Math.random()<.55?'tree':'rock',s:.85+Math.random()*.35});obSave();return true}return false}
 function obTick(){if(!curSlot||raid)return;const key='mv-obt-'+curSlot,now=Date.now();let last=0;try{last=+localStorage.getItem(key)||0}catch(e){}
  if(!last){try{localStorage.setItem(key,String(now))}catch(e){}return}const EVERY=8*60000,n=Math.min(3,Math.floor((now-last)/EVERY));
@@ -1630,7 +1630,7 @@ let OB_SEQ=0;function obNewId(){return 'o'+Date.now().toString(36)+(OB_SEQ++).to
 function obNorm(){let ch=false;const seen=new Set();OBST.forEach(o=>{if(!o.id||seen.has(o.id)){o.id=obNewId();ch=true}seen.add(o.id)});OBST.forEach(o=>{if(!o.born){o.born=Date.now()-Math.random()*20*60000;o.s0=o.s||.8;ch=true}
  if(o.t==='bush'&&obAge(o)>15&&!o.clear){o.t='tree';o.s0=.7;o.born=Date.now();ch=true}});if(ch)obSave()}
 function obSpawn(){if(OBST.length>=OB_MAX)return false;for(let k=0;k<40;k++){const a=Math.random()*6.283,r=3.4+Math.random()*(5.5+blds.length*.45),x=Math.cos(a)*r,y=Math.sin(a)*r*.9;
- if(blockedAt(x,y)||onPath(x,y,1)||nodes.some(n=>Math.hypot(n.x-x,n.y-y)<1.6)||OBST.some(o=>Math.hypot(o.x-x,o.y-y)<1.5))continue;
+ if(blockedAt(x,y)||wetNear(x,y)||onPath(x,y,1)||nodes.some(n=>Math.hypot(n.x-x,n.y-y)<1.6)||OBST.some(o=>Math.hypot(o.x-x,o.y-y)<1.5))continue;
  const q=Math.random(),t=q<.45?'bush':q<.75?'tree':'rock';
  OBST.push({id:obNewId(),x,y,t,born:Date.now(),s0:t==='tree'?.6+Math.random()*.15:t==='rock'?.7+Math.random()*.15:.6});obSave();return true}return false}
 let OB_NORM_SLOT=null;
@@ -1871,6 +1871,7 @@ function spotOK(x,y,ignoreIdx,futureCount){const water=genWaterFor(futureCount),
  blds.forEach((b,i)=>{if(i!==ignoreIdx&&b.px!=null)placed.push({x:b.px,y:b.py,r:1.95})});
  if(!freeSpot(x,y,placed,water))return 'Hay otra construcción o un lago demasiado cerca';
  if([[.6,.9],[.6,1.5],[.05,1.2],[1.15,1.2],[.6,.35],[.15,.6],[1.05,.6]].some(([a,c])=>wetAt(x+a,y+c)))return 'No se puede construir sobre el agua';
+ if([[.6,.7],[.1,.2],[1.2,.2],[.1,1.3],[1.2,1.3]].some(([a,c])=>natureAt(x+a,y+c)))return 'Hay árboles, rocas o arbustos en ese lugar: solo se construye sobre pasto';
  if(OBST.some(o=>!o.done&&Math.hypot(o.x-(x+.6),o.y-(y+.7))<1.7))return 'Hay árboles o rocas en ese lugar';
  if(walls.some(p=>Math.hypot(p.x-(x+.6),p.y-(y+.7))<1.7))return 'Hay estacas en ese lugar';
  if(Math.hypot(x,y)>30)return 'Demasiado lejos de la aldea';
@@ -2567,6 +2568,16 @@ function hideable(m){return m.job!=='guard'}
 // tutorial: botón para volver al paso anterior
 (function(){const _tr=tutoRender;tutoRender=function(){_tr.apply(this,arguments);const el=document.getElementById('tuto');if(!el||TUTO_I<1)return;const nx=el.querySelector('.nx');if(!nx||el.querySelector('.bk'))return;
  const bk=document.createElement('button');bk.className='bk';bk.textContent='‹ Atrás';nx.parentNode.insertBefore(bk,nx);bk.onclick=()=>{try{ac();tone(520,.05,0,'triangle',.07)}catch(e){}TUTO_I=Math.max(0,TUTO_I-1);tutoRender()}}})();
+
+/* ===== v31: nada de naturaleza sobre el agua; las construcciones solo van sobre pasto ===== */
+function wetNear(x,y){return wetAt(x,y)||wetAt(x+.45,y)||wetAt(x-.45,y)||wetAt(x,y+.45)||wetAt(x,y-.35)}
+(function(){const _sb=syncBuildings;syncBuildings=function(){const r=_sb.apply(this,arguments);try{
+ nodes=nodes.filter(n=>n.type==='water'||(!wetNear(n.x,n.y)&&!blockedAt(n.x,n.y)));
+ deco=deco.filter(d=>!wetNear(d.x,d.y)&&!blockedAt(d.x,d.y));
+ if(typeof OBST!=='undefined'){const n0=OBST.length;OBST=OBST.filter(o=>o.clear||o.pend||(!wetNear(o.x,o.y)&&!blockedAt(o.x,o.y)));if(OBST.length!==n0)try{obSave()}catch(e){}}
+ try{GL.feat=null}catch(e){}}catch(e){console.error(e)}return r}})();
+
+setInterval(()=>{if(!curSlot||typeof OBST==='undefined')return;const n0=OBST.length;OBST=OBST.filter(o=>o.clear||o.pend||(!wetNear(o.x,o.y)&&!blockedAt(o.x,o.y)));if(OBST.length!==n0){try{obSave()}catch(e){}}},3000);
 
 init();
 </script>
