@@ -56,11 +56,17 @@ h1,h2{font-family:var(--disp);margin:0;line-height:1.05}
 .rk-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;border-top:1px solid #e7dcc3;font-size:14px}
 .rk-foot button,.rk-btns button{background:#6fd083;color:#123a1d;border:0;border-radius:12px;padding:8px 12px;font-family:var(--disp);font-weight:800;box-shadow:0 3px 0 #3f9256}
 .rk-nick{padding:18px;align-items:center;text-align:center}.rk-nick img{width:64px;height:64px;object-fit:contain}.rk-nick h2{font-family:var(--disp);margin:6px 0 2px}.rk-nick p{margin:0 0 10px;opacity:.8}
-.rk-nick input{width:100%;box-sizing:border-box;padding:11px 12px;border-radius:12px;border:2px solid #d9ccb0;font-size:16px;font-family:inherit}
+.rk-ov .rk-nick input{width:100%;box-sizing:border-box;padding:11px 12px;border-radius:12px;border:2px solid #d9ccb0;font-size:16px;font-family:inherit;background:#fff;color:#3a2b14;outline:none}.rk-ov .rk-nick input:focus{border-color:#6fd083}
 .rk-err{min-height:18px;color:#c0392b;font-size:13px;margin:6px 0}
 .rk-btns{display:flex;gap:10px;justify-content:center}.rk-btns .rk-c{background:#e7dcc3;color:#5b4a2e;box-shadow:0 3px 0 #c9b995}
 .rk-menubtn{display:flex;align-items:center;gap:8px;margin:10px auto 0;background:rgba(20,48,26,.85);color:#ffd772;border:2px solid #ffd772;border-radius:999px;padding:9px 18px;font-family:var(--disp);font-weight:800;font-size:15px}
 .rk-menubtn svg{width:22px;height:22px}
+
+.rk-tabs{display:flex;gap:6px;padding:8px 10px 0}.rk-tabs button{flex:1;border:0;border-radius:12px;padding:9px;font-family:var(--disp);font-weight:800;background:#e7dcc3;color:#5b4a2e}.rk-tabs button.on{background:#2d5a2a;color:#fff}
+.rk-n i{font-style:normal;font-size:11px;opacity:.6;margin-left:4px}
+.rk-nick h3{margin:8px 0 6px;font-family:var(--disp);font-size:16px}
+.rk-cl{display:flex;flex-direction:column;gap:4px;width:100%;text-align:left;font-size:13px;font-weight:700;margin:0 0 12px}
+.rk-ov .rk-cl select{padding:10px;border-radius:12px;border:2px solid #d9ccb0;font-size:15px;font-family:inherit;background:#fff;color:#3a2b14}
 </style>
 </head>
 <body>
@@ -224,7 +230,7 @@ h1,h2{font-family:var(--disp);margin:0;line-height:1.05}
     <div class="studio"><div class="logo"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#163e26" stroke="#6fd083" stroke-width="3"/><path d="M32 12 L44 34 H37 V48 H27 V34 H20 Z" fill="#6fd083"/><circle cx="32" cy="22" r="3.4" fill="#ffd772"/></svg></div><div class="sname">CARTOR<span>STUDIOS</span></div></div>
     <h1 class="mtitle">Monsters<br>Village</h1>
     <div class="slots-wrap"><div class="slots-h">Tus aldeas <span id="slotCount"></span></div><div id="slots"></div></div>
-    <div class="mfoot">Cartor Studios · <a href="https://towersdeveloper.github.io/monsters-village/" target="_blank" rel="noopener" style="color:#9fd8a8">Privacidad</a></div>
+    <div class="mfoot">Cartor Studios · <a href="https://cartorstudios.github.io/monsters-village/" target="_blank" rel="noopener" style="color:#9fd8a8">Privacidad</a></div>
   </div>
   <!-- ALDEA (pantalla principal) -->
   <div id="viewVillage" hidden>
@@ -2726,10 +2732,16 @@ followCam=function(){};
  if(now-tick>120000){try{lastSeen=tick;offlineCatchup();syncVmons();try{renderDist()}catch(e){}updRes();save()}catch(e){console.error(e)}}tick=now},5000)})();
 
 
-/* ===== v35: ranking mundial por nivel de aldea (Firebase: login anónimo + Firestore por REST) ===== */
+/* ===== v35: ranking mundial y por país por nivel de aldea (Firebase: login anónimo + Firestore por REST) ===== */
 const FB={apiKey:'',projectId:''};   // se completa con los datos del proyecto de Firebase
 const RANK_OK=()=>!!(FB.apiKey&&FB.projectId);
 const FS=()=>`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents`;
+// ---- países ----
+const COUNTRIES={AR:'Argentina',BO:'Bolivia',BR:'Brasil',CL:'Chile',CO:'Colombia',CR:'Costa Rica',CU:'Cuba',DO:'República Dominicana',EC:'Ecuador',SV:'El Salvador',ES:'España',US:'Estados Unidos',GT:'Guatemala',HN:'Honduras',MX:'México',NI:'Nicaragua',PA:'Panamá',PY:'Paraguay',PE:'Perú',PR:'Puerto Rico',UY:'Uruguay',VE:'Venezuela',CA:'Canadá',DE:'Alemania',FR:'Francia',IT:'Italia',PT:'Portugal',GB:'Reino Unido',IN:'India',PH:'Filipinas',ID:'Indonesia',TR:'Turquía',RU:'Rusia',JP:'Japón',KR:'Corea del Sur',CN:'China',AU:'Australia',ZZ:'Otro país'};
+const TZC={'America/Argentina':'AR','America/Buenos_Aires':'AR','America/Cordoba':'AR','America/Mendoza':'AR','America/La_Paz':'BO','America/Sao_Paulo':'BR','America/Fortaleza':'BR','America/Recife':'BR','America/Manaus':'BR','America/Bahia':'BR','America/Belem':'BR','America/Santiago':'CL','America/Bogota':'CO','America/Costa_Rica':'CR','America/Havana':'CU','America/Santo_Domingo':'DO','America/Guayaquil':'EC','America/El_Salvador':'SV','Europe/Madrid':'ES','Atlantic/Canary':'ES','America/Guatemala':'GT','America/Tegucigalpa':'HN','America/Mexico_City':'MX','America/Monterrey':'MX','America/Cancun':'MX','America/Tijuana':'MX','America/Merida':'MX','America/Chihuahua':'MX','America/Managua':'NI','America/Panama':'PA','America/Asuncion':'PY','America/Lima':'PE','America/Puerto_Rico':'PR','America/Montevideo':'UY','America/Caracas':'VE'};
+function guessCountry(){try{const tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'';for(const k in TZC)if(tz.startsWith(k))return TZC[k]}catch(e){}
+ try{const m=(navigator.language||'').match(/-([A-Za-z]{2})$/);if(m&&COUNTRIES[m[1].toUpperCase()])return m[1].toUpperCase()}catch(e){}return 'ZZ'}
+function getCountry(){try{return localStorage.getItem('mv-country')||''}catch(e){return ''}}
 // ---- sesión anónima ----
 async function fbAuth(){let a=null;try{a=JSON.parse(localStorage.getItem('mv-fbauth')||'null')}catch(e){}
  if(a&&a.exp>Date.now()+60000)return a;
@@ -2738,50 +2750,69 @@ async function fbAuth(){let a=null;try{a=JSON.parse(localStorage.getItem('mv-fba
  const r=await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${FB.apiKey}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({returnSecureToken:true})});
  if(!r.ok)throw new Error('auth');const j=await r.json();a={uid:j.localId,token:j.idToken,refresh:j.refreshToken,exp:Date.now()+(+j.expiresIn||3600)*1000};localStorage.setItem('mv-fbauth',JSON.stringify(a));return a}
 // ---- puntaje: la mejor aldea del jugador ----
-function bestVillage(){let lvl=vlvl||1,xp=vxp||0;try{for(const k of Object.keys(localStorage)){if(!k.startsWith('bosque-save-'))continue;const d=JSON.parse(localStorage.getItem(k));if(!d)continue;const l=d.vlvl||1,x=d.vxp||0;if(l>lvl||(l===lvl&&x>xp)){lvl=l;xp=x}}}catch(e){}
+function bestVillage(){let lvl=1,xp=0;try{if(curSlot){lvl=vlvl||1;xp=vxp||0}for(const k of Object.keys(localStorage)){if(!k.startsWith('bosque-save-'))continue;const d=JSON.parse(localStorage.getItem(k));if(!d)continue;const l=d.vlvl||1,x=d.vxp||0;if(l>lvl||(l===lvl&&x>xp)){lvl=l;xp=x}}}catch(e){}
  return {lvl:Math.min(200,Math.max(1,lvl|0)),xp:Math.min(9999999,Math.max(0,xp|0))}}
 const SCORE=v=>v.lvl*10000000+v.xp;
-// ---- apodo ----
-const BADW=['puto','puta','mierda','concha','verga','pija','culo','forro','pelotud','boludo','orto','chupa','coger','cogid','trola','sexo','porn','nazi','hitler','fuck','shit','bitch','dick','cock','pussy','nigg','fag','cunt','whore','rape','viola','idiota','imbecil','mogolic','retrasad','marica','trava','negro de mierda','kill'];
-function nickBad(n){const t=n.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/0/g,'o').replace(/1/g,'i').replace(/3/g,'e').replace(/4/g,'a').replace(/5/g,'s').replace(/7/g,'t').replace(/@/g,'a').replace(/\$/g,'s').replace(/[^a-z]/g,'');return BADW.some(w=>t.includes(w.replace(/\s/g,'')))}
+// ---- apodo con filtro ----
+const BADW=['puto','puta','putit','mierda','concha','conchud','verga','pija','poronga','culo','culia','forro','pelotud','boludo','orto','chupa','mamada','coger','cogid','garch','trola','trolo','sexo','sexy','porn','xxx','nazi','hitler','fuck','fuk','shit','bitch','dick','cock','pussy','nigg','nigga','fag','cunt','whore','rape','viola','idiota','imbecil','estupid','mogolic','retrasad','marica','maricon','trava','pendej','cabron','chinga','joto','zorra','perra','gil','hdp','ctm','lpm','csm','ptm','kill','muerte','suicid','droga','cocaina','marihuana','faso','porro','pene','vagina','teta','nalga','ano','semen','anal'];
+const BADX=['ano','gil','faso'];   // solo si es la palabra entera (para no bloquear "Ignacio", "Gilda", etc.)
+function nickNorm(n){return n.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/0/g,'o').replace(/1/g,'i').replace(/3/g,'e').replace(/4/g,'a').replace(/5/g,'s').replace(/7/g,'t').replace(/8/g,'b').replace(/@/g,'a').replace(/\$/g,'s').replace(/(.)\1+/g,'$1')}
+function nickBad(n){const t=nickNorm(n),flat=t.replace(/[^a-z]/g,''),words=t.split(/[^a-z]+/).filter(Boolean);
+ return BADW.some(w=>BADX.includes(w)?words.includes(w):flat.includes(w))}
 function nickCheck(n){n=(n||'').trim().replace(/\s+/g,' ');if(n.length<3)return 'Tiene que tener al menos 3 caracteres';if(n.length>16)return 'Máximo 16 caracteres';
- if(!/^[A-Za-z0-9ÁÉÍÓÚÜÑáéíóúüñ _.\-]+$/.test(n))return 'Solo letras, números, espacios, punto, guion y guion bajo';if(nickBad(n))return 'Ese apodo no está permitido';return ''}
+ if(!/^[A-Za-z0-9ÁÉÍÓÚÜÑáéíóúüñ _.\-]+$/.test(n))return 'Solo letras, números, espacios, punto, guion y guion bajo';if(!/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]/.test(n))return 'Tiene que tener al menos una letra';if(nickBad(n))return 'Ese apodo no está permitido';return ''}
 function getNick(){try{return localStorage.getItem('mv-nick')||''}catch(e){return ''}}
-function askNick(then){const el=document.createElement('div');el.className='rk-ov';el.innerHTML=`<div class="rk-box rk-nick"><img src="img/mon0.webp" alt=""><h2>Elegí tu apodo</h2><p>Es el nombre que aparece en el ranking mundial.</p>
- <input id="rkNick" maxlength="16" autocomplete="off" value="${(getNick()||'').replace(/"/g,'')}" placeholder="Por ejemplo: ReyDeLosMonstruos"><div class="rk-err" id="rkErr"></div><div class="rk-btns"><button class="rk-c">Cancelar</button><button class="rk-g">Guardar</button></div></div>`;
- document.body.appendChild(el);const inp=el.querySelector('#rkNick');setTimeout(()=>inp.focus(),50);
- const go=()=>{const v=inp.value.trim().replace(/\s+/g,' '),err=nickCheck(v);if(err){el.querySelector('#rkErr').textContent=err;try{sBad()}catch(e){}return}localStorage.setItem('mv-nick',v);el.remove();RANK_LAST=0;then&&then(v)};
- el.querySelector('.rk-g').onclick=go;inp.addEventListener('keydown',e=>{if(e.key==='Enter')go()});el.querySelector('.rk-c').onclick=()=>el.remove()}
+function countryOpts(sel){return Object.keys(COUNTRIES).sort((a,b)=>a==='ZZ'?1:b==='ZZ'?-1:COUNTRIES[a].localeCompare(COUNTRIES[b],'es')).map(c=>`<option value="${c}"${c===sel?' selected':''}>${COUNTRIES[c]}</option>`).join('')}
+// required: bienvenida obligatoria (sin "Cancelar")
+function askNick(then,required){const el=document.createElement('div');el.className='rk-ov';el.dataset.req=required?'1':'';
+ el.innerHTML=`<div class="rk-box rk-nick"><img src="img/mon0.webp" alt="">${required?`<h2>Ranking mundial</h2><p>Las aldeas compiten por nivel contra jugadores de todo el mundo y del mismo país. Cuanto más crece la aldea, más alto aparece en la tabla.</p><h3>Apodo para el ranking</h3>`:'<h2>Cambiar apodo</h2><p>Es el nombre que aparece en el ranking.</p>'}
+ <input id="rkNick" maxlength="16" autocomplete="off" value="${(getNick()||'').replace(/"/g,'')}" placeholder="Por ejemplo: ReyDeLosMonstruos"><div class="rk-err" id="rkErr"></div>
+ <label class="rk-cl">País<select id="rkCountry">${countryOpts(getCountry()||guessCountry())}</select></label>
+ <div class="rk-btns">${required?'':'<button class="rk-c">Cancelar</button>'}<button class="rk-g">${required?'Empezar':'Guardar'}</button></div></div>`;
+ document.body.appendChild(el);const inp=el.querySelector('#rkNick');setTimeout(()=>inp.focus(),80);
+ const go=()=>{const v=inp.value.trim().replace(/\s+/g,' '),err=nickCheck(v);if(err){el.querySelector('#rkErr').textContent=err;try{sBad()}catch(e){}inp.focus();return}
+  localStorage.setItem('mv-nick',v);localStorage.setItem('mv-country',el.querySelector('#rkCountry').value);el.remove();RANK_LAST=0;rankUpload(true).catch(()=>{});then&&then(v)};
+ el.querySelector('.rk-g').onclick=go;inp.addEventListener('keydown',e=>{if(e.key==='Enter')go()});const c=el.querySelector('.rk-c');if(c)c.onclick=()=>el.remove()}
 // ---- subir y leer ----
 let RANK_LAST=0;
 async function rankUpload(force){if(!RANK_OK()||!getNick())return;if(!force&&Date.now()-RANK_LAST<60000)return;RANK_LAST=Date.now();
- const a=await fbAuth(),v=bestVillage(),body={fields:{name:{stringValue:getNick()},lvl:{integerValue:String(v.lvl)},xp:{integerValue:String(v.xp)},score:{integerValue:String(SCORE(v))},updated:{timestampValue:new Date().toISOString()}}};
+ const a=await fbAuth(),v=bestVillage(),body={fields:{name:{stringValue:getNick()},country:{stringValue:getCountry()||'ZZ'},lvl:{integerValue:String(v.lvl)},xp:{integerValue:String(v.xp)},score:{integerValue:String(SCORE(v))},updated:{timestampValue:new Date().toISOString()}}};
  const r=await fetch(`${FS()}/ranking/${a.uid}`,{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+a.token},body:JSON.stringify(body)});if(!r.ok)throw new Error('write '+r.status)}
+const eqC=c=>({fieldFilter:{field:{fieldPath:'country'},op:'EQUAL',value:{stringValue:c}}});
+const gtS=s=>({fieldFilter:{field:{fieldPath:'score'},op:'GREATER_THAN',value:{integerValue:String(s)}}});
+const AND=(...f)=>f.length===1?f[0]:{compositeFilter:{op:'AND',filters:f}};
 async function fsCount(where){const q={structuredAggregationQuery:{structuredQuery:{from:[{collectionId:'ranking'}]},aggregations:[{alias:'n',count:{}}]}};if(where)q.structuredAggregationQuery.structuredQuery.where=where;
  const r=await fetch(`${FS()}:runAggregationQuery`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(q)});if(!r.ok)throw new Error('count');const j=await r.json();const f=j&&j[0]&&j[0].result&&j[0].result.aggregateFields;return f?+f.n.integerValue:0}
-async function rankFetch(){const q={structuredQuery:{from:[{collectionId:'ranking'}],orderBy:[{field:{fieldPath:'score'},direction:'DESCENDING'}],limit:100}};
- const r=await fetch(`${FS()}:runQuery`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(q)});if(!r.ok)throw new Error('read');const j=await r.json();
- const top=j.filter(x=>x.document).map(x=>{const f=x.document.fields||{};return {id:x.document.name.split('/').pop(),name:(f.name&&f.name.stringValue)||'—',lvl:+(f.lvl&&f.lvl.integerValue)||1,xp:+(f.xp&&f.xp.integerValue)||0}});
- const me=bestVillage(),above=await fsCount({fieldFilter:{field:{fieldPath:'score'},op:'GREATER_THAN',value:{integerValue:String(SCORE(me))}}}),total=await fsCount(null);
+async function rankFetch(country){const sq={from:[{collectionId:'ranking'}],orderBy:[{field:{fieldPath:'score'},direction:'DESCENDING'}],limit:100};if(country)sq.where=eqC(country);
+ const r=await fetch(`${FS()}:runQuery`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredQuery:sq})});if(!r.ok)throw new Error('read');const j=await r.json();
+ const top=j.filter(x=>x.document).map(x=>{const f=x.document.fields||{};return {id:x.document.name.split('/').pop(),name:(f.name&&f.name.stringValue)||'—',c:(f.country&&f.country.stringValue)||'ZZ',lvl:+(f.lvl&&f.lvl.integerValue)||1}});
+ const me=bestVillage(),above=await fsCount(country?AND(eqC(country),gtS(SCORE(me))):gtS(SCORE(me))),total=await fsCount(country?eqC(country):null);
  return {top,pos:above+1,total,me}}
 // ---- pantalla ----
 function esc(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-async function openRanking(){if(!RANK_OK()){toast('Ranking mundial','Todavía no está activado');return}if(!getNick()){askNick(()=>openRanking());return}
- let el=document.getElementById('rkOv');if(!el){el=document.createElement('div');el.id='rkOv';el.className='rk-ov';document.body.appendChild(el)}
- el.innerHTML=`<div class="rk-box"><div class="rk-head"><div><h2>Ranking mundial</h2><small>Nivel de aldea</small></div><button class="rk-x" aria-label="Cerrar">✕</button></div><div class="rk-list"><div class="rk-msg">Cargando…</div></div><div class="rk-foot"></div></div>`;
- el.querySelector('.rk-x').onclick=()=>el.remove();el.addEventListener('click',e=>{if(e.target===el)el.remove()});
- try{let uid='';try{await rankUpload(true);uid=(JSON.parse(localStorage.getItem('mv-fbauth')||'{}').uid)||''}catch(e){}
-  const d=await rankFetch();const L=el.querySelector('.rk-list');let h='',mine=false;
-  d.top.forEach((p,i)=>{const me=p.id===uid;if(me)mine=true;h+=`<div class="rk-row${me?' me':''}${i<3?' m'+(i+1):''}"><span class="rk-p">${i+1}</span><span class="rk-n">${esc(p.name)}${me?' <em>(vos)</em>':''}</span><span class="rk-l">Nv ${p.lvl}</span></div>`});
-  if(!d.top.length)h='<div class="rk-msg">Todavía no hay jugadores en el ranking.</div>';
-  if(!mine&&uid)h+=`<div class="rk-gap">···</div><div class="rk-row me"><span class="rk-p">${d.pos}</span><span class="rk-n">${esc(getNick())} <em>(vos)</em></span><span class="rk-l">Nv ${d.me.lvl}</span></div>`;
+let RANK_TAB='world';
+async function openRanking(){if(!RANK_OK())return;if(!getNick()){askNick(()=>openRanking(),true);return}
+ const cc=getCountry()||'ZZ',cn=COUNTRIES[cc]||'Mi país';
+ let el=document.getElementById('rkOv');if(!el){el=document.createElement('div');el.id='rkOv';el.className='rk-ov';document.body.appendChild(el);el.addEventListener('click',e=>{if(e.target===el)el.remove()})}
+ el.innerHTML=`<div class="rk-box"><div class="rk-head"><div><h2>Ranking</h2><small>Nivel de aldea</small></div><button class="rk-x" aria-label="Cerrar">✕</button></div>
+  <div class="rk-tabs"><button data-t="world" class="${RANK_TAB==='world'?'on':''}">Mundial</button><button data-t="country" class="${RANK_TAB==='country'?'on':''}">${esc(cn)}</button></div>
+  <div class="rk-list"><div class="rk-msg">Cargando…</div></div><div class="rk-foot"></div></div>`;
+ el.querySelector('.rk-x').onclick=()=>el.remove();el.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{RANK_TAB=b.dataset.t;try{tone(560,.04,0,'triangle',.06)}catch(e){}openRanking()});
+ try{let uid='';try{await rankUpload(true)}catch(e){}try{uid=(JSON.parse(localStorage.getItem('mv-fbauth')||'{}').uid)||''}catch(e){}
+  const d=await rankFetch(RANK_TAB==='country'?cc:null);const L=el.querySelector('.rk-list');let h='',mine=false;
+  d.top.forEach((p,i)=>{const me=p.id===uid;if(me)mine=true;h+=`<div class="rk-row${me?' me':''}${i<3?' m'+(i+1):''}"><span class="rk-p">${i+1}</span><span class="rk-n">${esc(p.name)}${me?' <em>(vos)</em>':''}${RANK_TAB==='world'&&p.c!=='ZZ'?` <i>${p.c}</i>`:''}</span><span class="rk-l">Nv ${p.lvl}</span></div>`});
+  if(!d.top.length)h='<div class="rk-msg">Todavía no hay jugadores en este ranking.</div>';
+  if(!mine&&uid&&d.top.length)h+=`<div class="rk-gap">···</div><div class="rk-row me"><span class="rk-p">${d.pos}</span><span class="rk-n">${esc(getNick())} <em>(vos)</em></span><span class="rk-l">Nv ${d.me.lvl}</span></div>`;
   L.innerHTML=h;const meRow=L.querySelector('.rk-row.me');if(meRow&&mine)setTimeout(()=>meRow.scrollIntoView({block:'center',behavior:'smooth'}),250);
-  el.querySelector('.rk-foot').innerHTML=`<span>Tu posición: <b>#${d.pos}</b> de ${d.total} jugadores</span><button class="rk-ed">Cambiar apodo</button>`;
-  el.querySelector('.rk-ed').onclick=()=>askNick(()=>openRanking())}
+  el.querySelector('.rk-foot').innerHTML=`<span>Posición: <b>#${d.pos}</b> de ${d.total}</span><button class="rk-ed">Cambiar apodo</button>`;
+  el.querySelector('.rk-ed').onclick=()=>askNick(()=>openRanking(),false)}
  catch(e){el.querySelector('.rk-list').innerHTML='<div class="rk-msg">No se pudo cargar el ranking. Revisá la conexión a internet.</div>'}}
 // ---- botones: menú principal y aldea ----
-(function(){if(!RANK_OK())return;const f=document.querySelector('#menu .mfoot');if(f){const b=document.createElement('button');b.className='rk-menubtn';b.innerHTML='<svg viewBox="0 0 24 24"><path d="M7 4h10v3a5 5 0 0 1-10 0z" fill="#ffd772"/><path d="M7 5H4v1a4 4 0 0 0 4 4M17 5h3v1a4 4 0 0 1-4 4" stroke="#ffd772" stroke-width="1.8" fill="none"/><rect x="10.5" y="12" width="3" height="4" fill="#e0b64a"/><rect x="7.5" y="16" width="9" height="3" rx="1" fill="#e0b64a"/></svg> Ranking mundial';b.onclick=()=>{try{ac()}catch(e){}openRanking()};f.parentNode.insertBefore(b,f)}
- const z=document.querySelector('.zoombar');if(z){const b=document.createElement('button');b.id='zRank';b.title='Ranking mundial';b.innerHTML='<svg viewBox="0 0 24 24"><path d="M7 4h10v3a5 5 0 0 1-10 0z" fill="currentColor"/><path d="M7 5H4v1a4 4 0 0 0 4 4M17 5h3v1a4 4 0 0 1-4 4" stroke="currentColor" stroke-width="1.8" fill="none"/><rect x="10.5" y="12" width="3" height="4" fill="currentColor"/><rect x="7.5" y="16" width="9" height="3" rx="1" fill="currentColor"/></svg>';b.onclick=()=>{try{ac()}catch(e){}openRanking()};z.insertBefore(b,z.firstChild)}})();
+(function(){if(!RANK_OK())return;const f=document.querySelector('#menu .mfoot');if(f){const b=document.createElement('button');b.className='rk-menubtn';b.innerHTML='<svg viewBox="0 0 24 24"><path d="M7 4h10v3a5 5 0 0 1-10 0z" fill="#ffd772"/><path d="M7 5H4v1a4 4 0 0 0 4 4M17 5h3v1a4 4 0 0 1-4 4" stroke="#ffd772" stroke-width="1.8" fill="none"/><rect x="10.5" y="12" width="3" height="4" fill="#e0b64a"/><rect x="7.5" y="16" width="9" height="3" rx="1" fill="#e0b64a"/></svg> Ranking';b.onclick=()=>{try{ac()}catch(e){}openRanking()};f.parentNode.insertBefore(b,f)}
+ const z=document.querySelector('.zoombar');if(z){const b=document.createElement('button');b.id='zRank';b.title='Ranking';b.innerHTML='<svg viewBox="0 0 24 24"><path d="M7 4h10v3a5 5 0 0 1-10 0z" fill="currentColor"/><path d="M7 5H4v1a4 4 0 0 0 4 4M17 5h3v1a4 4 0 0 1-4 4" stroke="currentColor" stroke-width="1.8" fill="none"/><rect x="10.5" y="12" width="3" height="4" fill="currentColor"/><rect x="7.5" y="16" width="9" height="3" rx="1" fill="currentColor"/></svg>';b.onclick=()=>{try{ac()}catch(e){}openRanking()};z.insertBefore(b,z.firstChild)}
+ // bienvenida obligatoria: al llegar al menú sin apodo, se explica el ranking y se pide apodo y país
+ const need=()=>{if(getNick()||document.querySelector('.rk-ov[data-req="1"]'))return;const m=document.getElementById('menu');if(m&&m.style.display==='flex')askNick(null,true)};
+ setInterval(need,1500)})();
 // se actualiza solo al subir de nivel y al entrar a una aldea
 (function(){const _vu=onVillageUp;onVillageUp=function(){const r=_vu.apply(this,arguments);rankUpload(true).catch(()=>{});return r}})();
 (function(){const _ss=startSlot;startSlot=function(){const r=_ss.apply(this,arguments);setTimeout(()=>rankUpload(false).catch(()=>{}),6000);return r}})();
