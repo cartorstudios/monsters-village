@@ -2748,7 +2748,7 @@ async function fbAuth(){let a=null;try{a=JSON.parse(localStorage.getItem('mv-fba
  if(a&&a.refresh){const r=await fetch(`https://securetoken.googleapis.com/v1/token?key=${FB.apiKey}`,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(a.refresh)});
   if(r.ok){const j=await r.json();a={uid:j.user_id,token:j.id_token,refresh:j.refresh_token,exp:Date.now()+(+j.expires_in||3600)*1000};localStorage.setItem('mv-fbauth',JSON.stringify(a));return a}}
  const r=await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${FB.apiKey}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({returnSecureToken:true})});
- if(!r.ok)throw new Error('auth');const j=await r.json();a={uid:j.localId,token:j.idToken,refresh:j.refreshToken,exp:Date.now()+(+j.expiresIn||3600)*1000};localStorage.setItem('mv-fbauth',JSON.stringify(a));return a}
+ if(!r.ok){let m='';try{m=(await r.json()).error.message}catch(e){}throw new Error('auth '+r.status+' '+m)}const j=await r.json();a={uid:j.localId,token:j.idToken,refresh:j.refreshToken,exp:Date.now()+(+j.expiresIn||3600)*1000};localStorage.setItem('mv-fbauth',JSON.stringify(a));return a}
 // ---- puntaje: la mejor aldea del jugador ----
 function bestVillage(){let lvl=1,xp=0;try{if(curSlot){lvl=vlvl||1;xp=vxp||0}for(const k of Object.keys(localStorage)){if(!k.startsWith('bosque-save-'))continue;const d=JSON.parse(localStorage.getItem(k));if(!d)continue;const l=d.vlvl||1,x=d.vxp||0;if(l>lvl||(l===lvl&&x>xp)){lvl=l;xp=x}}}catch(e){}
  return {lvl:Math.min(200,Math.max(1,lvl|0)),xp:Math.min(9999999,Math.max(0,xp|0))}}
@@ -2777,14 +2777,14 @@ function askNick(then,required){const el=document.createElement('div');el.classN
 let RANK_LAST=0;
 async function rankUpload(force){if(!RANK_OK()||!getNick())return;if(!force&&Date.now()-RANK_LAST<60000)return;RANK_LAST=Date.now();
  const a=await fbAuth(),v=bestVillage(),body={fields:{name:{stringValue:getNick()},country:{stringValue:getCountry()||'ZZ'},lvl:{integerValue:String(v.lvl)},xp:{integerValue:String(v.xp)},score:{integerValue:String(SCORE(v))},updated:{timestampValue:new Date().toISOString()}}};
- const r=await fetch(`${FS()}/ranking/${a.uid}`,{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+a.token},body:JSON.stringify(body)});if(!r.ok)throw new Error('write '+r.status)}
+ const r=await fetch(`${FS()}/ranking/${a.uid}`,{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+a.token},body:JSON.stringify(body)});if(!r.ok){let m='';try{m=(await r.json()).error.status}catch(e){}throw new Error('write '+r.status+' '+m)}}
 const eqC=c=>({fieldFilter:{field:{fieldPath:'country'},op:'EQUAL',value:{stringValue:c}}});
 const gtS=s=>({fieldFilter:{field:{fieldPath:'score'},op:'GREATER_THAN',value:{integerValue:String(s)}}});
 const AND=(...f)=>f.length===1?f[0]:{compositeFilter:{op:'AND',filters:f}};
 async function fsCount(where){const q={structuredAggregationQuery:{structuredQuery:{from:[{collectionId:'ranking'}]},aggregations:[{alias:'n',count:{}}]}};if(where)q.structuredAggregationQuery.structuredQuery.where=where;
- const r=await fetch(`${FS()}:runAggregationQuery`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(q)});if(!r.ok)throw new Error('count');const j=await r.json();const f=j&&j[0]&&j[0].result&&j[0].result.aggregateFields;return f?+f.n.integerValue:0}
+ const r=await fetch(`${FS()}:runAggregationQuery`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(q)});if(!r.ok){let m='';try{const jj=await r.json();m=(jj.error||jj[0].error||{}).status||''}catch(e){}throw new Error('count '+r.status+' '+m)}const j=await r.json();const f=j&&j[0]&&j[0].result&&j[0].result.aggregateFields;return f?+f.n.integerValue:0}
 async function rankFetch(country){const sq={from:[{collectionId:'ranking'}],orderBy:[{field:{fieldPath:'score'},direction:'DESCENDING'}],limit:100};if(country)sq.where=eqC(country);
- const r=await fetch(`${FS()}:runQuery`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredQuery:sq})});if(!r.ok)throw new Error('read');const j=await r.json();
+ const r=await fetch(`${FS()}:runQuery`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredQuery:sq})});if(!r.ok){let m='';try{const jj=await r.json();m=(jj.error||jj[0].error||{}).status||''}catch(e){}throw new Error('read '+r.status+' '+m)}const j=await r.json();
  const top=j.filter(x=>x.document).map(x=>{const f=x.document.fields||{};return {id:x.document.name.split('/').pop(),name:(f.name&&f.name.stringValue)||'—',c:(f.country&&f.country.stringValue)||'ZZ',lvl:+(f.lvl&&f.lvl.integerValue)||1}});
  const me=bestVillage(),above=await fsCount(country?AND(eqC(country),gtS(SCORE(me))):gtS(SCORE(me))),total=await fsCount(country?eqC(country):null);
  return {top,pos:above+1,total,me}}
@@ -2798,7 +2798,7 @@ async function openRanking(){if(!RANK_OK())return;if(!getNick()){askNick(()=>ope
   <div class="rk-tabs"><button data-t="world" class="${RANK_TAB==='world'?'on':''}">Mundial</button><button data-t="country" class="${RANK_TAB==='country'?'on':''}">${esc(cn)}</button></div>
   <div class="rk-list"><div class="rk-msg">Cargando…</div></div><div class="rk-foot"></div></div>`;
  el.querySelector('.rk-x').onclick=()=>el.remove();el.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{RANK_TAB=b.dataset.t;try{tone(560,.04,0,'triangle',.06)}catch(e){}openRanking()});
- try{let uid='';try{await rankUpload(true)}catch(e){}try{uid=(JSON.parse(localStorage.getItem('mv-fbauth')||'{}').uid)||''}catch(e){}
+ let upErr='';try{let uid='';try{await rankUpload(true)}catch(e){upErr=String(e.message||e)}try{uid=(JSON.parse(localStorage.getItem('mv-fbauth')||'{}').uid)||''}catch(e){}
   const d=await rankFetch(RANK_TAB==='country'?cc:null);const L=el.querySelector('.rk-list');let h='',mine=false;
   d.top.forEach((p,i)=>{const me=p.id===uid;if(me)mine=true;h+=`<div class="rk-row${me?' me':''}${i<3?' m'+(i+1):''}"><span class="rk-p">${i+1}</span><span class="rk-n">${esc(p.name)}${me?' <em>(vos)</em>':''}${RANK_TAB==='world'&&p.c!=='ZZ'?` <i>${p.c}</i>`:''}</span><span class="rk-l">Nv ${p.lvl}</span></div>`});
   if(!d.top.length)h='<div class="rk-msg">Todavía no hay jugadores en este ranking.</div>';
@@ -2806,7 +2806,7 @@ async function openRanking(){if(!RANK_OK())return;if(!getNick()){askNick(()=>ope
   L.innerHTML=h;const meRow=L.querySelector('.rk-row.me');if(meRow&&mine)setTimeout(()=>meRow.scrollIntoView({block:'center',behavior:'smooth'}),250);
   el.querySelector('.rk-foot').innerHTML=`<span>Posición: <b>#${d.pos}</b> de ${d.total}</span><button class="rk-ed">Cambiar apodo</button>`;
   el.querySelector('.rk-ed').onclick=()=>askNick(()=>openRanking(),false)}
- catch(e){el.querySelector('.rk-list').innerHTML='<div class="rk-msg">No se pudo cargar el ranking. Revisá la conexión a internet.</div>'}}
+ catch(e){const det=String(e&&e.message||e);el.querySelector('.rk-list').innerHTML='<div class="rk-msg">No se pudo cargar el ranking. Revisá la conexión a internet.<br><small style="opacity:.6">Detalle: '+esc(det)+(upErr?' · '+esc(upErr):'')+'</small></div>'}}
 // ---- botones: menú principal y aldea ----
 (function(){if(!RANK_OK())return;const f=document.querySelector('#menu .mfoot');if(f){const b=document.createElement('button');b.className='rk-menubtn';b.innerHTML='<svg viewBox="0 0 24 24"><path d="M7 4h10v3a5 5 0 0 1-10 0z" fill="#ffd772"/><path d="M7 5H4v1a4 4 0 0 0 4 4M17 5h3v1a4 4 0 0 1-4 4" stroke="#ffd772" stroke-width="1.8" fill="none"/><rect x="10.5" y="12" width="3" height="4" fill="#e0b64a"/><rect x="7.5" y="16" width="9" height="3" rx="1" fill="#e0b64a"/></svg> Ranking';b.onclick=()=>{try{ac()}catch(e){}openRanking()};f.parentNode.insertBefore(b,f)}
  const z=document.querySelector('.zoombar');if(z){const b=document.createElement('button');b.id='zRank';b.title='Ranking';b.innerHTML='<svg viewBox="0 0 24 24"><path d="M7 4h10v3a5 5 0 0 1-10 0z" fill="currentColor"/><path d="M7 5H4v1a4 4 0 0 0 4 4M17 5h3v1a4 4 0 0 1-4 4" stroke="currentColor" stroke-width="1.8" fill="none"/><rect x="10.5" y="12" width="3" height="4" fill="currentColor"/><rect x="7.5" y="16" width="9" height="3" rx="1" fill="currentColor"/></svg>';b.onclick=()=>{try{ac()}catch(e){}openRanking()};z.insertBefore(b,z.firstChild)}
